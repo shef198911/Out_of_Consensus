@@ -1,0 +1,17 @@
+M2.12 update files
+
+CHANGELOG.md
+README.md
+M2_12_INSTALL_RU.md
+M2_12_FILE_MANIFEST.txt
+project.godot
+app/autoload/app_state.gd
+docs/DECISIONS.md
+docs/MILESTONE_STATUS.md
+docs/PROGRESS.md
+gameplay/player/player_controller.gd
+gameplay/weapons/weapon_controller.gd
+ui/menus/empty_shell.gd
+ui/menus/main_menu.gd
+ui/menus/main_menu.tscn
+ui/menus/settings_menu.gd

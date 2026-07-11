@@ -1,8 +1,9 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://tests/scenes/test_room.gd" id="1_room"]
 [ext_resource type="PackedScene" path="res://gameplay/player/player.tscn" id="2_player"]
 [ext_resource type="Script" path="res://gameplay/player/camera_controller.gd" id="3_camera"]
+[ext_resource type="PackedScene" path="res://tests/scenes/target_dummy.tscn" id="4_dummy"]
 
 [node name="TestRoom" type="Node2D"]
 script = ExtResource("1_room")
@@ -14,6 +15,27 @@ z_index = -10
 
 [node name="WorldGeometry" type="Node2D" parent="."]
 unique_name_in_owner = true
+
+[node name="Projectiles" type="Node2D" parent="." groups=["player_projectile_container"]]
+unique_name_in_owner = true
+
+[node name="Targets" type="Node2D" parent="."]
+
+[node name="TargetA" parent="Targets" instance=ExtResource("4_dummy")]
+unique_name_in_owner = true
+position = Vector2(445, 593)
+
+[node name="TargetB" parent="Targets" instance=ExtResource("4_dummy")]
+unique_name_in_owner = true
+position = Vector2(730, 593)
+
+[node name="TargetC" parent="Targets" instance=ExtResource("4_dummy")]
+unique_name_in_owner = true
+position = Vector2(1080, 593)
+
+[node name="TargetD" parent="Targets" instance=ExtResource("4_dummy")]
+unique_name_in_owner = true
+position = Vector2(1430, 593)
 
 [node name="SpawnPoint" type="Marker2D" parent="."]
 unique_name_in_owner = true
@@ -35,67 +57,95 @@ world_bounds = Rect2(0, 0, 1600, 720)
 [node name="HeaderPanel" type="ColorRect" parent="UI"]
 offset_left = 10.0
 offset_top = 10.0
-offset_right = 392.0
-offset_bottom = 75.0
-color = Color(0.02, 0.026, 0.047, 0.88)
+offset_right = 488.0
+offset_bottom = 78.0
+color = Color(0.02, 0.026, 0.047, 0.9)
 
 [node name="Title" type="Label" parent="UI/HeaderPanel"]
 offset_left = 10.0
 offset_top = 7.0
-offset_right = 370.0
-offset_bottom = 31.0
+offset_right = 466.0
+offset_bottom = 29.0
 theme_override_colors/font_color = Color(0.8275, 0.7843, 1, 1)
 theme_override_font_sizes/font_size = 16
-text = "M1 MOVEMENT TEST ROOM"
+text = "M2.10 KEYBOARD JUMP REBUILD"
 
 [node name="Controls" type="Label" parent="UI/HeaderPanel"]
 offset_left = 10.0
-offset_top = 32.0
-offset_right = 370.0
-offset_bottom = 49.0
+offset_top = 30.0
+offset_right = 466.0
+offset_bottom = 47.0
 theme_override_colors/font_color = Color(0.69, 0.72, 0.81, 1)
-theme_override_font_sizes/font_size = 10
-text = "Run, jump, short jump, camera follow | R: reset | Esc: menu"
+theme_override_font_sizes/font_size = 9
+text = "Hold S/Down to crouch, test the cabinet and low tunnel | F9: reset | Esc: menu"
 
 [node name="DeviceLabel" type="Label" parent="UI/HeaderPanel"]
 unique_name_in_owner = true
 offset_left = 10.0
 offset_top = 49.0
-offset_right = 370.0
-offset_bottom = 63.0
+offset_right = 466.0
+offset_bottom = 65.0
 theme_override_colors/font_color = Color(0.31, 0.91, 0.85, 1)
-theme_override_font_sizes/font_size = 9
-text = "KEYBOARD: A / D + SPACE"
+theme_override_font_sizes/font_size = 8
+text = "KEYBOARD/MOUSE: A/D MOVE | S/DOWN CROUCH | SPACE JUMP | MOUSE AIM | LMB/J FIRE | R RELOAD"
 
-[node name="DebugPanel" type="ColorRect" parent="UI"]
+[node name="MovementPanel" type="ColorRect" parent="UI"]
 offset_left = 500.0
 offset_top = 84.0
 offset_right = 630.0
-offset_bottom = 191.0
+offset_bottom = 236.0
 color = Color(0.02, 0.026, 0.047, 0.88)
 
-[node name="MovementDebugLabel" type="Label" parent="UI/DebugPanel"]
+[node name="MovementDebugLabel" type="Label" parent="UI/MovementPanel"]
 unique_name_in_owner = true
 offset_left = 9.0
 offset_top = 7.0
 offset_right = 122.0
-offset_bottom = 100.0
+offset_bottom = 145.0
 theme_override_colors/font_color = Color(0.82, 0.84, 0.91, 1)
 theme_override_font_sizes/font_size = 9
-text = "STATE\nVX\nVY\nFLOOR\nCOYOTE\nBUFFER"
+text = "MOVE\nVX\nVY\nFLOOR\nCROUCH\nSTAND\nCOVER\nCOYOTE\nBUFFER\nKEY"
 
-[node name="CourseLabel" type="Label" parent="UI"]
-offset_left = 180.0
-offset_top = 329.0
-offset_right = 470.0
-offset_bottom = 349.0
-theme_override_colors/font_color = Color(0.64, 0.66, 0.76, 1)
+[node name="WeaponPanel" type="ColorRect" parent="UI"]
+offset_left = 500.0
+offset_top = 240.0
+offset_right = 630.0
+offset_bottom = 336.0
+color = Color(0.02, 0.026, 0.047, 0.88)
+
+[node name="WeaponDebugLabel" type="Label" parent="UI/WeaponPanel"]
+unique_name_in_owner = true
+offset_left = 9.0
+offset_top = 7.0
+offset_right = 122.0
+offset_bottom = 76.0
+theme_override_colors/font_color = Color(0.82, 0.84, 0.91, 1)
 theme_override_font_sizes/font_size = 9
-text = "Prototype geometry only. No final art assets."
+text = "RELAY-9\nAMMO\nSTATE\nAIM\nRATE"
+
+[node name="ReloadProgress" type="ProgressBar" parent="UI/WeaponPanel"]
+unique_name_in_owner = true
+offset_left = 9.0
+offset_top = 77.0
+offset_right = 121.0
+offset_bottom = 88.0
+show_percentage = false
+value = 0.0
+
+[node name="TargetStatusLabel" type="Label" parent="UI"]
+unique_name_in_owner = true
+offset_left = 180.0
+offset_top = 330.0
+offset_right = 460.0
+offset_bottom = 349.0
+theme_override_colors/font_color = Color(0.64, 0.82, 0.79, 1)
+theme_override_font_sizes/font_size = 9
+text = "TARGETS ACTIVE: 4 / 4"
 horizontal_alignment = 1
 
 [node name="BackButton" type="Button" parent="UI"]
 unique_name_in_owner = true
+focus_mode = 0
 offset_left = 10.0
 offset_top = 316.0
 offset_right = 150.0

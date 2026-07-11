@@ -1,0 +1,14 @@
+M2.5 update files
+
+gameplay/player/player_controller.gd
+tests/scenes/test_room.gd
+tests/scenes/test_room.tscn
+ui/menus/main_menu.tscn
+project.godot
+CHANGELOG.md
+README.md
+docs/DECISIONS.md
+docs/PROGRESS.md
+docs/MILESTONE_STATUS.md
+M2_5_INSTALL_RU.md
+M2_5_FILE_MANIFEST.txt

@@ -1,0 +1,40 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://tests/scenes/target_dummy.gd" id="1_dummy"]
+
+[sub_resource type="RectangleShape2D" id="DummyShape"]
+size = Vector2(26, 54)
+
+[node name="TargetDummy" type="StaticBody2D"]
+collision_layer = 4
+collision_mask = 0
+script = ExtResource("1_dummy")
+
+[node name="BodyVisual" type="Polygon2D" parent="."]
+unique_name_in_owner = true
+polygon = PackedVector2Array(-13, -27, 13, -27, 13, 27, -13, 27)
+color = Color(0.3216, 0.2745, 0.5412, 1)
+
+[node name="CoreVisual" type="Polygon2D" parent="."]
+unique_name_in_owner = true
+polygon = PackedVector2Array(-7, -9, 7, -9, 10, 0, 7, 9, -7, 9, -10, 0)
+color = Color(0.1373, 0.902, 0.8588, 1)
+
+[node name="TopMarker" type="Line2D" parent="."]
+points = PackedVector2Array(-13, -27, 13, -27)
+width = 2.0
+default_color = Color(0.6275, 0.5176, 1, 1)
+
+[node name="Collision" type="CollisionShape2D" parent="."]
+shape = SubResource("DummyShape")
+
+[node name="HealthLabel" type="Label" parent="."]
+unique_name_in_owner = true
+offset_left = -30.0
+offset_top = -46.0
+offset_right = 30.0
+offset_bottom = -30.0
+theme_override_colors/font_color = Color(0.8275, 0.8431, 0.9098, 1)
+theme_override_font_sizes/font_size = 9
+text = "72 / 72"
+horizontal_alignment = 1

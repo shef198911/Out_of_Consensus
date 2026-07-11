@@ -1,0 +1,22 @@
+Out of Consensus M2.3 update manifest
+Target: M2.3 (0.2.3-m2-crouch)
+
+Changed files:
+- app/autoload/app_state.gd
+- gameplay/player/player_controller.gd
+- gameplay/player/player_config.gd
+- gameplay/player/player_config.tres
+- gameplay/player/player.tscn
+- gameplay/weapons/relay_projectile.gd
+- gameplay/weapons/relay_projectile.tscn
+- tests/scenes/test_room.gd
+- tests/scenes/test_room.tscn
+- ui/menus/main_menu.tscn
+- project.godot
+- CHANGELOG.md
+- README.md
+- docs/DECISIONS.md
+- docs/MILESTONE_STATUS.md
+- docs/PROGRESS.md
+- M2_3_INSTALL_RU.md
+- M2_3_FILE_MANIFEST.txt

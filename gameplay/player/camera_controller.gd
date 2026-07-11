@@ -4,10 +4,10 @@ extends Camera2D
 @export var target_path: NodePath
 @export var world_bounds: Rect2 = Rect2(0.0, 0.0, 1600.0, 720.0)
 @export var base_vertical_offset: float = -22.0
-@export var horizontal_look_ahead: float = 72.0
-@export var look_ahead_speed: float = 260.0
-@export var dead_zone: Vector2 = Vector2(40.0, 24.0)
-@export var follow_smoothing_speed: float = 9.0
+@export var horizontal_look_ahead: float = 56.0
+@export var look_ahead_speed: float = 420.0
+@export var dead_zone: Vector2 = Vector2(32.0, 22.0)
+@export var follow_smoothing_speed: float = 14.0
 
 var target: PlayerController
 var tracking_center: Vector2
@@ -32,7 +32,7 @@ func _physics_process(delta: float) -> void:
     _update_look_ahead(delta)
 
     var desired_position := tracking_center + Vector2(current_look_ahead, base_vertical_offset)
-    global_position = _clamp_camera_center(desired_position).round()
+    global_position = _clamp_camera_center(desired_position)
 
 func _update_tracking_center(delta: float) -> void:
     var offset := target.global_position - tracking_center
@@ -52,7 +52,8 @@ func _update_tracking_center(delta: float) -> void:
 
 func _update_look_ahead(delta: float) -> void:
     var speed_ratio := clampf(absf(target.velocity.x) / target.config.max_run_speed, 0.0, 1.0)
-    var desired_look_ahead := target.facing_direction * horizontal_look_ahead * speed_ratio
+    var movement_direction := target.get_camera_look_direction()
+    var desired_look_ahead := movement_direction * horizontal_look_ahead * speed_ratio
     current_look_ahead = move_toward(
         current_look_ahead,
         desired_look_ahead,
@@ -77,5 +78,5 @@ func reset_to_target() -> void:
     current_look_ahead = 0.0
     global_position = _clamp_camera_center(
         tracking_center + Vector2(0.0, base_vertical_offset)
-    ).round()
+    )
     reset_smoothing()

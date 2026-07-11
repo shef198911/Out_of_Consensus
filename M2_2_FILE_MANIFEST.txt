@@ -1,0 +1,18 @@
+Out of Consensus M2.2 update manifest
+Target: M2.2 (0.2.2-m2-controls)
+
+Changed files:
+- app/autoload/app_state.gd
+- app/autoload/settings_manager.gd
+- gameplay/weapons/weapon_controller.gd
+- tests/scenes/test_room.gd
+- ui/menus/main_menu.tscn
+- ui/menus/settings_menu.gd
+- ui/menus/settings_menu.tscn
+- CHANGELOG.md
+- README.md
+- docs/DECISIONS.md
+- docs/MILESTONE_STATUS.md
+- docs/PROGRESS.md
+- M2_2_INSTALL_RU.md
+- M2_2_FILE_MANIFEST.txt

@@ -1,0 +1,25 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://gameplay/weapons/relay_projectile.gd" id="1_projectile"]
+
+[sub_resource type="CircleShape2D" id="ProjectileShape"]
+radius = 2.0
+
+[node name="RelayProjectile" type="Area2D"]
+collision_layer = 32
+collision_mask = 4117
+monitoring = false
+monitorable = false
+script = ExtResource("1_projectile")
+
+[node name="Visual" type="Polygon2D" parent="."]
+polygon = PackedVector2Array(-4, -1.5, 5, -1.5, 7, 0, 5, 1.5, -4, 1.5)
+color = Color(0.2549, 0.9412, 0.8706, 1)
+
+[node name="Glow" type="Line2D" parent="."]
+points = PackedVector2Array(-8, 0, 2, 0)
+width = 1.0
+default_color = Color(0.6275, 0.5176, 1, 0.72)
+
+[node name="Collision" type="CollisionShape2D" parent="."]
+shape = SubResource("ProjectileShape")

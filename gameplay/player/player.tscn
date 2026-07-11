@@ -1,11 +1,24 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://gameplay/player/player_controller.gd" id="1_controller"]
 [ext_resource type="Resource" path="res://gameplay/player/player_config.tres" id="2_config"]
+[ext_resource type="Script" path="res://gameplay/weapons/weapon_controller.gd" id="3_weapon_controller"]
+[ext_resource type="Resource" path="res://data/weapons/relay_9.tres" id="4_relay_definition"]
+[ext_resource type="PackedScene" path="res://gameplay/weapons/relay_projectile.tscn" id="5_projectile"]
 
-[sub_resource type="CapsuleShape2D" id="PlayerShape"]
+[sub_resource type="CapsuleShape2D" id="PlayerStandingShape"]
 radius = 11.0
 height = 46.0
+
+[sub_resource type="CapsuleShape2D" id="PlayerCrouchShape"]
+radius = 11.0
+height = 28.0
+
+[sub_resource type="RectangleShape2D" id="StandClearanceShape"]
+size = Vector2(18, 16)
+
+[sub_resource type="RectangleShape2D" id="CoverDetectorShape"]
+size = Vector2(18, 28)
 
 [node name="Player" type="CharacterBody2D"]
 collision_layer = 2
@@ -14,6 +27,7 @@ floor_snap_length = 6.0
 floor_stop_on_slope = true
 script = ExtResource("1_controller")
 config = ExtResource("2_config")
+crouch_shape = SubResource("PlayerCrouchShape")
 
 [node name="VisualRoot" type="Node2D" parent="."]
 unique_name_in_owner = true
@@ -35,8 +49,70 @@ points = PackedVector2Array(-9, 23, 9, 23)
 width = 2.0
 default_color = Color(0.09, 0.11, 0.18, 1)
 
+[node name="WeaponController" type="Node2D" parent="."]
+unique_name_in_owner = true
+position = Vector2(0, -7)
+script = ExtResource("3_weapon_controller")
+definition = ExtResource("4_relay_definition")
+projectile_scene = ExtResource("5_projectile")
+
+[node name="AimPivot" type="Node2D" parent="WeaponController"]
+unique_name_in_owner = true
+
+[node name="WeaponLine" type="Line2D" parent="WeaponController/AimPivot"]
+points = PackedVector2Array(5, 0, 24, 0)
+width = 4.0
+default_color = Color(0.7843, 0.8118, 0.9608, 1)
+
+[node name="WeaponCore" type="Polygon2D" parent="WeaponController/AimPivot"]
+polygon = PackedVector2Array(7, -3, 22, -3, 27, 0, 22, 3, 7, 3)
+color = Color(0.2863, 0.9216, 0.8588, 1)
+
+[node name="Muzzle" type="Marker2D" parent="WeaponController/AimPivot"]
+unique_name_in_owner = true
+position = Vector2(29, 0)
+
+[node name="MuzzleFlash" type="Polygon2D" parent="WeaponController/AimPivot/Muzzle"]
+unique_name_in_owner = true
+polygon = PackedVector2Array(0, -4, 10, 0, 0, 4, 3, 0)
+color = Color(0.9686, 0.851, 0.349, 1)
+
+[node name="Crosshair" type="Node2D" parent="WeaponController"]
+unique_name_in_owner = true
+position = Vector2(160, 0)
+
+[node name="Horizontal" type="Line2D" parent="WeaponController/Crosshair"]
+points = PackedVector2Array(-7, 0, -3, 0, 3, 0, 7, 0)
+width = 1.0
+default_color = Color(0.2863, 0.9216, 0.8588, 0.95)
+
+[node name="Vertical" type="Line2D" parent="WeaponController/Crosshair"]
+points = PackedVector2Array(0, -7, 0, -3, 0, 3, 0, 7)
+width = 1.0
+default_color = Color(0.2863, 0.9216, 0.8588, 0.95)
+
 [node name="Collision" type="CollisionShape2D" parent="."]
-shape = SubResource("PlayerShape")
+unique_name_in_owner = true
+shape = SubResource("PlayerStandingShape")
+
+[node name="StandClearance" type="ShapeCast2D" parent="."]
+unique_name_in_owner = true
+position = Vector2(0, -14.5)
+target_position = Vector2(0, 0)
+shape = SubResource("StandClearanceShape")
+collision_mask = 1
+exclude_parent = true
+
+[node name="CoverDetector" type="Area2D" parent="."]
+unique_name_in_owner = true
+collision_layer = 0
+collision_mask = 4096
+monitoring = true
+monitorable = false
+
+[node name="Collision" type="CollisionShape2D" parent="CoverDetector"]
+position = Vector2(0, 9)
+shape = SubResource("CoverDetectorShape")
 
 [node name="CameraAnchor" type="Marker2D" parent="."]
 position = Vector2(0, -22)

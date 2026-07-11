@@ -1,0 +1,13 @@
+M2.7 update files
+
+project.godot
+CHANGELOG.md
+README.md
+M2_7_INSTALL_RU.md
+M2_7_FILE_MANIFEST.txt
+docs/DECISIONS.md
+docs/MILESTONE_STATUS.md
+docs/PROGRESS.md
+tests/scenes/test_room.gd
+tests/scenes/test_room.tscn
+ui/menus/main_menu.tscn

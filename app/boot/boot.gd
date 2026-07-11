@@ -12,7 +12,7 @@ func _ready() -> void:
     SceneRouter.show_main_menu()
 
 func _refresh_debug_label() -> void:
-    debug_label.text = "M1 DEBUG\nAutoloads: %d/%d\nWeb3: OFF" % [
+    debug_label.text = "M2 DEBUG\nAutoloads: %d/%d\nWeb3: OFF" % [
         AppState.initialized_services.size(),
         AppState.EXPECTED_AUTOLOAD_COUNT,
     ]

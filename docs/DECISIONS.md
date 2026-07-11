@@ -20,9 +20,115 @@
 - Development completion is tracked in `docs/PROGRESS.md`.
 - Material implementation changes are recorded in `CHANGELOG.md`.
 - Numerical movement values come from GDD 003 and live in `player_config.tres`, not scattered through level scripts.
+- Numerical Relay-9 values come from GDD 005 and live in `data/weapons/relay_9.tres`.
+
+## Prototype art and audio
+
+- M1 and M2 use temporary geometric visuals only.
+- Final Rin, weapon, projectile, target, VFX and audio assets are not created yet.
+- A mechanic must work on placeholder geometry before final art is produced.
+
+## Input
+
+- R is reserved for weapon reload according to GDD 003.
+- R remains reserved for reload. The test-room full reset is assigned to F9 from M2.5.
+- Keyboard/mouse and gamepad remain equal target control schemes.
+- Camera look-ahead follows movement direction, never the mouse or weapon direction.
+- Mouse aiming keeps the last stable direction inside a 48 px inner radius around Rin.
+- Right-stick aiming uses one custom radial dead zone; action dead zones must not be applied a second time.
+- Small analog drift must not switch the active device.
+- Free right-stick aiming remains a prototype control scheme; the GDD is not revised by this implementation.
+- Controller aim sensitivity is user-adjustable from 20% to 150%, defaults to 50%, and affects only the right stick.
 
 ## Source control
 
 - The GitHub repository remains private during development.
 - Completed, tested blocks are committed to the `main` branch.
 - Never commit passwords, wallet seed phrases, private keys or export credential files.
+
+## Crouch and low cover
+
+- Crouch is an approved gameplay addition requested by the project owner; the current GDD files remain unchanged.
+- M2.3 uses hold crouch. A Hold/Toggle accessibility option is deferred until the accessibility settings pass.
+- Crouch reduces Rin's collision height, movement speed and temporary visual height.
+- Jump input is ignored while crouch is held; Rin can jump after standing.
+- Rin cannot stand when the clearance volume above the crouched body is blocked.
+- Low cover uses collision layer 13. It may overlap the player but blocks projectile and future line-of-sight queries.
+- Actual enemy visibility and enemy projectile behavior behind cover will be connected when enemy AI and incoming damage are implemented.
+
+## M2.4 input safety
+
+- Gameplay jump input is captured before GUI controls and marked handled inside the active test scene.
+- Gameplay HUD buttons must not keep keyboard/gamepad focus while the player is moving.
+- Analog crouch requires a strong downward input; minor diagonal movement or stick drift must not cancel jump.
+- Automatic test-room fall recovery returns Rin to the last safe floor position instead of resetting the entire room.
+- F9 is the only manual full-room reset during this prototype.
+- Jump is read in the physics loop through the Input Map, matching the owner-verified M1 path.
+
+## M2.6 keyboard and platform handling
+
+- Keyboard A/D/S/Space state is latched from physical key events for gameplay movement, while the Input Map remains available for gamepad input and fallback.
+- A 0.10-second horizontal direction grace is allowed only while a keyboard jump is beginning, to prevent a brief keyboard rollover dropout from cancelling forward momentum.
+- Elevated test-room platforms are one-way platforms. They can be landed on from above but do not behave like solid walls when Rin jumps from below or brushes their side.
+- Low cover is a foreground cover plane, not a solid traversal obstacle. Rin passes behind it, its foreground visual covers the lower body, and projectiles are blocked. Enemy line-of-sight behavior will be connected later.
+
+
+## M2.7 platform collision categories
+
+- Solid steps, walls, ceilings and blocks collide with Rin from every side and cannot be crossed.
+- One-way platforms are a separate traversal object: Rin can jump through them from below and land on top.
+- One-way platforms must be visually thin and distinct; a thick filled rectangle must never use one-way collision because it makes Rin appear to stand inside solid geometry.
+- Low cover remains a third category: foreground pass-behind cover that blocks projectiles but not player traversal.
+- M2.7 changes test geometry only; keyboard and gamepad input code remains unchanged.
+
+## M2.8 gamepad aim behavior
+
+- Right-stick horizontal input is treated as direct left/right intent and flips the aim immediately.
+- Opposite horizontal aim must never interpolate through the lower or upper semicircle.
+- Downward/upward arcs are entered only when the vertical axis is deliberately dominant.
+- Releasing the right stick returns aim to the last deliberate horizontal side.
+- Controller sensitivity continues to control only vertical/diagonal response; horizontal side switching is immediate.
+- This M2.8 patch does not change keyboard/mouse controls or traversal collision.
+
+
+## M2.9 gamepad diagonal assist
+
+- The controller prototype uses assisted eight-direction aim sectors for reliable diagonal targeting.
+- Horizontal left/right sectors remain immediate and never rotate through an arc.
+- Diagonal sectors snap to 45-degree directions when both stick axes are intentional.
+- A clearly dominant vertical axis selects straight up or down.
+- Releasing the right stick returns to the last horizontal side.
+- The controller sensitivity value adjusts the vertical tilt required to leave the horizontal sector.
+- Mouse aiming remains fully free and is not quantized.
+- M2.9 does not change keyboard movement, jumping, collision or crouch behavior.
+
+## M2.10 keyboard jump reliability
+
+- Keyboard and gamepad jump edges are captured through separate event queues; keyboard jump is not additionally polled through the shared action in the same physics tick.
+- Space, W and Up are accepted as equivalent keyboard jump inputs.
+- One physical keyboard press may create only one buffered jump request and must be released before another request can be created.
+- Keyboard uses one stable full-height jump arc during this prototype. It is not shortened from a polled held-state because keyboard rollover can temporarily hide a held key.
+- A keyboard jump with left/right intent guarantees at least 150 px/s horizontal launch speed, preventing a direction+jump chord from turning into a stationary hop.
+- Gamepad retains the previously accepted variable-height jump behavior.
+- With no directional input in air, horizontal velocity loses only a small amount through dedicated air braking; it must not collapse as if ground braking were applied.
+- M2.10 changes no aiming, collision, crouch, low-cover or weapon rules.
+## M2.11 gamepad menu navigation
+
+- Every current menu screen must receive a valid default focus when opened.
+- D-pad and left-stick up/down move through an explicit cyclic focus chain.
+- Gamepad A activates the focused button or checkbox through Godot UI actions.
+- Settings sliders keep left/right input for adjustment while up/down changes focus.
+- Gamepad B / `ui_cancel` returns from Settings and the local new-game shell.
+- Disabled or hidden menu controls are excluded from the focus chain.
+- Gameplay HUD controls remain non-focusable so gamepad A cannot trigger a menu action during play.
+- M2.11 changes UI focus only and does not alter gameplay input.
+
+## M2.12 menu focus and locomotion facing correction
+
+- Godot Control focus chains use `focus_neighbor_top` and `focus_neighbor_bottom` for directional navigation.
+- Sequential focus properties are `focus_previous` and `focus_next`; the nonexistent `focus_neighbor_previous` and `focus_neighbor_next` names must not be used.
+- A gamepad-A fallback may activate the currently focused BaseButton only when normal GUI handling leaves the event unhandled, preventing duplicate activation.
+- During locomotion, movement direction owns Rin's body facing. Aim may control body facing only while Rin is stationary.
+- Pressing the opposite movement direction turns Rin immediately instead of using a backward-walking pose.
+- With gamepad aim at rest, the weapon's horizontal rest direction follows locomotion; active aiming remains independent.
+

@@ -18,7 +18,7 @@ This file is the working checklist. The GDD remains unchanged unless a separate 
 
 ## M1 — Basic Rin movement
 
-### Implemented in 0.1.0-m1
+### Accepted on the owner's Windows machine
 
 - [x] Player CharacterBody2D scene.
 - [x] Placeholder Rin visual and 22 × 46 px collision.
@@ -30,28 +30,383 @@ This file is the working checklist. The GDD remains unchanged unless a separate 
 - [x] Coyote time: 0.12 s.
 - [x] Jump buffer: 0.12 s.
 - [x] Variable-height short jump.
-- [x] Keyboard controls: A/D and Space.
-- [x] Gamepad controls: left stick/D-pad and A.
-- [x] Input-device status display.
+- [x] Keyboard movement and jumping.
 - [x] Camera dead zone and horizontal look-ahead.
 - [x] Camera world limits.
 - [x] Movement debug panel.
-- [x] Reset to spawn with R.
-- [x] M1 test course with a 110 px prototype gap.
+- [x] M1 test course.
+- [x] Owner confirmed the movement prototype runs without red errors.
+- [x] Physical gamepad detected and functional during M2 testing.
+
+## M2 — Relay-9 weapon prototype
+
+### Functional verification completed by the owner
+
+- [x] WeaponDefinition Resource architecture.
+- [x] DamagePacket shared data object.
+- [x] Relay-9 prototype values from GDD 005.
+- [x] Mouse aiming.
+- [x] Right-stick aiming.
+- [x] Separate weapon pivot and crosshair.
+- [x] Fire while standing, running and jumping.
+- [x] 12-round magazine.
+- [x] Semi-automatic 4.0 shots/second limiter.
+- [x] Manual reload with R / Y.
+- [x] Automatic reload after attempting to fire an empty magazine.
+- [x] 1.10-second reload.
+- [x] Infinite Relay-9 reserve.
+- [x] 1450 px/s projectile with ray query between frames.
+- [x] 18 damage and 4 stagger stored in weapon data.
+- [x] 0° ground spread and 1.5° air spread.
+- [x] Four reusable 72 HP target dummies.
+- [x] Weapon HUD and reload progress.
+- [x] Project imports without red script errors.
+- [x] Shooting, ammunition, reload, targets and reset work on Windows.
+- [x] Gamepad aiming is functional.
+- [x] Temporary geometry only; no paid or final assets.
+- [x] Web3 and Unichain remain disabled.
+
+The owner reported poor responsiveness in movement/aiming, a camera-like wall sensation when the mouse was close to Rin, occasional missed-feeling jumps, and uncomfortable right-stick aiming. M2 is not accepted until the M2.1–M2.3 control corrections are verified.
+
+## M2.1 — Input and aiming polish
+
+### Implemented in 0.2.1-m2-input
+
+- [x] Camera look-ahead uses movement direction instead of weapon aim direction.
+- [x] Camera follow values made more responsive.
+- [x] Camera position is no longer rounded every physics frame.
+- [x] Mouse aim is calculated in viewport coordinates and updated every rendered frame.
+- [x] 48 px mouse inner lock radius prevents rapid direction flips near Rin.
+- [x] Crosshair keeps a minimum 72 px distance from Rin.
+- [x] Jump press is also captured directly from the input event.
+- [x] Minor gamepad stick drift no longer changes the active input device.
+- [x] Right-stick input uses raw directional strengths and one custom radial dead zone.
+- [x] Removed the previous effective double-dead-zone behavior.
+- [x] Added fast angular stabilization and last-direction hold for the right stick.
+- [x] Debug panel shows the active aim source and input strength.
 
 ### Owner verification required
 
-- [ ] Project imports without script errors.
-- [ ] Full run speed reaches approximately 210 px/s.
-- [ ] Releasing movement stops Rin quickly without sliding.
-- [ ] Short tap produces a visibly lower jump.
-- [ ] Jump shortly after leaving an edge still works.
-- [ ] Jump shortly before landing triggers on contact.
-- [ ] Camera follows without sharp jumps.
-- [ ] A connected gamepad controls movement and jumping.
+- [ ] Main menu shows `M2.1 INPUT POLISH`.
+- [ ] No red errors appear in Godot.
+- [ ] With the cursor close to Rin, A/D movement remains stable.
+- [ ] With the cursor close to Rin, Space consistently starts a jump.
+- [ ] Crossing the cursor over Rin no longer throws the camera left/right.
+- [ ] Mouse aiming remains direct when the cursor is outside the inner radius.
+- [ ] Right-stick aiming starts without an excessive dead zone.
+- [ ] Right-stick aiming is comfortable during movement and jumping.
+- [ ] Releasing the right stick preserves the last aim direction.
+- [ ] Weak stick drift does not steal control from the mouse.
 
-M1 is accepted only after the owner verifies these checks in Godot 4.7.
+## M2.2 — Controller aim settings
 
-## Next planned block
+### Implemented in 0.2.2-m2-controls
 
-M2 will begin only after M1 verification. Its exact scope will be selected from the production plan rather than improvised.
+- [x] Added a `Controller aim` slider to Settings.
+- [x] Sensitivity range: 20% to 150% in 5% steps.
+- [x] Default sensitivity reduced to 50%.
+- [x] The value is saved in `user://settings.json`.
+- [x] Changes apply immediately without restarting the game.
+- [x] The setting affects only right-stick angular response.
+- [x] Mouse aiming and player movement are unaffected.
+- [x] Weapon debug panel shows the active sensitivity.
+
+### Owner verification required
+
+- [ ] Main menu shows `M2.2 CONTROLLER SETTINGS`.
+- [ ] Settings contains the `Controller aim` slider.
+- [ ] Changing the slider is felt immediately in the test room.
+- [ ] The chosen value remains after closing and reopening the game.
+- [ ] Mouse aiming is unchanged at every slider value.
+- [ ] A comfortable controller value can be selected.
+- [ ] No red errors appear in Godot.
+
+## M2.3 — Crouch and low cover
+
+### Implemented in 0.2.3-m2-crouch
+
+- [x] Added hold crouch to S and Down Arrow.
+- [x] Added hold crouch to left-stick down and D-pad down.
+- [x] Added CROUCH_IDLE and CROUCH_MOVE states.
+- [x] Added 90 px/s crouch movement.
+- [x] Reduced the active player collision from 46 px to 28 px while crouching.
+- [x] Kept the player feet aligned when the collision height changes.
+- [x] Lowered the temporary Rin visual and weapon pivot while crouching.
+- [x] Allowed aiming, firing and reloading while crouching.
+- [x] Blocked jump while crouch is held.
+- [x] Added a clearance check that prevents standing beneath a low ceiling.
+- [x] Added collision layer 13 for low cover.
+- [x] Low cover does not block player movement but blocks Relay-9 projectiles.
+- [x] Added a low cabinet and crouch-only tunnel to the test room.
+- [x] Added crouch, stand-clearance and cover debug values.
+- [x] Web3 and Unichain remain disabled.
+
+### Owner verification required
+
+- [ ] Main menu shows `M2.3 CROUCH & LOW COVER`.
+- [ ] Holding S or Down Arrow crouches Rin.
+- [ ] Holding left-stick down or D-pad down crouches Rin.
+- [ ] Crouch movement is slower than normal running.
+- [ ] Aiming, firing and reloading work while crouching.
+- [ ] Space does not jump while crouch is held.
+- [ ] Rin stands after crouch is released in open space.
+- [ ] Rin remains crouched when crouch is released beneath the low tunnel.
+- [ ] Rin stands after leaving the low tunnel.
+- [ ] The cabinet visually covers crouched Rin and the debug value shows `COVER YES`.
+- [ ] Relay-9 projectiles are stopped by low-cover geometry.
+- [ ] Mouse and right-stick aiming still work as in M2.2.
+- [ ] No red errors appear in Godot.
+
+
+## M2.4 — Jump and unintended reset hotfix
+
+The owner reported frequent stutter and cases where pressing jump during movement appeared to restart the test room. Inspection found a concrete input conflict: jump was captured in the unhandled-input stage while the test-room Back button remained focusable, so Space or gamepad A could also be treated as a GUI button activation.
+
+### Implemented in 0.2.4-m2-input-hotfix
+
+- [x] Jump is captured before GUI controls process Space/A.
+- [x] Test-room Back button cannot receive keyboard/gamepad focus.
+- [x] Removed duplicate jump capture paths.
+- [x] Added a single queued jump press for the next physics tick.
+- [x] Increased analog crouch threshold to 75%.
+- [x] Released crouch can transition directly into a jump when standing clearance is available.
+- [x] Out-of-bounds recovery uses the last safe floor position instead of the level spawn.
+- [x] Added a recovery counter and Output warning for diagnosis.
+- [x] Debug HUD refresh reduced to 10 Hz.
+
+### Owner verification required
+
+- [ ] Main menu shows `M2.4 JUMP & RESET HOTFIX`.
+- [ ] Repeated A/D + Space never returns to the menu or spawn.
+- [ ] Repeated left-stick movement + A never returns to the menu or spawn.
+- [ ] `REC` remains 0 during normal movement and jumping.
+- [ ] No `Test-room recovery` warning appears in Godot Output during normal play.
+- [ ] Crouch, low tunnel, aiming, shooting and reload still work.
+- [ ] No red errors appear in Godot.
+
+## Next planned block after M2 acceptance
+
+## M2.5 — Keyboard jump correction
+
+The controller path worked correctly, while keyboard movement plus Space still caused a stop or apparent return. Code and room inspection found two avoidable differences from the accepted M1 prototype: jump had been moved out of the physics loop, and the first solid platform started only 110 px from spawn with a 38 px underside gap, smaller than Rin's 46 px standing collision.
+
+### Implemented in 0.2.5-m2-keyboard-jump-fix
+
+- [x] Restored physics-loop jump polling used by accepted M1.
+- [x] Removed the M2.4 early-input jump queue.
+- [x] Moved manual room reset from Backspace to F9.
+- [x] Added a longer flat runway before the first platform.
+- [x] Preserved gamepad input behavior.
+- [x] Preserved crouch, aim, fire and reload behavior.
+
+### Owner verification required
+
+- [ ] Main menu shows `M2.5 KEYBOARD JUMP FIX`.
+- [ ] Repeated A + Space works without a return or backward snap.
+- [ ] Repeated D + Space works without a return or backward snap.
+- [ ] Standing Space jumps remain reliable.
+- [ ] `REC` remains 0 during normal testing.
+- [ ] F9 performs the only intentional full-room reset.
+- [ ] Controller controls remain correct.
+- [ ] No red errors appear in Godot.
+
+## Next planned block after M2 acceptance
+
+M3 follows GDD 015 Phase 1: HealthComponent, incoming damage, invulnerability, death and checkpoint respawn. M2 through M2.7 are committed together only after owner verification.
+
+## M2.6 — Keyboard input latch and platform-side correction
+
+The owner confirmed that unintended resets were fixed, but keyboard A/D + Space could still lose horizontal momentum and produce a vertical jump. The controller path remained correct. The test room also used solid elevated platforms whose sides could stop a full-speed keyboard run before the character cleared the ledge.
+
+### Implemented in 0.2.6-m2-keyboard-platform-fix
+
+- [x] Added event-latched physical keyboard state for A, D, arrows, S, Down and Space.
+- [x] Kept gamepad movement and jump behavior unchanged.
+- [x] Added a 0.10-second keyboard direction grace only during jump start.
+- [x] Added keyboard-state values to the movement debug panel.
+- [x] Converted elevated test-room platforms to one-way platforms.
+- [x] Kept floor, walls and the low tunnel ceiling fully solid.
+- [x] Clarified the low-cover prototype as a foreground object that Rin passes behind while bullets are blocked.
+- [x] Kept Web3 and Unichain disabled.
+
+### Owner verification required
+
+- [ ] Main menu shows `M2.6 KEYBOARD INPUT FIX`.
+- [ ] Holding A and pressing Space preserves leftward momentum.
+- [ ] Holding D and pressing Space preserves rightward momentum.
+- [ ] Rapid A/D + Space tests do not produce a vertical jump unless no direction is held.
+- [ ] The debug `KEY` row keeps the held direction at 1 while Space is pressed.
+- [ ] Elevated platforms no longer stop Rin at their side during a running jump.
+- [ ] Rin can jump through elevated platforms from below and land on top.
+- [ ] Low cover remains pass-through for Rin and blocks Relay-9 projectiles.
+- [ ] Controller controls remain unchanged.
+- [ ] No red errors appear in Godot.
+
+
+## M2.7 — Solid and one-way platform separation
+
+The owner correctly reported that the raised objects near the beginning could be crossed and entered. This was caused by M2.6 converting every raised platform to one-way collision while keeping a thick block visual. The collision behaved as configured, but the visual and object category were wrong.
+
+### Implemented in 0.2.7-m2-platform-types
+
+- [x] Restored solid test steps and blocks with full collision from every side.
+- [x] Kept selected jump-through platforms as an intentional separate type.
+- [x] Reduced one-way platform collision and visuals to an 8 px surface.
+- [x] Added temporary labels identifying solid and one-way geometry.
+- [x] Left keyboard and gamepad input code unchanged.
+- [x] Left low cover behavior unchanged.
+
+### Owner verification required
+
+- [ ] Main menu shows `M2.7 PLATFORM TYPES FIX`.
+- [ ] Rin cannot walk through the purple `SOLID STEP`.
+- [ ] Rin cannot jump through the purple `SOLID BLOCK`.
+- [ ] Rin can jump through the thin blue `ONE-WAY PLATFORM` from below and land on top.
+- [ ] Rin never appears to stand inside a thick platform.
+- [ ] A/D + Space remains reliable.
+- [ ] Controller movement remains unchanged.
+- [ ] Low cover still allows pass-behind movement and blocks projectiles.
+- [ ] No red errors appear in Godot.
+
+## M2.8 — Gamepad horizontal aim snap
+
+The owner accepted the M2.7 collision behavior and requested one final gamepad correction: pushing the right stick to the opposite horizontal side must flip aim immediately instead of rotating through the lower arc. Releasing the stick must return the weapon to a straight horizontal direction.
+
+### Implemented in 0.2.8-m2-gamepad-aim-snap
+
+- [x] Horizontal right-stick input snaps immediately to left or right.
+- [x] Removed 180-degree `lerp_angle` side switching.
+- [x] Vertical/diagonal aim activates only when vertical input is dominant.
+- [x] Releasing the right stick returns aim to the last horizontal rest direction.
+- [x] Existing sensitivity remains active for vertical/diagonal response.
+- [x] Keyboard/mouse input and platform collision remain unchanged.
+- [ ] Keyboard/mouse comfort remains an open polish task; the owner reports that it is still difficult to control.
+
+### Owner verification required
+
+- [ ] Main menu shows `M2.8 GAMEPAD AIM SNAP`.
+- [ ] Right-stick left from a right-facing aim flips immediately to the left.
+- [ ] Right-stick right from a left-facing aim flips immediately to the right.
+- [ ] Side switching never rotates the crosshair along the bottom or top.
+- [ ] Holding down deliberately aims downward.
+- [ ] Releasing the right stick returns aim straight horizontally.
+- [ ] Selected controller sensitivity still affects vertical/diagonal aiming.
+- [ ] Keyboard/mouse controls remain unchanged.
+- [ ] No red errors appear in Godot.
+
+## Next planned block after M2 acceptance
+
+M3 follows GDD 015 Phase 1: HealthComponent, incoming damage, invulnerability, death and checkpoint respawn. M2 through M2.10 are committed together only after owner verification.
+
+
+
+## M2.9 — Gamepad diagonal aim assist
+
+The owner confirmed M2.8 horizontal side switching, but reported that aiming diagonally up or down remained too difficult. The previous logic admitted diagonal aiming only when the vertical axis dominated, leaving a narrow and unintuitive diagonal zone.
+
+### Implemented in 0.2.9-m2-gamepad-diagonal-assist
+
+- [x] Added assisted eight-direction right-stick sectors.
+- [x] Added broad up-left, up-right, down-left and down-right selection.
+- [x] Kept immediate horizontal left/right switching.
+- [x] Added direct straight up/down selection for clearly vertical input.
+- [x] Kept horizontal neutral return after releasing the stick.
+- [x] Kept the saved sensitivity setting active as the diagonal-entry threshold.
+- [x] Left keyboard/mouse input and traversal collision unchanged.
+
+### Owner verification required
+
+- [ ] Main menu shows `M2.9 GAMEPAD DIAGONAL ASSIST`.
+- [ ] Up-left and up-right are easy to select.
+- [ ] Down-left and down-right are easy to select.
+- [ ] Pure left/right still flips immediately.
+- [ ] Pure up/down remains selectable.
+- [ ] Releasing the stick returns aim straight horizontally.
+- [ ] The sensitivity slider changes how easily a diagonal is entered.
+- [ ] No red errors appear in Godot.
+
+## M2.10 — Keyboard jump rebuild
+
+The owner confirmed the gamepad aim behavior but reported that keyboard running jumps remained unreliable: horizontal motion could stop in the air and one press could feel like two stationary jumps. The earlier keyboard path mixed an event latch with shared action polling and also applied strong air deceleration whenever direction input disappeared.
+
+### Implemented in 0.2.10-m2-keyboard-jump-rebuild
+
+- [x] Separated keyboard and gamepad jump press queues.
+- [x] Removed shared-action polling from keyboard jump creation.
+- [x] Added edge protection so a held keyboard jump key cannot queue repeatedly.
+- [x] Added W and Up as alternate jump keys.
+- [x] Added a 150 px/s minimum horizontal launch speed for keyboard direction+jump chords.
+- [x] Made keyboard jump a stable full arc without mid-air release cutting.
+- [x] Preserved the existing gamepad short-hop behavior.
+- [x] Added dedicated low air braking so running momentum is retained if a keyboard direction briefly disappears.
+- [x] Added `JUMP KEYBOARD/GAMEPAD/NONE` to the debug panel.
+- [x] Left aiming, platforms, crouch, cover and Relay-9 unchanged.
+
+### Owner verification required
+
+- [ ] Main menu shows `M2.10 KEYBOARD JUMP REBUILD`.
+- [ ] Hold D and press Space 30 times; every press produces one forward jump.
+- [ ] Hold A and press Space 30 times; every press produces one backward jump.
+- [ ] Rin never freezes horizontally in mid-air during those tests.
+- [ ] One press never creates two jumps.
+- [ ] Space, W and Up each work as a keyboard jump key.
+- [ ] Gamepad movement, jump and aim remain unchanged.
+- [ ] `JUMP KEYBOARD` appears during a keyboard jump and `JUMP GAMEPAD` during a gamepad jump.
+- [ ] No red errors appear in Godot.
+
+## M2.11 — Gamepad menu navigation
+
+### Implemented in 0.2.11-m2-gamepad-menu-navigation
+
+- [x] Main menu receives default focus when opened.
+- [x] Main menu has an explicit cyclic up/down focus chain.
+- [x] Disabled Continue is skipped when no local slot exists.
+- [x] Settings receives default focus on Master volume.
+- [x] D-pad/left-stick up and down move between Settings controls.
+- [x] D-pad/left-stick left and right adjust the focused slider.
+- [x] Gamepad A activates buttons and the Fullscreen checkbox.
+- [x] Gamepad B returns from Settings.
+- [x] The local new-game shell supports gamepad navigation and B to return.
+- [x] Mouse navigation remains available.
+- [x] Gameplay input and test-room physics are unchanged.
+
+### Owner verification required
+
+- [ ] Main menu shows `M2.11 GAMEPAD MENU NAVIGATION`.
+- [ ] D-pad or left stick moves through New Game, Continue when available, Open Test Room, Settings and Quit.
+- [ ] Gamepad A opens the focused item.
+- [ ] Settings can be fully navigated without the mouse.
+- [ ] Left/right changes Master volume and Controller aim.
+- [ ] A toggles Fullscreen where available.
+- [ ] B returns from Settings to the main menu.
+- [ ] New Game opens the local shell, its two buttons are selectable, and B returns to the main menu.
+- [ ] Mouse selection still works.
+- [ ] No red errors appear in Godot.
+
+## M2.12 — Menu and facing hotfix
+
+The owner found a runtime error in M2.11: `focus_neighbor_previous` is not a valid Godot 4.7 Control property. The same patch also implements the requested locomotion rule that Rin turns with movement instead of using a backward-walking pose.
+
+### Implemented in 0.2.12-m2-menu-turn-hotfix
+
+- [x] Replaced invalid focus properties with `focus_previous` and `focus_next`.
+- [x] Applied the correction to Main Menu, Settings and the local new-game shell.
+- [x] Added a non-duplicating fallback for gamepad A when the focused GUI control does not consume it.
+- [x] Preserved cyclic up/down focus and mouse input.
+- [x] Movement input now has priority over aim for body facing while moving.
+- [x] Pressing the opposite direction turns Rin immediately instead of backpedaling.
+- [x] Released gamepad aim follows locomotion direction; active aim remains independent.
+
+### Owner verification required
+
+- [ ] Main menu shows `M2.12 MENU & TURN HOTFIX`.
+- [ ] No red `focus_neighbor_previous` error appears.
+- [ ] D-pad and left stick move through menu items.
+- [ ] Gamepad A opens New Game, Open Test Room and Settings.
+- [ ] Settings sliders change with left/right and B returns.
+- [ ] Pressing the opposite movement direction immediately turns Rin.
+- [ ] Rin does not use a backward-walking pose during normal movement.
+- [ ] Released gamepad aim faces the movement direction.
+- [ ] Mouse controls and active right-stick aim still work.
+- [ ] No red errors appear in Godot.
+

@@ -6,6 +6,7 @@ const SETTINGS_PATH := "user://settings.json"
 
 var settings: Dictionary = {
     "master_volume": 0.8,
+    "controller_aim_sensitivity": 0.5,
     "fullscreen": false,
     "reduced_shake": false,
     "low_vfx": false,
@@ -56,4 +57,15 @@ func set_master_volume(value: float) -> void:
 func set_fullscreen(enabled: bool) -> void:
     settings["fullscreen"] = enabled
     apply_settings()
+    save_settings()
+
+func get_controller_aim_sensitivity() -> float:
+    return clampf(
+        float(settings.get("controller_aim_sensitivity", 0.5)),
+        0.2,
+        1.5
+    )
+
+func set_controller_aim_sensitivity(value: float) -> void:
+    settings["controller_aim_sensitivity"] = clampf(value, 0.2, 1.5)
     save_settings()

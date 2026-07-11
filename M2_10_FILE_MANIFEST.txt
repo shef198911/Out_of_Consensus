@@ -1,0 +1,17 @@
+M2.10 update files
+
+project.godot
+CHANGELOG.md
+README.md
+M2_10_INSTALL_RU.md
+M2_10_FILE_MANIFEST.txt
+app/autoload/app_state.gd
+docs/DECISIONS.md
+docs/MILESTONE_STATUS.md
+docs/PROGRESS.md
+gameplay/player/player_config.gd
+gameplay/player/player_config.tres
+gameplay/player/player_controller.gd
+tests/scenes/test_room.gd
+tests/scenes/test_room.tscn
+ui/menus/main_menu.tscn

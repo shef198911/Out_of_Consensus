@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="WeaponDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://gameplay/weapons/weapon_definition.gd" id="1_definition"]
+
+[resource]
+script = ExtResource("1_definition")
+weapon_id = &"relay_9"
+display_name = "Relay-9"
+damage_type = 0
+damage = 18.0
+stagger = 4.0
+weakpoint_multiplier = 1.5
+fire_rate = 4.0
+magazine_size = 12
+reload_time = 1.1
+projectile_speed = 1450.0
+projectile_range = 800.0
+ground_spread_degrees = 0.0
+air_spread_degrees = 1.5
+minimum_aim_distance = 48.0
+mouse_crosshair_min_distance = 72.0
+gamepad_aim_deadzone = 0.2
+gamepad_response_curve = 0.85
+gamepad_aim_response = 42.0
+gamepad_crosshair_distance = 160.0

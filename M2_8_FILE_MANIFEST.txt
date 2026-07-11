@@ -1,0 +1,14 @@
+M2.8 update files
+
+project.godot
+CHANGELOG.md
+README.md
+M2_8_INSTALL_RU.md
+M2_8_FILE_MANIFEST.txt
+docs/DECISIONS.md
+docs/MILESTONE_STATUS.md
+docs/PROGRESS.md
+gameplay/weapons/weapon_controller.gd
+tests/scenes/test_room.gd
+tests/scenes/test_room.tscn
+ui/menus/main_menu.tscn

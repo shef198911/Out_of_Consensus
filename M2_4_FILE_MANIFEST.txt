@@ -1,0 +1,15 @@
+M2.4 update files
+
+app/autoload/app_state.gd
+gameplay/player/player_controller.gd
+tests/scenes/test_room.gd
+tests/scenes/test_room.tscn
+ui/menus/main_menu.tscn
+project.godot
+CHANGELOG.md
+README.md
+docs/DECISIONS.md
+docs/MILESTONE_STATUS.md
+docs/PROGRESS.md
+M2_4_INSTALL_RU.md
+M2_4_FILE_MANIFEST.txt

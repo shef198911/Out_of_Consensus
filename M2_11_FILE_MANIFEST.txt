@@ -1,0 +1,14 @@
+M2.11 update files
+
+CHANGELOG.md
+README.md
+M2_11_INSTALL_RU.md
+M2_11_FILE_MANIFEST.txt
+app/autoload/app_state.gd
+docs/DECISIONS.md
+docs/MILESTONE_STATUS.md
+docs/PROGRESS.md
+ui/menus/empty_shell.gd
+ui/menus/main_menu.gd
+ui/menus/main_menu.tscn
+ui/menus/settings_menu.gd
