@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://bj7d0apkkv2en"
+
+[deps]
+
+files=["res://docs/ASSET_LICENSE_REGISTER.type.translation", "res://docs/ASSET_LICENSE_REGISTER.title.translation", "res://docs/ASSET_LICENSE_REGISTER.creator.translation", "res://docs/ASSET_LICENSE_REGISTER.license.translation", "res://docs/ASSET_LICENSE_REGISTER.attribution.translation", "res://docs/ASSET_LICENSE_REGISTER.commercial.translation", "res://docs/ASSET_LICENSE_REGISTER.modified.translation", "res://docs/ASSET_LICENSE_REGISTER.local.translation", "res://docs/ASSET_LICENSE_REGISTER.date.translation", "res://docs/ASSET_LICENSE_REGISTER.notes.translation"]
+
+source_file="res://docs/ASSET_LICENSE_REGISTER.csv"
+dest_files=["res://docs/ASSET_LICENSE_REGISTER.type.translation", "res://docs/ASSET_LICENSE_REGISTER.title.translation", "res://docs/ASSET_LICENSE_REGISTER.creator.translation", "res://docs/ASSET_LICENSE_REGISTER.license.translation", "res://docs/ASSET_LICENSE_REGISTER.attribution.translation", "res://docs/ASSET_LICENSE_REGISTER.commercial.translation", "res://docs/ASSET_LICENSE_REGISTER.modified.translation", "res://docs/ASSET_LICENSE_REGISTER.local.translation", "res://docs/ASSET_LICENSE_REGISTER.date.translation", "res://docs/ASSET_LICENSE_REGISTER.notes.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true

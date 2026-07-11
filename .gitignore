@@ -1,0 +1,28 @@
+# Godot generated files
+.godot/
+*.translation
+
+# Export credentials can contain secrets
+.godot/export_credentials.cfg
+
+# Builds are generated outside the repository, but ignore them if created here
+builds/
+export/
+
+# OS/editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# Temporary files
+*.tmp
+*.bak
+*.log
+
+# Never commit secrets or local environment files
+.env
+.env.*
+*.key
+*.pem

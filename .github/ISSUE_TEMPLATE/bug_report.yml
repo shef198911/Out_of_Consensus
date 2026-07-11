@@ -1,0 +1,38 @@
+name: Bug report
+description: Report a reproducible problem
+title: "[BUG] "
+labels: ["bug"]
+body:
+  - type: input
+    id: build
+    attributes:
+      label: Build
+      placeholder: 0.0.1-m0 / Windows or Web
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Reproduction steps
+      description: Exact steps, one per line.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected result
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual result
+    validations:
+      required: true
+  - type: dropdown
+    id: frequency
+    attributes:
+      label: Frequency
+      options: [Always, Often, Rarely, Once]
+    validations:
+      required: true

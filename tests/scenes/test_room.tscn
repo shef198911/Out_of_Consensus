@@ -1,0 +1,102 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://tests/scenes/test_room.gd" id="1_room"]
+
+[sub_resource type="RectangleShape2D" id="FloorShape"]
+size = Vector2(640, 52)
+
+[sub_resource type="RectangleShape2D" id="WallShape"]
+size = Vector2(24, 360)
+
+[sub_resource type="RectangleShape2D" id="PlatformShape"]
+size = Vector2(160, 16)
+
+[node name="TestRoom" type="Node2D"]
+script = ExtResource("1_room")
+
+[node name="Background" type="Polygon2D" parent="."]
+polygon = PackedVector2Array(0, 0, 640, 0, 640, 360, 0, 360)
+color = Color(0.0275, 0.0392, 0.0745, 1)
+
+[node name="GridLine1" type="Line2D" parent="."]
+points = PackedVector2Array(0, 80, 640, 80)
+width = 1.0
+default_color = Color(0.1098, 0.1373, 0.2275, 1)
+
+[node name="GridLine2" type="Line2D" parent="."]
+points = PackedVector2Array(0, 160, 640, 160)
+width = 1.0
+default_color = Color(0.1098, 0.1373, 0.2275, 1)
+
+[node name="GridLine3" type="Line2D" parent="."]
+points = PackedVector2Array(0, 240, 640, 240)
+width = 1.0
+default_color = Color(0.1098, 0.1373, 0.2275, 1)
+
+[node name="FloorVisual" type="Polygon2D" parent="."]
+polygon = PackedVector2Array(0, 308, 640, 308, 640, 360, 0, 360)
+color = Color(0.149, 0.1176, 0.2706, 1)
+
+[node name="Floor" type="StaticBody2D" parent="."]
+position = Vector2(320, 334)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Floor"]
+shape = SubResource("FloorShape")
+
+[node name="LeftWall" type="StaticBody2D" parent="."]
+position = Vector2(-12, 180)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="LeftWall"]
+shape = SubResource("WallShape")
+
+[node name="RightWall" type="StaticBody2D" parent="."]
+position = Vector2(652, 180)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="RightWall"]
+shape = SubResource("WallShape")
+
+[node name="PlatformVisual" type="Polygon2D" parent="."]
+polygon = PackedVector2Array(240, 232, 400, 232, 400, 248, 240, 248)
+color = Color(0.4667, 0.3294, 1, 1)
+
+[node name="Platform" type="StaticBody2D" parent="."]
+position = Vector2(320, 240)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Platform"]
+shape = SubResource("PlatformShape")
+
+[node name="UI" type="CanvasLayer" parent="."]
+
+[node name="Title" type="Label" parent="UI"]
+offset_left = 16.0
+offset_top = 14.0
+offset_right = 420.0
+offset_bottom = 44.0
+theme_override_colors/font_color = Color(0.8275, 0.7843, 1, 1)
+theme_override_font_sizes/font_size = 18
+text = "M1 MOVEMENT TEST ROOM"
+
+[node name="Info" type="Label" parent="UI"]
+offset_left = 16.0
+offset_top = 46.0
+offset_right = 470.0
+offset_bottom = 92.0
+theme_override_colors/font_color = Color(0.65, 0.68, 0.76, 1)
+theme_override_font_sizes/font_size = 11
+text = "The room and World collisions are ready.\nRin will be added in the next milestone."
+
+[node name="BackButton" type="Button" parent="UI"]
+unique_name_in_owner = true
+offset_left = 16.0
+offset_top = 268.0
+offset_right = 164.0
+offset_bottom = 300.0
+text = "Back to Menu"

@@ -1,0 +1,26 @@
+name: Development task
+description: One measurable project task
+title: "[TASK] "
+labels: ["task"]
+body:
+  - type: textarea
+    id: result
+    attributes:
+      label: Required result
+      description: Describe the observable result, not only the activity.
+    validations:
+      required: true
+  - type: textarea
+    id: checklist
+    attributes:
+      label: Checklist
+      placeholder: "- [ ] First check\n- [ ] Second check"
+    validations:
+      required: true
+  - type: dropdown
+    id: milestone
+    attributes:
+      label: Milestone
+      options: [M0, M1, M2, M3, M4, Later]
+    validations:
+      required: true
