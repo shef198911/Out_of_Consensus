@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.3.1-m3-health-respawn — 2026-07-12
+
+- Marked M2.12.1 and the complete M2 control/combat prototype as owner-accepted and pushed.
+- Added a reusable 100 HP `HealthComponent` with healing, death signals and 0.75-second post-hit invulnerability.
+- Expanded `DamagePacket` with source ID, faction, knockback, hit position and invulnerability flags while preserving Relay-9 compatibility.
+- Added an explicit player `HurtboxComponent` whose collision follows standing and crouching body sizes.
+- Added deterministic light/medium/heavy hit-stun durations of 0.16, 0.22 and 0.28 seconds.
+- Added damage flash and invulnerability blink feedback without a full-screen white flash.
+- Disabled movement control and Relay-9 combat after death, then restored them on respawn.
+- Added a 12 HP test damage pad, health HUD, death counter, 1.10-second death delay and manual Jump/A respawn.
+- Kept checkpoint snapshots and campaign save integration for M3.2.
+- Kept Web3 and Unichain disabled.
+
 
 ## 0.2.12.1-m2-settings-back-hotfix — 2026-07-12
 

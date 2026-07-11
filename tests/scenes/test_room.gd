@@ -8,12 +8,19 @@ const ONE_WAY_EDGE_COLOR := Color(0.40, 0.78, 1.0, 1.0)
 const ONE_WAY_THICKNESS := 8.0
 const COVER_COLOR := Color(0.16, 0.46, 0.50, 0.96)
 const COVER_EDGE_COLOR := Color(0.31, 0.91, 0.85, 1.0)
+const HAZARD_COLOR := Color(0.66, 0.12, 0.20, 0.92)
+const HAZARD_EDGE_COLOR := Color(1.0, 0.38, 0.32, 1.0)
 const LOW_COVER_LAYER := 1 << 12
 const DEBUG_REFRESH_INTERVAL := 0.10
 const FALL_RECOVERY_MARGIN := 520.0
+const DEATH_PROMPT_DELAY := 1.10
 
 var debug_refresh_timer: float = 0.0
 var recovery_count: int = 0
+var death_count: int = 0
+var awaiting_respawn: bool = false
+var death_prompt_timer: float = 0.0
+var last_damage_text: String = "NO DAMAGE"
 
 @onready var world_geometry: Node2D = %WorldGeometry
 @onready var projectiles: Node2D = %Projectiles
@@ -27,6 +34,13 @@ var recovery_count: int = 0
 @onready var reload_progress: ProgressBar = %ReloadProgress
 @onready var target_status_label: Label = %TargetStatusLabel
 @onready var device_label: Label = %DeviceLabel
+@onready var health: HealthComponent = player.get_health_component()
+@onready var health_bar: ProgressBar = %HealthBar
+@onready var health_value_label: Label = %HealthValueLabel
+@onready var health_state_label: Label = %HealthStateLabel
+@onready var death_overlay: ColorRect = %DeathOverlay
+@onready var death_count_label: Label = %DeathCountLabel
+@onready var respawn_prompt: Label = %RespawnPrompt
 @onready var targets: Array[TargetDummy] = [
 	%TargetA,
 	%TargetB,
@@ -41,6 +55,9 @@ func _ready() -> void:
 	back_button.release_focus()
 	back_button.pressed.connect(SceneRouter.show_main_menu)
 	InputDeviceManager.active_device_changed.connect(_on_active_device_changed)
+	player.player_damaged.connect(_on_player_damaged)
+	player.player_died.connect(_on_player_died)
+	health.health_changed.connect(_on_health_changed)
 	_on_active_device_changed(InputDeviceManager.active_device)
 	_reset_test_room()
 
@@ -52,8 +69,19 @@ func _process(delta: float) -> void:
 		_refresh_movement_debug()
 		_refresh_weapon_debug()
 		_refresh_target_status()
+		_refresh_health_debug()
 
-	if player.global_position.y > WORLD_SIZE.y + FALL_RECOVERY_MARGIN:
+	if awaiting_respawn:
+		death_prompt_timer = maxf(death_prompt_timer - delta, 0.0)
+		respawn_prompt.visible = death_prompt_timer <= 0.0
+		if death_prompt_timer <= 0.0 and (
+			Input.is_action_just_pressed("jump")
+			or Input.is_action_just_pressed("ui_accept")
+			or Input.is_action_just_pressed("fire")
+		):
+			_respawn_player()
+
+	if not player.is_dead and player.global_position.y > WORLD_SIZE.y + FALL_RECOVERY_MARGIN:
 		_recover_player("OUT_OF_BOUNDS")
 
 
@@ -146,6 +174,24 @@ func _refresh_target_status() -> void:
 	)
 
 
+func _refresh_health_debug() -> void:
+	health_bar.max_value = health.maximum_health
+	health_bar.value = health.current_health
+	health_value_label.text = "%03d / %03d HP" % [
+		roundi(health.current_health),
+		roundi(health.maximum_health),
+	]
+
+	var state_text := "READY"
+	if player.is_dead:
+		state_text = "DEAD"
+	elif health.is_invulnerable():
+		state_text = "INVULN %.2f" % health.invulnerability_timer
+	elif player.hitstun_timer > 0.0:
+		state_text = "HIT-STUN %.2f" % player.hitstun_timer
+	health_state_label.text = "%s | %s" % [state_text, last_damage_text]
+
+
 func _recover_player(reason: String) -> void:
 	recovery_count += 1
 	player.recover_to_last_floor()
@@ -154,12 +200,51 @@ func _recover_player(reason: String) -> void:
 
 
 func _reset_test_room() -> void:
+	awaiting_respawn = false
+	death_prompt_timer = 0.0
+	death_overlay.visible = false
+	respawn_prompt.visible = false
+	last_damage_text = "NO DAMAGE"
 	for projectile in projectiles.get_children():
 		projectile.queue_free()
 	for target in targets:
 		target.restore_now()
 	player.reset_to(spawn_point.global_position)
 	player_camera.reset_to_target()
+	_refresh_health_debug()
+
+
+func _on_health_changed(_current_health: float, _maximum_health: float) -> void:
+	_refresh_health_debug()
+
+
+func _on_player_damaged(packet: DamagePacket, final_amount: float) -> void:
+	last_damage_text = "-%d %s" % [roundi(final_amount), String(packet.source_id).to_upper()]
+	_refresh_health_debug()
+
+
+func _on_player_died(_packet: DamagePacket) -> void:
+	death_count += 1
+	awaiting_respawn = true
+	death_prompt_timer = DEATH_PROMPT_DELAY
+	death_count_label.text = "DEATHS: %d" % death_count
+	respawn_prompt.visible = false
+	death_overlay.visible = true
+
+
+func _respawn_player() -> void:
+	awaiting_respawn = false
+	death_prompt_timer = 0.0
+	death_overlay.visible = false
+	respawn_prompt.visible = false
+	last_damage_text = "RESPAWNED"
+	for projectile in projectiles.get_children():
+		projectile.queue_free()
+	for target in targets:
+		target.restore_now()
+	player.respawn_at(spawn_point.global_position)
+	player_camera.reset_to_target()
+	_refresh_health_debug()
 
 
 func _on_active_device_changed(device_name: StringName) -> void:
@@ -182,6 +267,7 @@ func _build_test_geometry() -> void:
 	_add_solid("Floor", Vector2(800.0, 670.0), Vector2(1600.0, 100.0))
 	_add_solid("LeftWall", Vector2(-16.0, 360.0), Vector2(32.0, 720.0))
 	_add_solid("RightWall", Vector2(1616.0, 360.0), Vector2(32.0, 720.0))
+	_add_damage_zone("DamagePad", Vector2(315.0, 614.0), Vector2(92.0, 12.0))
 
 	# Solid steps collide from every side. They cannot be crossed or jumped through.
 	_add_solid("FirstSolidStep", Vector2(535.0, 600.0), Vector2(120.0, 40.0))
@@ -248,6 +334,29 @@ func _add_one_way_platform(node_name: String, center: Vector2, width: float) -> 
 		body.add_child(support)
 
 
+func _add_damage_zone(node_name: String, center: Vector2, size: Vector2) -> void:
+	var zone := DamageZone.new()
+	zone.name = node_name
+	zone.position = center
+	zone.collision_layer = 1 << 8
+	zone.collision_mask = 1 << 3
+	zone.monitoring = true
+	zone.monitorable = false
+	world_geometry.add_child(zone)
+
+	_add_rectangle_collision(zone, size)
+	_add_rectangle_visual(zone, size, HAZARD_COLOR, HAZARD_EDGE_COLOR, 1)
+
+	var label := Label.new()
+	label.position = Vector2(-70.0, -38.0)
+	label.size = Vector2(140.0, 30.0)
+	label.text = "DAMAGE PAD: 12 HP\n0.75 s INVULNERABILITY"
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.add_theme_font_size_override("font_size", 8)
+	label.add_theme_color_override("font_color", HAZARD_EDGE_COLOR)
+	zone.add_child(label)
+
+
 func _add_low_cover(node_name: String, center: Vector2, size: Vector2) -> void:
 	var body := StaticBody2D.new()
 	body.name = node_name
@@ -271,7 +380,9 @@ func _add_low_cover(node_name: String, center: Vector2, size: Vector2) -> void:
 	body.add_child(label)
 
 
-func _add_test_label(text_value: String, position_value: Vector2, size: Vector2, color: Color) -> void:
+func _add_test_label(
+	text_value: String, position_value: Vector2, size: Vector2, color: Color
+) -> void:
 	var label := Label.new()
 	label.position = position_value
 	label.size = size

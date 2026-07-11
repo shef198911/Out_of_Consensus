@@ -68,7 +68,7 @@ offset_right = 466.0
 offset_bottom = 29.0
 theme_override_colors/font_color = Color(0.8275, 0.7843, 1, 1)
 theme_override_font_sizes/font_size = 16
-text = "M2.10 KEYBOARD JUMP REBUILD"
+text = "M3.1 HEALTH & RESPAWN"
 
 [node name="Controls" type="Label" parent="UI/HeaderPanel"]
 offset_left = 10.0
@@ -77,7 +77,7 @@ offset_right = 466.0
 offset_bottom = 47.0
 theme_override_colors/font_color = Color(0.69, 0.72, 0.81, 1)
 theme_override_font_sizes/font_size = 9
-text = "Hold S/Down to crouch, test the cabinet and low tunnel | F9: reset | Esc: menu"
+text = "Cross the red pad to test damage, invulnerability and death | F9: reset | Esc: menu"
 
 [node name="DeviceLabel" type="Label" parent="UI/HeaderPanel"]
 unique_name_in_owner = true
@@ -88,6 +88,53 @@ offset_bottom = 65.0
 theme_override_colors/font_color = Color(0.31, 0.91, 0.85, 1)
 theme_override_font_sizes/font_size = 8
 text = "KEYBOARD/MOUSE: A/D MOVE | S/DOWN CROUCH | SPACE JUMP | MOUSE AIM | LMB/J FIRE | R RELOAD"
+
+[node name="HealthPanel" type="ColorRect" parent="UI"]
+offset_left = 10.0
+offset_top = 84.0
+offset_right = 176.0
+offset_bottom = 158.0
+color = Color(0.02, 0.026, 0.047, 0.9)
+
+[node name="HealthTitle" type="Label" parent="UI/HealthPanel"]
+offset_left = 9.0
+offset_top = 6.0
+offset_right = 157.0
+offset_bottom = 20.0
+theme_override_colors/font_color = Color(0.31, 0.91, 0.85, 1)
+theme_override_font_sizes/font_size = 9
+text = "RIN HEALTH"
+
+[node name="HealthValueLabel" type="Label" parent="UI/HealthPanel"]
+unique_name_in_owner = true
+offset_left = 80.0
+offset_top = 6.0
+offset_right = 157.0
+offset_bottom = 20.0
+theme_override_colors/font_color = Color(0.94, 0.95, 1, 1)
+theme_override_font_sizes/font_size = 9
+text = "100 / 100 HP"
+horizontal_alignment = 2
+
+[node name="HealthBar" type="ProgressBar" parent="UI/HealthPanel"]
+unique_name_in_owner = true
+offset_left = 9.0
+offset_top = 25.0
+offset_right = 157.0
+offset_bottom = 42.0
+max_value = 100.0
+value = 100.0
+show_percentage = false
+
+[node name="HealthStateLabel" type="Label" parent="UI/HealthPanel"]
+unique_name_in_owner = true
+offset_left = 9.0
+offset_top = 48.0
+offset_right = 157.0
+offset_bottom = 66.0
+theme_override_colors/font_color = Color(0.82, 0.84, 0.91, 1)
+theme_override_font_sizes/font_size = 8
+text = "READY | NO DAMAGE"
 
 [node name="MovementPanel" type="ColorRect" parent="UI"]
 offset_left = 500.0
@@ -151,3 +198,51 @@ offset_top = 316.0
 offset_right = 150.0
 offset_bottom = 350.0
 text = "Back to Menu"
+[node name="DeathOverlay" type="ColorRect" parent="UI"]
+unique_name_in_owner = true
+visible = false
+mouse_filter = 2
+offset_right = 640.0
+offset_bottom = 360.0
+color = Color(0.015, 0.018, 0.035, 0.86)
+
+[node name="DeathPanel" type="ColorRect" parent="UI/DeathOverlay"]
+offset_left = 180.0
+offset_top = 112.0
+offset_right = 460.0
+offset_bottom = 248.0
+color = Color(0.075, 0.05, 0.10, 0.97)
+
+[node name="DeathTitle" type="Label" parent="UI/DeathOverlay/DeathPanel"]
+offset_left = 20.0
+offset_top = 18.0
+offset_right = 260.0
+offset_bottom = 48.0
+theme_override_colors/font_color = Color(1, 0.42, 0.38, 1)
+theme_override_font_sizes/font_size = 22
+text = "SYSTEM FAILURE"
+horizontal_alignment = 1
+
+[node name="DeathCountLabel" type="Label" parent="UI/DeathOverlay/DeathPanel"]
+unique_name_in_owner = true
+offset_left = 20.0
+offset_top = 56.0
+offset_right = 260.0
+offset_bottom = 78.0
+theme_override_colors/font_color = Color(0.82, 0.84, 0.91, 1)
+theme_override_font_sizes/font_size = 10
+text = "DEATHS: 0"
+horizontal_alignment = 1
+
+[node name="RespawnPrompt" type="Label" parent="UI/DeathOverlay/DeathPanel"]
+unique_name_in_owner = true
+visible = false
+offset_left = 16.0
+offset_top = 91.0
+offset_right = 264.0
+offset_bottom = 119.0
+theme_override_colors/font_color = Color(0.31, 0.91, 0.85, 1)
+theme_override_font_sizes/font_size = 12
+text = "PRESS JUMP / A TO RESPAWN"
+horizontal_alignment = 1
+

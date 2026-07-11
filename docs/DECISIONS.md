@@ -132,3 +132,17 @@
 - Pressing the opposite movement direction turns Rin immediately instead of using a backward-walking pose.
 - With gamepad aim at rest, the weapon's horizontal rest direction follows locomotion; active aiming remains independent.
 - Settings uses early `_input` handling plus direct joypad button index 1 detection for Back, because focused GUI controls may consume `ui_cancel` before `_unhandled_input`.
+
+## M3.1 health and respawn foundation
+
+- M2.12.1 is owner-accepted and its hotfix was pushed before M3 work began.
+- Health is owned by a reusable `HealthComponent`; player movement does not calculate HP directly.
+- Incoming attacks use the shared `DamagePacket` and enter Rin through an explicit `HurtboxComponent`.
+- Rin starts with 100 HP and has no passive regeneration.
+- Accepted damage grants 0.75 seconds of invulnerability.
+- Light, medium and heavy hit-stun durations are 0.16, 0.22 and 0.28 seconds.
+- Death disables player combat and movement until a manual respawn confirmation.
+- M3.1 respawn uses the test-room start point only. Echo Node snapshots and persistent save data are reserved for M3.2.
+- The test damage pad is prototype-only geometry and is not level content.
+- Web3 and Unichain remain disabled.
+

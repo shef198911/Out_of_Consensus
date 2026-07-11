@@ -13,7 +13,7 @@ enum GameState {
     ERROR_RECOVERY,
 }
 
-const BUILD_VERSION := "0.2.12.1-m2-settings-back-hotfix"
+const BUILD_VERSION := "0.3.1-m3-health-respawn"
 const CONTENT_VERSION := 1
 const WEB3_ENABLED := false
 const EXPECTED_AUTOLOAD_COUNT := 14

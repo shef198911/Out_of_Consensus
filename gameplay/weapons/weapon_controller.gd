@@ -24,6 +24,7 @@ var aim_input_strength: float = 0.0
 var mouse_aim_distance: float = 0.0
 var aim_source: StringName = &"mouse"
 var last_status: String = "READY"
+var combat_enabled: bool = true
 
 @onready var player: PlayerController = get_parent() as PlayerController
 @onready var aim_pivot: Node2D = %AimPivot
@@ -43,7 +44,10 @@ func _process(delta: float) -> void:
 func _physics_process(delta: float) -> void:
     fire_cooldown = maxf(fire_cooldown - delta, 0.0)
     muzzle_flash_timer = maxf(muzzle_flash_timer - delta, 0.0)
-    muzzle_flash.visible = muzzle_flash_timer > 0.0
+    muzzle_flash.visible = combat_enabled and muzzle_flash_timer > 0.0
+
+    if not combat_enabled:
+        return
 
     _update_reload(delta)
     _read_weapon_input()
@@ -172,6 +176,9 @@ func _read_weapon_input() -> void:
         try_fire()
 
 func try_fire() -> void:
+    if not combat_enabled:
+        last_status = "DISABLED"
+        return
     if is_reloading:
         last_status = "RELOADING"
         return
@@ -209,6 +216,9 @@ func try_fire() -> void:
     shot_fired.emit()
 
 func start_reload() -> void:
+    if not combat_enabled:
+        last_status = "DISABLED"
+        return
     if is_reloading:
         return
     if magazine_ammo >= definition.magazine_size:
@@ -228,6 +238,19 @@ func cancel_reload() -> void:
     last_status = "READY"
     reload_state_changed.emit(false)
 
+func set_combat_enabled(enabled: bool) -> void:
+    combat_enabled = enabled
+    if combat_enabled:
+        last_status = "READY"
+        return
+
+    cancel_reload()
+    fire_cooldown = 0.0
+    muzzle_flash_timer = 0.0
+    muzzle_flash.visible = false
+    last_status = "DISABLED"
+
+
 func reset_weapon_state() -> void:
     magazine_ammo = definition.magazine_size
     fire_cooldown = 0.0
@@ -242,6 +265,7 @@ func reset_weapon_state() -> void:
     aim_input_strength = 0.0
     mouse_aim_distance = 0.0
     aim_source = &"mouse"
+    combat_enabled = true
     last_status = "READY"
     muzzle_flash.visible = false
     ammo_changed.emit(magazine_ammo, definition.magazine_size)
@@ -267,4 +291,5 @@ func get_debug_snapshot() -> Dictionary:
         "aim_mode": String(gamepad_aim_mode),
         "mouse_distance": mouse_aim_distance,
         "status": last_status,
+        "combat_enabled": combat_enabled,
     }

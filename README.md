@@ -2,7 +2,7 @@
 
 Godot 4.7 project for the 2D action-platformer **Out of Consensus**.
 
-Current milestone: **M2.12 — menu and facing hotfix**.
+Current milestone: **M3.1 — health, incoming damage and local respawn**.
 
 ## What already works
 
@@ -21,6 +21,9 @@ Current milestone: **M2.12 — menu and facing hotfix**.
 - Relay-9 firing, 12-round magazine and reload.
 - Projectile collision and reusable test targets.
 - Movement and weapon debug panels.
+- Reusable 100 HP HealthComponent and player Hurtbox.
+- 0.75-second post-hit invulnerability and 0.16-0.28-second hit-stun.
+- Test damage pad, health HUD, death overlay and manual respawn.
 - 640×360 internal resolution with integer scaling.
 - Windows and Web export presets.
 - Local-only mode; Web3 and Unichain are disabled.
@@ -28,11 +31,11 @@ Current milestone: **M2.12 — menu and facing hotfix**.
 ## First launch
 
 Read `FIRST_START_RU.md` for the original project setup.
-Read `M2_12_INSTALL_RU.md` when applying the latest update archive.
+Read `M3_1_INSTALL_RU.md` when applying the latest update archive.
 
 ## Verification note
 
-M2 is not accepted until the owner confirms gamepad navigation and the new turn-to-move behavior.
+M2 was accepted and pushed by the owner on 2026-07-12. M3.1 requires the health/damage/respawn verification checklist.
 
 ## Repository rule
 

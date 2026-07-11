@@ -3,6 +3,9 @@ extends CharacterBody2D
 
 signal movement_state_changed(previous_state: int, new_state: int)
 signal crouch_state_changed(is_crouching: bool)
+signal player_damaged(packet: DamagePacket, final_amount: float)
+signal player_died(packet: DamagePacket)
+signal player_respawned
 
 enum MovementState {
 	IDLE,
@@ -12,6 +15,8 @@ enum MovementState {
 	JUMP_RISE,
 	FALL,
 	LAND,
+	HURT,
+	DEAD,
 }
 
 enum JumpInputSource {
@@ -28,6 +33,8 @@ const STATE_LABELS: PackedStringArray = [
 	"JUMP_RISE",
 	"FALL",
 	"LAND",
+	"HURT",
+	"DEAD",
 ]
 
 @export var config: PlayerConfig = preload("res://gameplay/player/player_config.tres")
@@ -48,6 +55,11 @@ var standing_collision_position: Vector2
 var standing_visual_position: Vector2
 var standing_visual_scale: Vector2
 var standing_weapon_position: Vector2
+var standing_hurtbox_shape: Shape2D
+var standing_hurtbox_position: Vector2
+var hitstun_timer: float = 0.0
+var damage_flash_timer: float = 0.0
+var is_dead: bool = false
 
 # Keyboard state is latched from key events instead of relying only on action polling.
 # This prevents a held A/D direction from disappearing for one or more physics ticks
@@ -74,6 +86,9 @@ var keyboard_direction_grace_timer: float = 0.0
 @onready var collision_shape: CollisionShape2D = %Collision
 @onready var stand_clearance: ShapeCast2D = %StandClearance
 @onready var cover_detector: Area2D = %CoverDetector
+@onready var health_component: HealthComponent = %HealthComponent
+@onready var hurtbox: HurtboxComponent = %Hurtbox
+@onready var hurtbox_collision: CollisionShape2D = %HurtboxCollision
 
 
 func _ready() -> void:
@@ -83,6 +98,24 @@ func _ready() -> void:
 	standing_visual_position = visual_root.position
 	standing_visual_scale = visual_root.scale
 	standing_weapon_position = weapon_controller.position
+	standing_hurtbox_shape = hurtbox_collision.shape
+	standing_hurtbox_position = hurtbox_collision.position
+	health_component.damage_received.connect(_on_health_damage_received)
+	health_component.died.connect(_on_health_died)
+
+
+func _process(delta: float) -> void:
+	damage_flash_timer = maxf(damage_flash_timer - delta, 0.0)
+
+	if is_dead:
+		visual_root.modulate = Color(0.36, 0.38, 0.48, 0.75)
+	elif damage_flash_timer > 0.0:
+		visual_root.modulate = Color(1.55, 1.55, 1.55, 1.0)
+	elif health_component.is_invulnerable():
+		var blink_phase := int(health_component.invulnerability_timer * 14.0) % 2
+		visual_root.modulate = Color(1.0, 1.0, 1.0, 0.52 if blink_phase == 0 else 1.0)
+	else:
+		visual_root.modulate = Color.WHITE
 
 
 func _input(event: InputEvent) -> void:
@@ -146,8 +179,21 @@ func _set_keyboard_jump_key(key_name: StringName, pressed: bool) -> void:
 
 func _physics_process(delta: float) -> void:
 	var started_on_floor := is_on_floor()
+	hitstun_timer = maxf(hitstun_timer - delta, 0.0)
+
+	if is_dead:
+		velocity = Vector2.ZERO
+		_update_movement_state(started_on_floor)
+		return
 
 	_update_timers(delta, started_on_floor)
+
+	if hitstun_timer > 0.0:
+		_apply_gravity(delta, started_on_floor)
+		move_and_slide()
+		_update_movement_state(is_on_floor())
+		return
+
 	_read_movement_input()
 	_read_jump_input()
 	_update_crouch_state(started_on_floor)
@@ -270,6 +316,10 @@ func _set_crouching(enabled: bool, force_stand: bool = false) -> void:
 		collision_shape.position = (
 			standing_collision_position + Vector2(0.0, config.crouch_collision_offset_y)
 		)
+		hurtbox_collision.shape = crouch_shape
+		hurtbox_collision.position = (
+			standing_hurtbox_position + Vector2(0.0, config.crouch_collision_offset_y)
+		)
 		visual_root.position = (
 			standing_visual_position + Vector2(0.0, config.crouch_visual_offset_y)
 		)
@@ -282,6 +332,8 @@ func _set_crouching(enabled: bool, force_stand: bool = false) -> void:
 	else:
 		collision_shape.shape = standing_shape
 		collision_shape.position = standing_collision_position
+		hurtbox_collision.shape = standing_hurtbox_shape
+		hurtbox_collision.position = standing_hurtbox_position
 		visual_root.position = standing_visual_position
 		visual_root.scale = Vector2(
 			facing_direction * absf(standing_visual_scale.x), standing_visual_scale.y
@@ -408,7 +460,11 @@ func _update_facing() -> void:
 func _update_movement_state(on_floor: bool) -> void:
 	var next_state := movement_state
 
-	if on_floor:
+	if is_dead:
+		next_state = MovementState.DEAD
+	elif hitstun_timer > 0.0:
+		next_state = MovementState.HURT
+	elif on_floor:
 		if is_crouching:
 			next_state = (
 				MovementState.CROUCH_MOVE
@@ -465,6 +521,12 @@ func get_debug_snapshot() -> Dictionary:
 		"keyboard_jump": keyboard_jump_held,
 		"keyboard_grace": keyboard_direction_grace_timer,
 		"jump_source": JumpInputSource.keys()[active_jump_source],
+		"health": health_component.current_health,
+		"maximum_health": health_component.maximum_health,
+		"invulnerable": health_component.is_invulnerable(),
+		"invulnerability": health_component.invulnerability_timer,
+		"hitstun": hitstun_timer,
+		"dead": is_dead,
 	}
 
 
@@ -492,6 +554,11 @@ func recover_to_last_floor() -> void:
 
 
 func reset_to(world_position: Vector2) -> void:
+	is_dead = false
+	hitstun_timer = 0.0
+	damage_flash_timer = 0.0
+	hurtbox.set_hurtbox_enabled(true)
+	health_component.restore_full()
 	global_position = world_position
 	velocity = Vector2.ZERO
 	movement_input = 0.0
@@ -513,4 +580,53 @@ func reset_to(world_position: Vector2) -> void:
 	visual_root.scale.x = 1.0
 	last_floor_position = world_position
 	if weapon_controller != null:
+		weapon_controller.set_combat_enabled(true)
 		weapon_controller.reset_weapon_state()
+
+
+func receive_damage(packet: DamagePacket) -> bool:
+	return health_component.apply_damage(packet)
+
+
+func heal(amount: float) -> float:
+	return health_component.heal(amount)
+
+
+func get_health_component() -> HealthComponent:
+	return health_component
+
+
+func respawn_at(world_position: Vector2) -> void:
+	reset_to(world_position)
+	player_respawned.emit()
+
+
+func _on_health_damage_received(packet: DamagePacket, final_amount: float) -> void:
+	damage_flash_timer = 0.12
+	hitstun_timer = _get_hitstun_duration(packet, final_amount)
+	if not packet.knockback.is_zero_approx():
+		velocity = packet.knockback
+	player_damaged.emit(packet, final_amount)
+
+
+func _on_health_died(packet: DamagePacket) -> void:
+	is_dead = true
+	hitstun_timer = 0.0
+	velocity = Vector2.ZERO
+	movement_input = 0.0
+	keyboard_jump_queued = false
+	gamepad_jump_queued = false
+	buffered_jump_source = JumpInputSource.NONE
+	hurtbox.set_hurtbox_enabled(false)
+	if weapon_controller != null:
+		weapon_controller.set_combat_enabled(false)
+	_update_movement_state(is_on_floor())
+	player_died.emit(packet)
+
+
+func _get_hitstun_duration(packet: DamagePacket, final_amount: float) -> float:
+	if packet.is_heavy or final_amount >= 28.0:
+		return 0.28
+	if final_amount >= 16.0:
+		return 0.22
+	return 0.16

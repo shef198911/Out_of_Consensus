@@ -66,7 +66,7 @@ This file is the working checklist. The GDD remains unchanged unless a separate 
 - [x] Temporary geometry only; no paid or final assets.
 - [x] Web3 and Unichain remain disabled.
 
-The owner reported poor responsiveness in movement/aiming, a camera-like wall sensation when the mouse was close to Rin, occasional missed-feeling jumps, and uncomfortable right-stick aiming. M2 is not accepted until the M2.1–M2.3 control corrections are verified.
+The full M2.12.1 build was verified by the owner on Windows and pushed to GitHub on 2026-07-12. Historical patch-level verification lists below are retained as implementation history; final M2 acceptance supersedes their old pending labels.
 
 ## M2.1 — Input and aiming polish
 
@@ -399,16 +399,16 @@ The owner found a runtime error in M2.11: `focus_neighbor_previous` is not a val
 
 ### Owner verification required
 
-- [ ] Main menu shows `M2.12 MENU & TURN HOTFIX`.
-- [ ] No red `focus_neighbor_previous` error appears.
-- [ ] D-pad and left stick move through menu items.
-- [ ] Gamepad A opens New Game, Open Test Room and Settings.
-- [ ] Settings sliders change with left/right and B returns.
-- [ ] Pressing the opposite movement direction immediately turns Rin.
-- [ ] Rin does not use a backward-walking pose during normal movement.
-- [ ] Released gamepad aim faces the movement direction.
-- [ ] Mouse controls and active right-stick aim still work.
-- [ ] No red errors appear in Godot.
+- [x] Main menu showed `M2.12 MENU & TURN HOTFIX` during verification.
+- [x] No red `focus_neighbor_previous` error appeared.
+- [x] D-pad and left stick move through menu items.
+- [x] Gamepad A opens New Game, Open Test Room and Settings.
+- [x] Settings sliders change with left/right; B return was completed in M2.12.1.
+- [x] Pressing the opposite movement direction immediately turns Rin.
+- [x] Rin does not use a backward-walking pose during normal movement.
+- [x] Released gamepad aim faces the movement direction.
+- [x] Mouse controls and active right-stick aim still work.
+- [x] No red errors appeared in the accepted M2.12/M2.12.1 build.
 
 ## M2.12.1 — Settings back-button hotfix
 
@@ -424,8 +424,49 @@ Owner verification of M2.12 passed for menu navigation, gamepad A, settings slid
 
 ### Owner verification required
 
-- [ ] B/Circle returns from Settings while each setting control is focused.
-- [ ] Escape and mouse Back still return normally.
-- [ ] D-pad, left stick, A and slider adjustment still work.
-- [ ] No red errors appear in Godot.
-- [ ] Commit and push this hotfix after verification.
+- [x] B/Circle returns from Settings while each setting control is focused.
+- [x] Escape and mouse Back still return normally.
+- [x] D-pad, left stick, A and slider adjustment still work.
+- [x] No red errors appeared in the accepted M2.12/M2.12.1 build.
+- [x] Hotfix committed and pushed by the owner.
+
+## M3.1 — Health, incoming damage and local respawn
+
+### Implemented in 0.3.1-m3-health-respawn
+
+- [x] Marked M2.12.1 and the complete M2 build as owner-accepted and pushed.
+- [x] Added a reusable HealthComponent with 100 starting HP.
+- [x] Added healing and full-restore APIs without passive regeneration.
+- [x] Expanded DamagePacket while preserving Relay-9 and target dummy behavior.
+- [x] Added a player HurtboxComponent that follows standing and crouching collision sizes.
+- [x] Added 0.75-second invulnerability after accepted damage.
+- [x] Added deterministic 0.16/0.22/0.28-second hit-stun tiers.
+- [x] Added knockback support, a short silhouette flash and invulnerability blinking.
+- [x] Disabled movement and Relay-9 combat after death.
+- [x] Added a 12 HP test damage pad with an accepted-hit interval above 0.75 seconds.
+- [x] Added a health bar, numeric HP, damage state, death count and death overlay.
+- [x] Added a 1.10-second death delay followed by Jump/A/fire respawn confirmation.
+- [x] Respawn restores HP, weapon state, targets and the test-room start position.
+- [x] Checkpoint persistence is deliberately deferred to M3.2.
+- [x] Web3 and Unichain remain disabled.
+
+### Owner verification required
+
+- [ ] Main menu and test room show `M3.1 HEALTH & RESPAWN`.
+- [ ] No red script or scene errors appear.
+- [ ] Rin starts at 100/100 HP.
+- [ ] Crossing the red damage pad removes exactly 12 HP per accepted hit.
+- [ ] Immediate repeated contact cannot damage Rin faster than the 0.75-second protection window.
+- [ ] Rin flashes briefly and the HUD reports `INVULN` after damage.
+- [ ] The short hit-stun does not trap Rin without control.
+- [ ] Movement, crouch, jump, aim, fire and reload still work after taking damage.
+- [ ] At 0 HP the death overlay appears and movement/fire stop.
+- [ ] The respawn prompt appears after about 1.1 seconds.
+- [ ] Space/W/Up, gamepad A, Enter or fire confirmation respawns Rin.
+- [ ] Respawn restores 100 HP, Relay-9, targets and the start position.
+- [ ] Death and respawn work at least 10 times without a softlock.
+- [ ] M2 menu navigation and Settings B return still work.
+
+## Next planned block after M3.1 acceptance
+
+M3.2 implements Echo Node checkpoint snapshots and local save integration from GDD 010-011.
