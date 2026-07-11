@@ -1,0 +1,13 @@
+M2.12.1 Settings Back Hotfix
+
+Runtime files:
+- app/autoload/app_state.gd
+- ui/menus/main_menu.tscn
+- ui/menus/settings_menu.gd
+
+Documentation:
+- CHANGELOG.md
+- M2_12_1_INSTALL_RU.md
+- docs/DECISIONS.md
+- docs/MILESTONE_STATUS.md
+- docs/PROGRESS.md

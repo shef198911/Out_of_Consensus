@@ -25,11 +25,15 @@ func _ready() -> void:
     _configure_gamepad_focus()
     call_deferred("_grab_default_focus")
 
-func _unhandled_input(event: InputEvent) -> void:
-    if event.is_action_pressed("ui_cancel"):
+func _input(event: InputEvent) -> void:
+    # Handle Back before focused sliders/buttons can consume the event.
+    # The direct joypad check keeps controller B reliable even if the
+    # project or platform UI mapping does not expose it as ui_cancel.
+    if _is_menu_back(event):
         get_viewport().set_input_as_handled()
         SceneRouter.show_main_menu()
-        return
+
+func _unhandled_input(event: InputEvent) -> void:
     if _is_gamepad_accept(event) and _activate_focused_control():
         get_viewport().set_input_as_handled()
 
@@ -75,6 +79,14 @@ func _is_gamepad_accept(event: InputEvent) -> bool:
     if event is InputEventJoypadButton:
         var joy_event := event as InputEventJoypadButton
         return joy_event.pressed and joy_event.button_index == 0
+    return false
+
+func _is_menu_back(event: InputEvent) -> bool:
+    if event.is_action_pressed("ui_cancel"):
+        return true
+    if event is InputEventJoypadButton:
+        var joy_event := event as InputEventJoypadButton
+        return joy_event.pressed and joy_event.button_index == 1
     return false
 
 func _activate_focused_control() -> bool:

@@ -410,3 +410,22 @@ The owner found a runtime error in M2.11: `focus_neighbor_previous` is not a val
 - [ ] Mouse controls and active right-stick aim still work.
 - [ ] No red errors appear in Godot.
 
+## M2.12.1 — Settings back-button hotfix
+
+Owner verification of M2.12 passed for menu navigation, gamepad A, settings sliders, facing, released-stick aim, mouse controls and absence of the previous focus-property error. The only failed check was gamepad B returning from Settings.
+
+### Implemented in 0.2.12.1-m2-settings-back-hotfix
+
+- [x] Moved Settings cancel handling to `_input` so focused controls cannot consume it first.
+- [x] Kept `ui_cancel` support for Escape and mapped controllers.
+- [x] Added a direct physical B/Circle fallback using joypad button index 1.
+- [x] Left all gameplay systems unchanged.
+- [x] Previous M2.12 version was pushed to GitHub by the owner.
+
+### Owner verification required
+
+- [ ] B/Circle returns from Settings while each setting control is focused.
+- [ ] Escape and mouse Back still return normally.
+- [ ] D-pad, left stick, A and slider adjustment still work.
+- [ ] No red errors appear in Godot.
+- [ ] Commit and push this hotfix after verification.

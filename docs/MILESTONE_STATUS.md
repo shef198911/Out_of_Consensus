@@ -150,3 +150,12 @@ Status: update package prepared; owner verification pending.
 - [ ] Owner verification on Windows pending.
 - [ ] M2 commit and push pending.
 
+
+## M2.12.1 Settings back-button hotfix status
+
+- [x] Owner confirmed all M2.12 checks except Settings B return.
+- [x] Previous M2.12 state pushed to GitHub by the owner.
+- [x] Settings cancel moved to early input handling.
+- [x] Direct controller B/Circle fallback added.
+- [ ] Owner retest on Windows pending.
+- [ ] Hotfix commit and push pending.

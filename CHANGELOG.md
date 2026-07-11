@@ -1,6 +1,14 @@
 # Changelog
 
 
+## 0.2.12.1-m2-settings-back-hotfix — 2026-07-12
+
+- Moved Settings back/cancel handling from `_unhandled_input` to `_input` so focused sliders and buttons cannot consume it first.
+- Added a direct gamepad button-index 1 fallback for controller B/Circle in addition to `ui_cancel`.
+- Preserved Escape, mouse Back, menu focus, slider adjustment and gamepad A behavior.
+- Left gameplay, aiming, movement, weapons and collision unchanged.
+- Kept Web3 and Unichain disabled.
+
 ## 0.2.12-m2-menu-turn-hotfix — 2026-07-12
 
 - Replaced invalid `focus_neighbor_previous` and `focus_neighbor_next` assignments with Godot 4.7 `focus_previous` and `focus_next`.

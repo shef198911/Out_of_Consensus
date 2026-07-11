@@ -131,4 +131,4 @@
 - During locomotion, movement direction owns Rin's body facing. Aim may control body facing only while Rin is stationary.
 - Pressing the opposite movement direction turns Rin immediately instead of using a backward-walking pose.
 - With gamepad aim at rest, the weapon's horizontal rest direction follows locomotion; active aiming remains independent.
-
+- Settings uses early `_input` handling plus direct joypad button index 1 detection for Back, because focused GUI controls may consume `ui_cancel` before `_unhandled_input`.

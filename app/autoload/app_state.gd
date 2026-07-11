@@ -13,7 +13,7 @@ enum GameState {
     ERROR_RECOVERY,
 }
 
-const BUILD_VERSION := "0.2.12-m2-menu-turn-hotfix"
+const BUILD_VERSION := "0.2.12.1-m2-settings-back-hotfix"
 const CONTENT_VERSION := 1
 const WEB3_ENABLED := false
 const EXPECTED_AUTOLOAD_COUNT := 14
