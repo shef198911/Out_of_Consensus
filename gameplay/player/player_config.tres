@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="PlayerConfig" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://gameplay/player/player_config.gd" id="1_config"]
+
+[resource]
+script = ExtResource("1_config")
+max_run_speed = 210.0
+ground_acceleration = 1800.0
+ground_braking = 2400.0
+turn_acceleration = 2600.0
+air_acceleration = 950.0
+analog_deadzone = 0.2
+run_animation_threshold = 35.0
+jump_velocity = -520.0
+gravity_up = 1650.0
+gravity_down = 2050.0
+max_fall_speed = 680.0
+coyote_time = 0.12
+jump_buffer_time = 0.12
+short_jump_velocity = -230.0
+jump_input_lock_time = 0.08
+land_state_time = 0.08

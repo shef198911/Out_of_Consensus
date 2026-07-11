@@ -17,7 +17,10 @@ func _ready() -> void:
     quit_button.pressed.connect(_on_quit_pressed)
     continue_button.disabled = not SaveManager.has_slot(AppState.active_slot_id)
     quit_button.visible = not OS.has_feature("web")
-    build_label.text = "%s | Godot %s" % [AppState.BUILD_VERSION, Engine.get_version_info()["string"]]
+    build_label.text = "%s | Godot %s" % [
+        AppState.BUILD_VERSION,
+        Engine.get_version_info()["string"],
+    ]
     service_label.text = "Autoload services: %d/%d" % [
         AppState.initialized_services.size(),
         AppState.EXPECTED_AUTOLOAD_COUNT,

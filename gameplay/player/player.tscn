@@ -1,0 +1,42 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://gameplay/player/player_controller.gd" id="1_controller"]
+[ext_resource type="Resource" path="res://gameplay/player/player_config.tres" id="2_config"]
+
+[sub_resource type="CapsuleShape2D" id="PlayerShape"]
+radius = 11.0
+height = 46.0
+
+[node name="Player" type="CharacterBody2D"]
+collision_layer = 2
+collision_mask = 2049
+floor_snap_length = 6.0
+floor_stop_on_slope = true
+script = ExtResource("1_controller")
+config = ExtResource("2_config")
+
+[node name="VisualRoot" type="Node2D" parent="."]
+unique_name_in_owner = true
+
+[node name="Body" type="Polygon2D" parent="VisualRoot"]
+polygon = PackedVector2Array(-10, -22, 8, -22, 11, -13, 10, 19, 5, 23, -7, 23, -11, 17, -11, -14)
+color = Color(0.627, 0.518, 1, 1)
+
+[node name="Core" type="Polygon2D" parent="VisualRoot"]
+polygon = PackedVector2Array(-5, -11, 7, -11, 7, 4, -5, 4)
+color = Color(0.137, 0.902, 0.859, 1)
+
+[node name="FaceMarker" type="Polygon2D" parent="VisualRoot"]
+polygon = PackedVector2Array(7, -18, 14, -14, 7, -10)
+color = Color(0.941, 0.949, 1, 1)
+
+[node name="FootMarker" type="Line2D" parent="VisualRoot"]
+points = PackedVector2Array(-9, 23, 9, 23)
+width = 2.0
+default_color = Color(0.09, 0.11, 0.18, 1)
+
+[node name="Collision" type="CollisionShape2D" parent="."]
+shape = SubResource("PlayerShape")
+
+[node name="CameraAnchor" type="Marker2D" parent="."]
+position = Vector2(0, -22)

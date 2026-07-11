@@ -1,0 +1,21 @@
+Out of Consensus M1 update file manifest
+Generated: 2026-07-11
+
+db8815fccf780a947eafd77e32647b383fca07366693287626e7905f4256f34b  ./CHANGELOG.md
+3f22148649bb80c058f8aef6072a02f9721f38bfe0faed815dbaffbfc329e8cc  ./M1_INSTALL_RU.md
+9ef42cabf101cb4c8dba0adb1c68107a90f6bc4fa13871a07c96f7fba3ffcabf  ./app/autoload/app_state.gd
+54b0fe52bf8d4586eb826be630c2d60d789c2156568e252a3f792663086d1e61  ./app/boot/boot.gd
+beb55a0d31a009aae78116e5e74e85553ad8f5750b0a40e54483c46e97245ff8  ./docs/DECISIONS.md
+e0f37450aa478bce8033c807c8855c00f540bc4c704bece21c41cfc657027b44  ./docs/MILESTONE_STATUS.md
+58bda09cca78d9038f74c5bb116784474bc7c45d2278a0d403bebb04bfc0efc9  ./docs/PROGRESS.md
+ed2b9b5a5d78eac71734dc52b25a7a0df617397a09a7da75c0780e07ca68af14  ./gameplay/player/camera_controller.gd
+024465bf17d386945f1d1dc8b225be7d4fce75849f52a5839164af6e80b88b66  ./gameplay/player/player.tscn
+3df8ba57430a05f7cda5c8b2ec06d0c5827adf982eb654d3e8d8f6d96d984acc  ./gameplay/player/player_config.gd
+4b3690eb546e31727d735e15dfdf21dccefbb8a1f822134452824992f21937f0  ./gameplay/player/player_config.tres
+38b67be90333cbe0f48ccaa7bdf73829973a9d7913ff79ee4c58cc8a993c8d65  ./gameplay/player/player_controller.gd
+f9eb123593f442583f695615e156adddcc87051b6d2eff8f0815d676761cc384  ./project.godot
+28e11d1240978284a77608c44e212f2cdf5a75c274e70dacb4b143220506744f  ./tests/scenes/test_room.gd
+24e1d1ea50bafb0c9c40e3fc85cc219d0b6049cd7a6f00d14c66c3fbe6c0dc8e  ./tests/scenes/test_room.tscn
+0b204fd9e944bb499342435f587f8b4fabe9ff33b4a360f637aae24c6979be55  ./ui/menus/empty_shell.tscn
+207745621c62c8cce22c00143a13175302208da2a8a1f8d0a09fdd8e68f11942  ./ui/menus/main_menu.gd
+b517a9c76ccb76a6a0dfc9e7a1eea07f9b26754711d25a5b6769078839f949cd  ./ui/menus/main_menu.tscn
