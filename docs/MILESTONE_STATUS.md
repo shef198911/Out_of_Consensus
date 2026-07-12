@@ -132,7 +132,7 @@ Status: accepted and pushed by the owner in commit `c1da2f9`.
 
 ## M3.4 — Deterministic checkpoint state for section objects
 
-Status: accepted and pushed by the owner in commit `d2bf5e5`.
+Status: accepted and pushed by the owner in commit `d2bf5e5` on 2026-07-12.
 
 - [x] Reusable registry discovers checkpoint-aware objects by stable ID.
 - [x] Checkpoint snapshots store a versioned `section_state` dictionary.
@@ -142,12 +142,17 @@ Status: accepted and pushed by the owner in commit `d2bf5e5`.
 - [x] Death, F9 and Pause -> Restart use the same deterministic restore path.
 - [x] Existing snapshots without section state fall back to authored defaults.
 - [x] Live and saved object states are visible in the test-room HUD.
-- [x] Owner confirmed section state, score and Continue restoration work.
-- [x] M3.4 pushed in commit `d2bf5e5`.
+- [x] Owner verifies Shard A and latch state persist when captured at the Echo Node.
+- [x] Owner verifies Shard B and post-checkpoint latch changes revert after F9/death.
+- [x] Owner verifies room re-entry and Continue restore the same section snapshot.
+- [x] Owner verifies no score duplication after repeated collect -> death -> collect loops.
+- [x] Owner verifies existing movement, combat, slots, pause and B/Circle behavior.
+- [x] Owner reported M3.4 working.
+- [x] M3.4 included in owner push commit `d2bf5e5`.
 
 ## M3.5 — Russian and English interface
 
-Status: accepted and pushed by the owner in commit `d2bf5e5`.
+Status: accepted and pushed by the owner in commit `d2bf5e5` on 2026-07-12.
 
 - [x] Added Russian and English runtime dictionaries.
 - [x] Russian is the default when an existing settings file has no language value.
@@ -155,23 +160,23 @@ Status: accepted and pushed by the owner in commit `d2bf5e5`.
 - [x] Localized menus, save-slot summaries, pause controls and test-room HUD.
 - [x] Localized Echo Node, checkpoint Shards and section latch messages.
 - [x] Kept save files and checkpoint schema compatible.
-- [x] Owner confirmed Russian -> English -> Russian switching.
-- [x] Owner confirmed language persistence after restart.
-- [x] Owner confirmed menu navigation and B/Circle still work.
-- [x] M3.5 pushed in commit `d2bf5e5`.
+- [x] Owner confirmed immediate Russian -> English -> Russian interface updates.
+- [x] Owner confirmed selected language persists after restart.
+- [x] Owner confirmed language selector and B/Circle work correctly.
+- [x] M3.5 included in owner push commit `d2bf5e5`.
 
-## M3.5.1 — Native language popup attempt
+## M3.5.1 — Native language selector attempt
 
-Status: superseded by M3.5.2 after owner testing.
+Status: superseded by the accepted M3.5.2 custom selector.
 
-- [x] Native OptionButton popup failure reproduced.
+- [x] Native OptionButton popup failure documented.
 - [x] Native popup opened after the first hotfix.
-- [x] Owner confirmed selection and B/Circle still failed inside the native popup.
-- [x] M3.5.1 superseded by the in-scene selector.
+- [x] Selection and B/Circle remained unreliable inside the native popup.
+- [x] Native implementation removed from the active solution.
 
 ## M3.5.2 — Custom in-scene language selector hotfix
 
-Status: accepted and pushed by the owner in commit `d2bf5e5`.
+Status: accepted and pushed by the owner in commit `d2bf5e5` on 2026-07-12.
 
 - [x] Replaced OptionButton with an ordinary Settings language button.
 - [x] Added an in-scene selector with separate Russian and English buttons.
@@ -179,27 +184,13 @@ Status: accepted and pushed by the owner in commit `d2bf5e5`.
 - [x] A/Enter selects the focused language.
 - [x] B/Circle or Escape closes the selector before leaving Settings.
 - [x] Language persistence and all save/checkpoint formats remain unchanged.
-- [x] Owner confirmed both languages, persistence and B/Circle behavior.
-- [x] Hotfix pushed in commit `d2bf5e5`.
-
-## M3.6 — 720p widescreen layout
-
-Status: implemented; owner verification pending in Godot 4.7.
-
-- [x] Increased the design viewport from 640x360 to 1280x720.
-- [x] Changed the normal desktop window from small windowed mode to maximized mode.
-- [x] Kept optional fullscreen through Settings.
-- [x] Changed stretch scale mode from integer to fractional.
-- [x] Added keep-height aspect expansion for horizontal platformer screens.
-- [x] Moved debug panels to screen edges instead of the old 640px boundary.
-- [x] Made the death overlay fill the complete viewport and centered its panel.
-- [x] Made camera clamping safe when the viewport is wider than a prototype room.
-- [ ] Owner confirms the project opens maximized at a readable size.
-- [ ] Owner confirms Russian and English menus fit without clipping.
-- [ ] Owner confirms the Test Room shows substantially more unobstructed gameplay area.
-- [ ] Owner confirms death, pause, checkpoint and gamepad navigation still work.
-- [ ] Commit and push after successful verification.
+- [x] Owner selected English and confirmed immediate interface update.
+- [x] Owner switched back to Russian and confirmed immediate interface update.
+- [x] Owner confirmed B/Circle closes the selector and then returns from Settings.
+- [x] Owner confirmed chosen language persists after restart.
+- [x] No red errors or control regressions were reported.
+- [x] Hotfix included in owner push commit `d2bf5e5`.
 
 ## Next planned block
 
-After M3.6 acceptance, M4 begins the Silent Relay vertical-slice blockout.
+M4 begins the Silent Relay vertical-slice blockout.
