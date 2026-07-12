@@ -1,167 +1,22 @@
 # Changelog
 
-## 0.3.7.2-m3-double-jump-height-balance — 2026-07-12
+## 0.4.1.1-m4-silent-relay-jump-hotfix — 2026-07-12
 
-- Increased the double-jump combined target apex from 80 px to 100 px, a 25% height increase.
-- Kept remaining-distance launch-speed calculation so early and late second presses still aim for a consistent apex.
-- Kept the 620 px/s safety cap for very late second presses.
-- Kept the M3.7.1 stronger single jump and held automatic fire unchanged.
-- Kept save files, checkpoint schema and Web3-disabled state unchanged.
-- M3.7.1 is superseded before owner acceptance by this balance revision.
+- Raised the fixed normal-jump arc from approximately 65 px to approximately 80 px by changing the fixed cut velocity from -310 to -380 px/s.
+- Replaced the original-takeoff 100 px combined-apex calculation with a second full fixed jump from the current airborne position.
+- First and second Jump presses now use the same -520 px/s launch, -380 px/s cut and 80 ms input lock.
+- Kept one airborne extra jump only; a third press remains ignored until landing.
+- Kept save/checkpoint formats, combat, horizontal movement, Silent Relay geometry and Web3-disabled state unchanged.
+- M4.1 remains open for owner traversal and regression verification before push.
 
-## 0.3.7.1-m3-jump-balance-auto-fire — 2026-07-12
+## 0.4.1-m4-silent-relay-greybox-foundation — 2026-07-12
 
-- Increased the actual single-jump apex by approximately 25% while keeping hold-to-extend disabled.
-- Tuned the short-jump cut velocity from -230 to -310 so nearby low platforms remain reachable with one press.
-- Kept the double-jump target at 80 px above the original takeoff point for higher and longer gaps.
-- Changed Relay-9 firing input from press-only to held input while preserving the existing 4 shots/second weapon cooldown.
-- Single clicks still fire one shot; holding mouse/J/RT/X now continues firing until release, reload or empty magazine.
-- Updated Russian and English control hints.
-- Kept save files, checkpoint schema and Web3-disabled state unchanged.
+- Added the first traversable Silent Relay greybox route with six macro sections.
+- Added three Echo Nodes, bridge-power and main-relay terminals, hazards, fall recovery and a gated exit.
+- Added ordinary and double-jump routes, 12 checkpoint Shards and bilingual level HUD/objectives.
+- Routed New Game and Continue into Silent Relay while keeping the Test Room available.
+- Kept final enemies, art, audio, paid assets, Web3 and Unichain outside this foundation.
 
-## 0.3.7-m3-double-jump — 2026-07-12
-
-- Recorded owner acceptance and push of M3.6.1 in commit `51cede3`.
-- Removed hold-to-extend behavior from the first jump.
-- Kept the existing short-hop height for every single Jump press.
-- Added one double jump on a second distinct airborne Jump press.
-- Calculated double-jump launch speed toward an 80 px combined target apex, slightly above the former full jump.
-- Reset transient double-jump state on landing, death, recovery and checkpoint reset.
-- Unified keyboard and gamepad jump behavior.
-- Updated Russian and English control hints.
-- Kept save files, checkpoint schema and Web3-disabled state unchanged.
-
-## 0.3.6.1-m3-main-menu-stick-focus-hotfix — 2026-07-12
-
-- Added one-step-per-deflection left-stick navigation in the Main Menu.
-- Added a neutral rearm delay so analog snapback cannot immediately reverse focus.
-- Kept D-pad, keyboard, mouse and button activation behavior unchanged.
-- Prevented the deferred default-focus call from overriding an already selected control.
-- Restored the M3.6 milestone section after the documentation merge conflict.
-- Recorded owner acceptance and push of the 1280x720 widescreen build.
-- Kept saves, checkpoints, localization settings and gameplay systems unchanged.
-
-## 0.3.6-m3-widescreen-layout — 2026-07-12
-
-- Increased the project design viewport from 640x360 to 1280x720.
-- Set desktop non-fullscreen mode to maximized while preserving the fullscreen toggle.
-- Changed stretch scaling from integer to fractional and added keep-height widescreen expansion.
-- Repositioned the temporary Test Room HUD across the wider canvas.
-- Anchored movement, weapon and boot debug panels to the right edge.
-- Made the death overlay fill the complete viewport and centered its panel.
-- Hardened Camera2D clamping for viewports wider than the authored room.
-- Updated Russian and English milestone labels to M3.6.
-- Kept saves, checkpoint schemas, localization data and Web3-disabled state unchanged.
-
-## 0.3.5.2-m3-custom-language-selector-hotfix — 2026-07-12
-
-- Recorded the second language-selector test: the native popup opened, but gamepad selection and B/Circle did not work inside it.
-- Replaced the native OptionButton popup with an in-scene bilingual selector containing ordinary Russian and English buttons.
-- Added deterministic gamepad/keyboard focus between both language choices.
-- Gamepad A/Enter selects the focused language through normal Button handling.
-- B/Circle or Escape closes the selector first; another press returns from Settings to Main Menu.
-- Mouse selection, saved language persistence, save slots, checkpoints and gameplay data remain unchanged.
-- M3.5 remains open until switching, persistence and navigation are owner-verified.
-
-## 0.3.5.1-m3-language-selector-hotfix — 2026-07-12
-
-- Recorded the failed first M3.5 owner test: the language row displayed Russian, but the selector did not open through gamepad confirmation and the language could not be changed.
-- Added explicit OptionButton popup opening for gamepad A / UI accept instead of emitting a plain Button `pressed` signal.
-- Added direct left/right language cycling while the language control is focused.
-- B/Circle now closes the open language popup first; a second press returns to the main menu.
-- Kept mouse selection, saved settings, save slots, checkpoints and gameplay behavior unchanged.
-- M3.5 remains open until Russian/English switching and persistence are retested.
-
-## 0.3.5-m3-bilingual-ui — 2026-07-12
-
-- Recorded the owner report that M3.4 checkpoint section-state behavior works; M3.4 push remains pending.
-- Added a local LocalizationManager with Russian and English dictionaries.
-- Added Russian as the default language for installations whose existing settings file has no language field.
-- Added a saved Russian/English selector to Settings.
-- Localized Main Menu, Settings, save slots, empty-shell screen, pause menu and boot diagnostics.
-- Localized test-room HUD, controls, death/respawn messages, checkpoint feedback and geometry labels.
-- Localized Echo Node, section latch and checkpoint Shard prompts/status labels.
-- Kept save-slot files, checkpoint schema, gameplay behavior and Web3/Unichain state unchanged.
-
-## 0.3.4-m3-checkpoint-section-state — 2026-07-12
-
-- Recorded M3.3.1 and M3.3.2 as owner-accepted and pushed in commit `c1da2f9`.
-- Added a reusable `CheckpointStateRegistry` with stable object IDs and deterministic capture/restore APIs.
-- Added two prototype Consensus Shards whose collected state is stored inside the active Echo Node snapshot.
-- Added a prototype section latch whose ON/OFF state is stored inside the same checkpoint snapshot.
-- Added section score to the snapshot so collecting an ordinary Shard after a checkpoint and then dying cannot duplicate net score.
-- Checkpoint death, F9 and Pause -> Restart now restore player state, section score, Shards and latch state together.
-- Older M3.2/M3.3 snapshots without `section_state` remain loadable and use authored defaults until the next Echo synchronization.
-- Added live-versus-checkpoint state diagnostics to the test-room HUD.
-- Kept three local save slots, pause behavior, save checksum protection and all Web3/Unichain systems unchanged.
-
-## 0.3.3.2-m3-save-slots-back-hotfix — 2026-07-12
-
-- Recorded the second M3.3 owner test: Continue focus navigation now works correctly.
-- Recorded the remaining slot-screen issue: gamepad B/Circle did not return from Continue slot selection.
-- Moved save-slot cancel handling from `_unhandled_input` to early `_input` so focused slot buttons cannot consume it first.
-- Added a direct physical gamepad button-index 1 fallback for B/Circle alongside `ui_cancel`.
-- Preserved Escape, mouse Back, gamepad A, slot data, checkpoint loading and pause behavior.
-- M3.3 remains open until this hotfix and the remaining Slot 3, overwrite and pause checks are accepted.
-- Owner confirmed the B/Circle fix and pushed M3.3/M3.3.1/M3.3.2 in commit `c1da2f9`.
-
-## 0.3.3-m3-save-slots-pause — 2026-07-12
-
-- Marked M3.2 and M3.2.1 as owner-accepted and pushed in commit `2215fd7`.
-- Added three independent local campaign slots: `slot_1`, `slot_2` and `slot_3`.
-- Added a save-slot screen for New Game and Continue with level, checkpoint and save-time summaries.
-- Added two-press overwrite protection for occupied slots during New Game selection.
-- Main-menu Continue is enabled when any valid local slot file exists and receives default focus after the first save.
-- Added a reusable pause menu with Resume, Restart Checkpoint and Exit to Main Menu.
-- Restart Checkpoint restores the active snapshot without adding a death.
-- Pause stops gameplay physics and resumes through Esc, Start or B/Circle.
-- Kept local saves independent from Unichain; Web3 remains disabled.
-
-## 0.3.2.1-m3-save-checksum-hotfix — 2026-07-12
-
-- Recorded the failed first M3.2 owner test: Echo synchronization restored HP and magazine locally, but the slot reported `LOCAL SAVE FAILED` and persistent checkpoint features did not activate.
-- Fixed checksum instability caused by Godot JSON loading every numeric value as a float.
-- Checksum calculation now normalizes the payload through a JSON round trip before hashing.
-- Existing M3.2 schema-v1 files with the old mismatched checksum are accepted once and rewritten with the corrected checksum on the next save.
-- Added verification of the temporary and final save files plus a direct-write fallback if atomic rename fails.
-- Kept M3.2 open until Echo Node, death respawn, F9, room re-entry and Continue are retested.
-- Kept Web3 and Unichain disabled.
-
-## 0.3.2-m3-checkpoint-save — 2026-07-12
-
-- Marked M3.1 health, damage and local respawn as owner-accepted and pushed.
-- Added a reusable Echo Node interaction scene with a 56 px interaction zone and local-only synchronization prompt.
-- Added a checkpoint snapshot containing checkpoint ID, respawn position, HP, weapon ID and Relay-9 magazine ammo.
-- Added local checkpoint commit/load APIs to SaveManager.
-- Added SHA-256 checksum validation, temporary-file replacement and `.bak` fallback recovery for local slot data.
-- Death and F9 restart now restore the active checkpoint instead of always returning to the room start.
-- Checkpoint reload resets projectiles and test targets deterministically.
-- Reopening the test room and using Continue loads the last saved checkpoint.
-- Echo Node synchronization restores HP and suppresses the overlapping gamepad-Y reload input for that frame.
-- Added checkpoint HUD state and non-blocking local save feedback.
-- Kept Web3 and Unichain disabled.
-
-## 0.3.1-m3-health-respawn — 2026-07-12
-
-- Marked M2.12.1 and the complete M2 control/combat prototype as owner-accepted and pushed.
-- Added a reusable 100 HP `HealthComponent` with healing, death signals and 0.75-second post-hit invulnerability.
-- Expanded `DamagePacket` with source ID, faction, knockback, hit position and invulnerability flags while preserving Relay-9 compatibility.
-- Added an explicit player `HurtboxComponent` whose collision follows standing and crouching body sizes.
-- Added deterministic light/medium/heavy hit-stun durations of 0.16, 0.22 and 0.28 seconds.
-- Added damage flash and invulnerability blink feedback without a full-screen white flash.
-- Disabled movement control and Relay-9 combat after death, then restored them on respawn.
-- Added a 12 HP test damage pad, health HUD, death counter, 1.10-second death delay and manual Jump/A respawn.
-- Kept checkpoint snapshots and campaign save integration for M3.2.
-- Kept Web3 and Unichain disabled.
-
-
-## 0.2.12.1-m2-settings-back-hotfix — 2026-07-12
-
-- Moved Settings back/cancel handling from `_unhandled_input` to `_input` so focused sliders and buttons cannot consume it first.
-- Added a direct gamepad button-index 1 fallback for controller B/Circle in addition to `ui_cancel`.
-- Preserved Escape, mouse Back, menu focus, slider adjustment and gamepad A behavior.
-- Left gameplay, aiming, movement, weapons and collision unchanged.
-- Kept Web3 and Unichain disabled.
 
 ## 0.2.12-m2-menu-turn-hotfix — 2026-07-12
 

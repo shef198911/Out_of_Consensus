@@ -86,7 +86,9 @@ func _refresh_slots() -> void:
 		if AppState.slot_selection_mode == &"new_game":
 			button.disabled = false
 			if armed_overwrite_slot == slot_id:
-				button.text = LocalizationManager.format_text(&"slots.confirm_overwrite", [index + 1])
+				button.text = LocalizationManager.format_text(
+					&"slots.confirm_overwrite", [index + 1]
+				)
 			elif exists:
 				button.text = LocalizationManager.format_text(&"slots.overwrite", [index + 1])
 			else:
@@ -104,21 +106,33 @@ func _format_slot_summary(display_index: int, summary: Dictionary) -> String:
 	if not bool(summary.get("exists", false)):
 		return LocalizationManager.format_text(&"slots.empty_summary", [display_index])
 	if not bool(summary.get("valid", true)):
-		return LocalizationManager.format_text(&"slots.invalid_summary", [
-			display_index,
-			String(summary.get("error", "Invalid local save")),
-		])
+		return (
+			LocalizationManager
+			. format_text(
+				&"slots.invalid_summary",
+				[
+					display_index,
+					String(summary.get("error", "Invalid local save")),
+				]
+			)
+		)
 	var level_id := String(summary.get("current_level_id", "unknown"))
 	var checkpoint_id := String(summary.get("checkpoint_id", "start"))
 	var saved_at := String(summary.get("saved_at_utc", "unknown"))
 	if not saved_at.is_empty():
 		saved_at = saved_at.replace("T", " ").replace("Z", " UTC")
-	return LocalizationManager.format_text(&"slots.summary", [
-		display_index,
-		level_id.to_upper(),
-		checkpoint_id.to_upper(),
-		saved_at,
-	])
+	return (
+		LocalizationManager
+		. format_text(
+			&"slots.summary",
+			[
+				display_index,
+				level_id.to_upper(),
+				checkpoint_id.to_upper(),
+				saved_at,
+			]
+		)
+	)
 
 
 func _on_slot_pressed(slot_id: StringName) -> void:
@@ -158,7 +172,7 @@ func _continue_slot(slot_id: StringName) -> void:
 		_refresh_slots()
 		_configure_focus()
 		return
-	SceneRouter.show_test_room()
+	SceneRouter.show_silent_relay()
 
 
 func _configure_focus() -> void:

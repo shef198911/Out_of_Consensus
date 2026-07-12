@@ -2,14 +2,14 @@
 
 Godot 4.7 project for the 2D action-platformer **Out of Consensus**.
 
-Current milestone: **M3.7.2 — stronger double-jump height balance**.
+Current milestone: **M4.1.1 — Silent Relay jump and route hotfix**.
 
 ## What already works
 
 - Boot scene, main menu, settings and local save foundation.
 - 15 Autoload services, including the local LocalizationManager.
 - Rin movement, crouch, camera and keyboard/gamepad traversal prototype.
-- Stronger single jump for nearby low platforms, plus one airborne double jump for higher and longer gaps.
+- Fixed-height normal jump of about 80 px, plus one equally strong airborne jump for higher and longer gaps.
 - Gamepad navigation in Main Menu and Settings, including B/Circle return.
 - Mouse and assisted eight-direction gamepad aiming.
 - Relay-9 single-shot and held automatic fire, 12-round magazine and reload.
@@ -27,17 +27,18 @@ Current milestone: **M3.7.2 — stronger double-jump height balance**.
 - Russian and English interface with Russian as the default for existing installations.
 - Language selection is saved locally in Settings.
 - 1280×720 design resolution with maximized desktop window and widescreen scaling.
+- Traversable Silent Relay greybox with six macro sections, three Echo Nodes, terminals, hazards and a local-checkpoint exit flow.
 - Windows and Web export presets.
 - Local-only mode; Web3 and Unichain are disabled.
 
 ## First launch
 
 Read `FIRST_START_RU.md` for the original project setup.
-Read `M3_7_2_INSTALL_RU.md` when applying the latest update archive.
+Read `M4_1_1_INSTALL_RU.md` when applying the latest update archive.
 
 ## Verification note
 
-M3.4, M3.5 and M3.5.2 were accepted and pushed in `d2bf5e5`. M3.6 widescreen was accepted and pushed in `fbd85c8`, then merged in `3d015a4`. M3.6.1 Main Menu focus was accepted and pushed in `51cede3`. M3.7.2 keeps the stronger single jump and held automatic fire from M3.7.1, while raising the double-jump combined target apex from 80 px to 100 px; owner verification is pending.
+M3.4, M3.5 and M3.5.2 were accepted and pushed in `d2bf5e5`. M3.6 widescreen was accepted and pushed in `fbd85c8`, then merged in `3d015a4`. M3.6.1 Main Menu focus was accepted and pushed in `51cede3`. M3.7, M3.7.1 and M3.7.2 were accepted through the final balance build and pushed in `f51c498`. M4.1 starts the Silent Relay vertical slice with a traversable greybox foundation. M4.1.1 corrects jump reach found during owner testing; full M4.1 verification is still pending.
 
 ## Repository rule
 

@@ -78,8 +78,8 @@ var gamepad_jump_queued: bool = false
 var buffered_jump_source: JumpInputSource = JumpInputSource.NONE
 var buffered_jump_direction: float = 0.0
 var active_jump_source: JumpInputSource = JumpInputSource.NONE
+var pending_double_jump_source: JumpInputSource = JumpInputSource.NONE
 var double_jump_available: bool = false
-var jump_origin_y: float = 0.0
 var short_jump_cut_pending: bool = false
 var last_keyboard_direction: float = 0.0
 var keyboard_direction_grace_timer: float = 0.0
@@ -202,6 +202,7 @@ func _physics_process(delta: float) -> void:
 	_update_crouch_state(started_on_floor)
 	_apply_horizontal_movement(delta, started_on_floor)
 	_apply_gravity(delta, started_on_floor)
+	_try_pending_double_jump()
 	_try_buffered_jump()
 	_apply_short_jump_cut()
 
@@ -211,6 +212,7 @@ func _physics_process(delta: float) -> void:
 	if ended_on_floor:
 		last_floor_position = global_position
 		active_jump_source = JumpInputSource.NONE
+		pending_double_jump_source = JumpInputSource.NONE
 		double_jump_available = false
 		short_jump_cut_pending = false
 		if not started_on_floor:
@@ -287,7 +289,7 @@ func _read_jump_input() -> void:
 
 	var airborne_jump_sequence := not is_on_floor() or velocity.y < 0.0
 	if airborne_jump_sequence and double_jump_available:
-		_perform_double_jump(requested_source)
+		pending_double_jump_source = requested_source
 		return
 	if airborne_jump_sequence and active_jump_source != JumpInputSource.NONE:
 		# The airborne jump has already consumed its one double jump. A third
@@ -416,7 +418,6 @@ func _try_buffered_jump() -> void:
 		return
 
 	velocity.y = config.jump_velocity
-	jump_origin_y = global_position.y
 	double_jump_available = true
 	short_jump_cut_pending = true
 	jump_buffer_timer = 0.0
@@ -437,15 +438,23 @@ func _try_buffered_jump() -> void:
 	buffered_jump_direction = 0.0
 
 
-func _perform_double_jump(source: JumpInputSource) -> void:
-	var target_apex_y := jump_origin_y - config.double_jump_target_height
-	var remaining_height := maxf(global_position.y - target_apex_y, 1.0)
-	var required_speed := sqrt(2.0 * config.gravity_up * remaining_height)
-	required_speed = minf(required_speed, config.double_jump_max_speed)
+func _try_pending_double_jump() -> void:
+	if pending_double_jump_source == JumpInputSource.NONE:
+		return
+	var source := pending_double_jump_source
+	pending_double_jump_source = JumpInputSource.NONE
+	if not double_jump_available:
+		return
+	_perform_double_jump(source)
 
-	velocity.y = -required_speed
+
+func _perform_double_jump(source: JumpInputSource) -> void:
+	# The second press starts the same fixed jump arc as the first press.
+	# It adds traversal height from the current airborne position instead of
+	# targeting one combined apex measured from the original takeoff point.
+	velocity.y = config.jump_velocity
 	double_jump_available = false
-	short_jump_cut_pending = false
+	short_jump_cut_pending = true
 	jump_buffer_timer = 0.0
 	buffered_jump_source = JumpInputSource.NONE
 	buffered_jump_direction = 0.0
@@ -455,9 +464,8 @@ func _perform_double_jump(source: JumpInputSource) -> void:
 
 
 func _apply_short_jump_cut() -> void:
-	# Holding the jump button no longer extends the first jump. Every first press
-	# becomes the same short hop after the brief input-lock window. The second
-	# distinct press is handled by _perform_double_jump().
+	# Holding the jump button does not extend either jump. Both the first and
+	# second press use the same fixed arc after the brief input-lock window.
 	if not short_jump_cut_pending:
 		return
 	if jump_input_lock_timer > 0.0:
@@ -558,7 +566,6 @@ func get_debug_snapshot() -> Dictionary:
 		"keyboard_grace": keyboard_direction_grace_timer,
 		"jump_source": JumpInputSource.keys()[active_jump_source],
 		"double_jump_available": double_jump_available,
-		"jump_origin_y": jump_origin_y,
 		"short_jump_cut_pending": short_jump_cut_pending,
 		"health": health_component.current_health,
 		"maximum_health": health_component.maximum_health,
@@ -584,8 +591,8 @@ func recover_to_last_floor() -> void:
 	buffered_jump_source = JumpInputSource.NONE
 	buffered_jump_direction = 0.0
 	active_jump_source = JumpInputSource.NONE
+	pending_double_jump_source = JumpInputSource.NONE
 	double_jump_available = false
-	jump_origin_y = global_position.y
 	short_jump_cut_pending = false
 	coyote_timer = config.coyote_time
 	jump_buffer_timer = 0.0
@@ -610,8 +617,8 @@ func reset_to(world_position: Vector2) -> void:
 	buffered_jump_source = JumpInputSource.NONE
 	buffered_jump_direction = 0.0
 	active_jump_source = JumpInputSource.NONE
+	pending_double_jump_source = JumpInputSource.NONE
 	double_jump_available = false
-	jump_origin_y = world_position.y
 	short_jump_cut_pending = false
 	coyote_timer = 0.0
 	jump_buffer_timer = 0.0
@@ -663,6 +670,7 @@ func _on_health_died(packet: DamagePacket) -> void:
 	gamepad_jump_queued = false
 	buffered_jump_source = JumpInputSource.NONE
 	active_jump_source = JumpInputSource.NONE
+	pending_double_jump_source = JumpInputSource.NONE
 	double_jump_available = false
 	short_jump_cut_pending = false
 	hurtbox.set_hurtbox_enabled(false)

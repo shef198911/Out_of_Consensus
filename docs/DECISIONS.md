@@ -239,3 +239,24 @@
 - Remaining-distance launch-speed calculation and the 620 px/s cap stay unchanged.
 - Single-jump tuning and held automatic fire from M3.7.1 remain unchanged.
 
+
+
+## M4.1 Silent Relay greybox foundation decision
+
+- Silent Relay starts as a fully traversable greybox before final tiles, enemies or audiovisual polish.
+- The six GDD macro sections are represented as one continuous level scene so traversal, camera, checkpoint and route length can be tested immediately.
+- The blockout reuses the accepted M1–M3 systems instead of duplicating player, weapon, health, pause or save logic.
+- Bridge power and main relay use the existing checkpoint-aware toggle contract, proving level mechanisms can restore deterministically.
+- Fall recovery deals 25 HP and returns Rin to the active checkpoint; the first level does not use instant-death pits.
+- Main Menu keeps the internal Test Room as a debug route, while prepared New Game and Continue flows enter Silent Relay.
+- M4.1 deliberately contains no final enemies, final art, paid assets, audio package, wallet, Web3 or Unichain integration.
+- M4.2 will add LATCH-01 and the first real encounter only after the traversal/checkpoint shell passes owner testing.
+
+## M4.1.1 jump-reach decision
+
+- M4.1 owner testing showed that the fixed first jump and the remaining-distance double jump were too weak for authored Silent Relay routes.
+- `short_jump_velocity` changes from -310 to -380, restoring an approximately 80 px fixed arc with the existing -520 px/s launch and 80 ms input lock.
+- The second airborne press no longer targets one combined apex measured from the original takeoff point.
+- The second press now starts the same launch and fixed cut as the first press, adding approximately 80 px of reach from the current airborne position.
+- A third airborne press still does nothing, and availability still resets only on landing or explicit player reset/recovery.
+- Save data, checkpoint schema, combat, horizontal movement, platform geometry and Web3-disabled state remain unchanged.

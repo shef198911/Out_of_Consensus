@@ -214,62 +214,87 @@ Status: accepted and pushed by the owner in commit `51cede3`.
 - [x] Owner confirmed the Main Menu remains functional after the hotfix.
 - [x] Hotfix pushed in commit `51cede3`.
 
-## M3.7 — Short hop and double jump
+## M3.7 — Fixed single jump and double jump
 
-Status: superseded by M3.7.1 balancing before owner acceptance.
+Status: accepted as part of the final M3.7.2 balance build and pushed by the owner in commit `f51c498`.
 
 - [x] Holding Jump no longer increases first-jump height.
-- [x] First Jump press uses a fixed hold-independent height.
 - [x] A second distinct Jump press is available once while airborne.
-- [x] Double jump targets 80 px above the original takeoff point, slightly above the old full-jump apex.
-- [x] Double-jump launch speed is calculated from remaining height for consistent total reach.
-- [x] Double jump resets on landing, death, checkpoint restart and recovery.
+- [x] A third airborne press does nothing until landing.
+- [x] Double-jump availability resets on landing, death, checkpoint restart and recovery.
 - [x] Keyboard and gamepad use the same jump rules.
 - [x] Save files and checkpoint schema remain unchanged.
-- [ ] Owner confirms a held single press stays a short jump.
-- [ ] Owner confirms a second airborne press performs one double jump.
-- [ ] Owner confirms a third airborne press does nothing.
-- [ ] Owner confirms total double-jump height is only slightly above the former strong jump.
-- [ ] Owner confirms movement, crouch, combat, pause and checkpoint regression checks pass.
-- [ ] Commit and push after successful verification.
+- [x] Owner confirmed the final jump model works.
+- [x] M3.7 implementation included in owner push commit `f51c498`.
 
 ## M3.7.1 — Single-jump balance and held automatic fire
 
-Status: superseded by M3.7.2 before owner acceptance.
+Status: accepted through M3.7.2 and pushed by the owner in commit `f51c498`.
 
-- [x] Increased the actual single-jump apex by approximately 25%.
-- [x] Nearby low and short platforms are intended for one jump.
-- [x] High and long gaps remain intended for the double jump.
-- [x] Holding Jump still does not extend the first jump.
-- [x] Relay-9 now fires while Fire remains held.
-- [x] Existing 4 shots/second cooldown still controls automatic fire rate.
-- [x] Single presses still fire one shot.
-- [x] Keyboard, mouse and gamepad fire inputs share the same held-fire behavior.
-- [x] Save files and checkpoint schema remain unchanged.
-- [ ] Owner confirms ordinary platforms are reachable with one jump.
-- [ ] Owner confirms high/long platforms still require the double jump.
-- [ ] Owner confirms holding Jump does not increase height.
-- [ ] Owner confirms click/tap fires once and holding Fire shoots continuously.
-- [ ] Owner confirms reload, ammo, pause, death and checkpoint regressions pass.
-- [ ] Commit and push after successful verification.
+- [x] Increased actual single-jump height by approximately 25%.
+- [x] Nearby low/short platforms are reachable with one jump.
+- [x] High/long routes remain intended for the double jump.
+- [x] Holding Jump does not extend the first jump.
+- [x] Tap Fire produces one shot.
+- [x] Holding Fire shoots continuously through the existing 4 shots/second cooldown.
+- [x] Keyboard, mouse and gamepad share the held-fire behavior.
+- [x] Owner confirmed jump balance and automatic fire work.
+- [x] M3.7.1 implementation included in owner push commit `f51c498`.
 
 ## M3.7.2 — Stronger double-jump height balance
 
-Status: implemented; owner verification pending in Godot 4.7.
+Status: accepted and pushed by the owner in commit `f51c498`.
 
 - [x] Increased the combined double-jump target apex from 80 px to 100 px.
-- [x] The double-jump total target height is approximately 25% higher than M3.7.1.
-- [x] Remaining-distance speed calculation remains active for early and late second presses.
-- [x] Single-jump balance from M3.7.1 remains unchanged.
-- [x] Held automatic fire from M3.7.1 remains unchanged.
+- [x] Intended combined height is approximately 25% higher than M3.7.1.
+- [x] Remaining-distance speed calculation remains active for early/late second presses.
+- [x] Single-jump balance and held automatic fire remain unchanged.
+- [x] Third airborne Jump press still does nothing.
 - [x] Save files and checkpoint schema remain unchanged.
-- [ ] Owner confirms ordinary platforms remain comfortable with one jump.
-- [ ] Owner confirms the double jump reaches noticeably higher than M3.7.1.
-- [ ] Owner confirms the double jump is only moderately above the intended total traversal height.
-- [ ] Owner confirms third airborne Jump press still does nothing.
-- [ ] Owner confirms held automatic fire and regression checks still pass.
+- [x] Owner confirmed the final jump and fire behavior works.
+- [x] M3.7.2 pushed in commit `f51c498`.
+
+## M4.1 — Silent Relay greybox foundation
+
+Status: implemented; owner verification pending in Godot 4.7.
+
+- [x] Added a 14,080 px traversable level shell covering six Silent Relay macro sections.
+- [x] Added Landing Pad, Relay Yard, Antenna Bridge, Service Trench, Signal Spine and Relay Chamber.
+- [x] Added three Echo Nodes tied into the existing local checkpoint/save pipeline.
+- [x] Added a checkpoint-aware bridge-power terminal and main-relay terminal.
+- [x] Added powered bridge gating and a main-relay-gated final exit.
+- [x] Added visible greybox hazards with 25 HP fall recovery instead of instant death.
+- [x] Added single-jump and double-jump traversal checks.
+- [x] Added 12 prototype checkpoint Shards and score restoration.
+- [x] Added bilingual section names, objectives, HUD status and completion screen.
+- [x] Routed New Game setup and Continue into Silent Relay.
+- [x] Kept final enemies, art, audio, paid assets, Web3 and Unichain out of this blockout.
+- [ ] Owner confirms all six sections are traversable from start to exit.
+- [ ] Owner confirms bridge terminal enables the bridge and persists through Echo/F9/death/Continue.
+- [ ] Owner confirms all three Echo Nodes restore the expected position, HP, ammo, terminal and Shard state.
+- [ ] Owner confirms hazards and fall recovery do not create a softlock.
+- [ ] Owner confirms keyboard/gamepad movement, double jump, fire, pause and B/Circle remain functional.
+- [ ] Owner confirms Russian and English objectives fit the widescreen HUD.
+- [ ] Owner confirms the final relay unlocks the exit and completion screen returns to Main Menu.
+- [ ] Owner confirms no red errors appear.
 - [ ] Commit and push after successful verification.
+
+## M4.1.1 — Silent Relay jump and route hotfix
+
+Status: implemented after owner traversal feedback; verification pending in Godot 4.7.
+
+- [x] Restored the fixed normal-jump arc to approximately 80 px.
+- [x] Made the second airborne jump use the same fixed arc from the current position.
+- [x] Removed the original-takeoff combined-apex calculation that weakened late second presses.
+- [x] Kept the one-extra-jump limit and landing/reset rules.
+- [x] Kept saves, checkpoints, weapons, horizontal movement and level geometry unchanged.
+- [ ] Owner confirms ordinary platforms are comfortable with one jump.
+- [ ] Owner confirms high and long Silent Relay routes are reachable with the second jump.
+- [ ] Owner confirms early and late second presses both give a full visible jump.
+- [ ] Owner confirms a third airborne press does nothing.
+- [ ] Owner completes the remaining M4.1 traversal and regression checklist.
+- [ ] Commit and push only after successful M4.1 verification.
 
 ## Next planned block
 
-After M3.7.2 acceptance, M4 begins the Silent Relay vertical-slice blockout.
+After M4.1 acceptance, M4.2 adds the reusable LATCH-01 greybox enemy, first combat encounter and encounter lock/door flow.

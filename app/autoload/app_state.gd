@@ -13,7 +13,7 @@ enum GameState {
 	ERROR_RECOVERY,
 }
 
-const BUILD_VERSION := "0.3.7.2-m3-double-jump-height-balance"
+const BUILD_VERSION := "0.4.1.1-m4-silent-relay-jump-hotfix"
 const CONTENT_VERSION := 1
 const WEB3_ENABLED := false
 const EXPECTED_AUTOLOAD_COUNT := 15

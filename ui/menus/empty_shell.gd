@@ -8,7 +8,7 @@ extends Control
 
 
 func _ready() -> void:
-	test_room_button.pressed.connect(SceneRouter.show_test_room)
+	test_room_button.pressed.connect(SceneRouter.show_silent_relay)
 	menu_button.pressed.connect(SceneRouter.show_main_menu)
 	LocalizationManager.language_changed.connect(_on_language_changed)
 	_apply_language()
@@ -28,9 +28,15 @@ func _unhandled_input(event: InputEvent) -> void:
 func _apply_language() -> void:
 	title_label.text = LocalizationManager.text(&"empty.title")
 	description_label.text = LocalizationManager.text(&"empty.description")
-	slot_label.text = LocalizationManager.format_text(&"empty.slot", [
-		String(AppState.active_slot_id),
-	])
+	slot_label.text = (
+		LocalizationManager
+		. format_text(
+			&"empty.slot",
+			[
+				String(AppState.active_slot_id),
+			]
+		)
+	)
 	test_room_button.text = LocalizationManager.text(&"empty.open")
 	menu_button.text = LocalizationManager.text(&"empty.back")
 

@@ -1,0 +1,357 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://levels/level_01_silent_relay/level_01.gd" id="1_level"]
+[ext_resource type="PackedScene" path="res://gameplay/player/player.tscn" id="2_player"]
+[ext_resource type="Script" path="res://gameplay/player/camera_controller.gd" id="3_camera"]
+[ext_resource type="PackedScene" path="res://gameplay/checkpoints/echo_node.tscn" id="4_echo"]
+[ext_resource type="PackedScene" path="res://ui/menus/pause_menu.tscn" id="5_pause"]
+[ext_resource type="Script" path="res://gameplay/checkpoints/checkpoint_state_registry.gd" id="6_registry"]
+[ext_resource type="PackedScene" path="res://gameplay/collectibles/checkpoint_shard.tscn" id="7_shard"]
+[ext_resource type="PackedScene" path="res://gameplay/section/checkpoint_toggle.tscn" id="8_toggle"]
+
+[node name="SilentRelay" type="Node2D"]
+script = ExtResource("1_level")
+
+[node name="CheckpointStateRegistry" type="Node" parent="."]
+unique_name_in_owner = true
+script = ExtResource("6_registry")
+
+[node name="WorldGeometry" type="Node2D" parent="."]
+unique_name_in_owner = true
+
+[node name="Projectiles" type="Node2D" parent="." groups=["player_projectile_container"]]
+unique_name_in_owner = true
+
+[node name="SpawnPoint" type="Marker2D" parent="."]
+unique_name_in_owner = true
+position = Vector2(160, 596)
+
+[node name="BridgeTerminal" parent="." instance=ExtResource("8_toggle")]
+unique_name_in_owner = true
+position = Vector2(2580, 610)
+checkpoint_state_id = &"silent_relay_bridge_power"
+display_name = "RELAY POWER"
+
+[node name="MainRelayTerminal" parent="." instance=ExtResource("8_toggle")]
+unique_name_in_owner = true
+position = Vector2(13130, 445)
+checkpoint_state_id = &"silent_relay_main_relay"
+display_name = "MAIN RELAY"
+
+[node name="EchoNode1" parent="." instance=ExtResource("4_echo")]
+unique_name_in_owner = true
+position = Vector2(4250, 597)
+checkpoint_id = &"silent_relay_echo_01"
+display_name = "ECHO NODE 01"
+
+[node name="EchoNode2" parent="." instance=ExtResource("4_echo")]
+unique_name_in_owner = true
+position = Vector2(8750, 597)
+checkpoint_id = &"silent_relay_echo_02"
+display_name = "ECHO NODE 02"
+
+[node name="EchoNode3" parent="." instance=ExtResource("4_echo")]
+unique_name_in_owner = true
+position = Vector2(12720, 437)
+checkpoint_id = &"silent_relay_echo_03"
+display_name = "ECHO NODE 03"
+
+[node name="Shard01" parent="." instance=ExtResource("7_shard")]
+unique_name_in_owner = true
+position = Vector2(520, 560)
+checkpoint_state_id = &"silent_relay_shard_01"
+
+[node name="Shard02" parent="." instance=ExtResource("7_shard")]
+unique_name_in_owner = true
+position = Vector2(980, 500)
+checkpoint_state_id = &"silent_relay_shard_02"
+
+[node name="Shard03" parent="." instance=ExtResource("7_shard")]
+unique_name_in_owner = true
+position = Vector2(1450, 455)
+checkpoint_state_id = &"silent_relay_shard_03"
+
+[node name="Shard04" parent="." instance=ExtResource("7_shard")]
+unique_name_in_owner = true
+position = Vector2(3780, 545)
+checkpoint_state_id = &"silent_relay_shard_04"
+
+[node name="Shard05" parent="." instance=ExtResource("7_shard")]
+unique_name_in_owner = true
+position = Vector2(5050, 520)
+checkpoint_state_id = &"silent_relay_shard_05"
+
+[node name="Shard06" parent="." instance=ExtResource("7_shard")]
+unique_name_in_owner = true
+position = Vector2(5400, 450)
+checkpoint_state_id = &"silent_relay_shard_06"
+
+[node name="Shard07" parent="." instance=ExtResource("7_shard")]
+unique_name_in_owner = true
+position = Vector2(5750, 390)
+checkpoint_state_id = &"silent_relay_shard_07"
+point_value = 50
+
+[node name="Shard08" parent="." instance=ExtResource("7_shard")]
+unique_name_in_owner = true
+position = Vector2(7200, 550)
+checkpoint_state_id = &"silent_relay_shard_08"
+
+[node name="Shard09" parent="." instance=ExtResource("7_shard")]
+unique_name_in_owner = true
+position = Vector2(7935, 455)
+checkpoint_state_id = &"silent_relay_shard_09"
+
+[node name="Shard10" parent="." instance=ExtResource("7_shard")]
+unique_name_in_owner = true
+position = Vector2(9660, 505)
+checkpoint_state_id = &"silent_relay_shard_10"
+
+[node name="Shard11" parent="." instance=ExtResource("7_shard")]
+unique_name_in_owner = true
+position = Vector2(10440, 315)
+checkpoint_state_id = &"silent_relay_shard_11"
+point_value = 50
+
+[node name="Shard12" parent="." instance=ExtResource("7_shard")]
+unique_name_in_owner = true
+position = Vector2(12600, 420)
+checkpoint_state_id = &"silent_relay_shard_12"
+
+[node name="Player" parent="." instance=ExtResource("2_player")]
+unique_name_in_owner = true
+position = Vector2(160, 596)
+
+[node name="PlayerCamera" type="Camera2D" parent="."]
+unique_name_in_owner = true
+position = Vector2(640, 360)
+script = ExtResource("3_camera")
+target_path = NodePath("../Player")
+world_bounds = Rect2(0, 0, 14080, 720)
+
+[node name="UI" type="CanvasLayer" parent="."]
+
+[node name="TopPanel" type="ColorRect" parent="UI"]
+offset_left = 10.0
+offset_top = 10.0
+offset_right = 900.0
+offset_bottom = 116.0
+color = Color(0.02, 0.026, 0.047, 0.92)
+
+[node name="TitleLabel" type="Label" parent="UI/TopPanel"]
+unique_name_in_owner = true
+offset_left = 12.0
+offset_top = 8.0
+offset_right = 876.0
+offset_bottom = 31.0
+theme_override_colors/font_color = Color(0.8275, 0.7843, 1, 1)
+theme_override_font_sizes/font_size = 17
+text = "M4.1.1 SILENT RELAY JUMP HOTFIX"
+
+[node name="SectionLabel" type="Label" parent="UI/TopPanel"]
+unique_name_in_owner = true
+offset_left = 12.0
+offset_top = 35.0
+offset_right = 876.0
+offset_bottom = 58.0
+theme_override_colors/font_color = Color(0.53, 1, 0.91, 1)
+theme_override_font_sizes/font_size = 13
+text = "L1-A LANDING PAD"
+
+[node name="ObjectiveLabel" type="Label" parent="UI/TopPanel"]
+unique_name_in_owner = true
+offset_left = 12.0
+offset_top = 60.0
+offset_right = 876.0
+offset_bottom = 80.0
+theme_override_colors/font_color = Color(0.86, 0.88, 0.95, 1)
+theme_override_font_sizes/font_size = 10
+text = "Reach the relay yard"
+
+[node name="DeviceLabel" type="Label" parent="UI/TopPanel"]
+unique_name_in_owner = true
+offset_left = 12.0
+offset_top = 84.0
+offset_right = 876.0
+offset_bottom = 104.0
+theme_override_colors/font_color = Color(0.58, 0.64, 0.76, 1)
+theme_override_font_sizes/font_size = 8
+text = "KEYBOARD/MOUSE"
+
+[node name="StatusPanel" type="ColorRect" parent="UI"]
+layout_mode = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -360.0
+offset_top = 10.0
+offset_right = -10.0
+offset_bottom = 176.0
+grow_horizontal = 0
+color = Color(0.02, 0.026, 0.047, 0.92)
+
+[node name="HealthLabel" type="Label" parent="UI/StatusPanel"]
+unique_name_in_owner = true
+offset_left = 12.0
+offset_top = 8.0
+offset_right = 338.0
+offset_bottom = 28.0
+theme_override_colors/font_color = Color(0.53, 1, 0.91, 1)
+theme_override_font_sizes/font_size = 10
+text = "HP 100 / 100"
+
+[node name="HealthBar" type="ProgressBar" parent="UI/StatusPanel"]
+unique_name_in_owner = true
+offset_left = 12.0
+offset_top = 32.0
+offset_right = 338.0
+offset_bottom = 52.0
+max_value = 100.0
+value = 100.0
+show_percentage = false
+
+[node name="AmmoLabel" type="Label" parent="UI/StatusPanel"]
+unique_name_in_owner = true
+offset_left = 12.0
+offset_top = 59.0
+offset_right = 338.0
+offset_bottom = 78.0
+theme_override_colors/font_color = Color(0.8275, 0.7843, 1, 1)
+theme_override_font_sizes/font_size = 10
+text = "RELAY-9 12 / 12"
+
+[node name="CheckpointLabel" type="Label" parent="UI/StatusPanel"]
+unique_name_in_owner = true
+offset_left = 12.0
+offset_top = 82.0
+offset_right = 338.0
+offset_bottom = 106.0
+theme_override_colors/font_color = Color(0.80, 0.82, 0.90, 1)
+theme_override_font_sizes/font_size = 8
+text = "CHECKPOINT: START | SLOT 1"
+
+[node name="ScoreLabel" type="Label" parent="UI/StatusPanel"]
+unique_name_in_owner = true
+offset_left = 12.0
+offset_top = 111.0
+offset_right = 338.0
+offset_bottom = 130.0
+theme_override_colors/font_color = Color(0.53, 1, 0.91, 1)
+theme_override_font_sizes/font_size = 9
+text = "SHARD SCORE: 000"
+
+[node name="StatusLabel" type="Label" parent="UI/StatusPanel"]
+unique_name_in_owner = true
+offset_left = 12.0
+offset_top = 135.0
+offset_right = 338.0
+offset_bottom = 158.0
+theme_override_colors/font_color = Color(0.90, 0.91, 0.96, 1)
+theme_override_font_sizes/font_size = 8
+text = "BLOCKOUT READY"
+
+[node name="SaveIndicator" type="Label" parent="UI"]
+unique_name_in_owner = true
+visible = false
+offset_left = 910.0
+offset_top = 184.0
+offset_right = 1270.0
+offset_bottom = 209.0
+theme_override_colors/font_color = Color(0.53, 1, 0.91, 1)
+theme_override_font_sizes/font_size = 10
+text = "ECHO NODE SYNCHRONIZED"
+horizontal_alignment = 2
+
+[node name="DeathOverlay" type="ColorRect" parent="UI"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.01, 0.01, 0.02, 0.88)
+mouse_filter = 1
+
+[node name="DeathCenter" type="CenterContainer" parent="UI/DeathOverlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="DeathPanel" type="VBoxContainer" parent="UI/DeathOverlay/DeathCenter"]
+custom_minimum_size = Vector2(440, 0)
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="DeathTitleLabel" type="Label" parent="UI/DeathOverlay/DeathCenter/DeathPanel"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.38, 0.32, 1)
+theme_override_font_sizes/font_size = 28
+text = "SYSTEM FAILURE"
+horizontal_alignment = 1
+
+[node name="DeathCountLabel" type="Label" parent="UI/DeathOverlay/DeathCenter/DeathPanel"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "DEATHS: 0"
+horizontal_alignment = 1
+
+[node name="RespawnPrompt" type="Label" parent="UI/DeathOverlay/DeathCenter/DeathPanel"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.53, 1, 0.91, 1)
+text = "PRESS JUMP / A TO RESPAWN"
+horizontal_alignment = 1
+
+[node name="CompletionOverlay" type="ColorRect" parent="UI"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.01, 0.02, 0.04, 0.92)
+mouse_filter = 0
+
+[node name="CompletionCenter" type="CenterContainer" parent="UI/CompletionOverlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="CompletionPanel" type="VBoxContainer" parent="UI/CompletionOverlay/CompletionCenter"]
+custom_minimum_size = Vector2(560, 0)
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="CompletionTitleLabel" type="Label" parent="UI/CompletionOverlay/CompletionCenter/CompletionPanel"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.53, 1, 0.91, 1)
+theme_override_font_sizes/font_size = 28
+text = "SILENT RELAY BLOCKOUT COMPLETE"
+horizontal_alignment = 1
+
+[node name="CompletionBodyLabel" type="Label" parent="UI/CompletionOverlay/CompletionCenter/CompletionPanel"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Six macro sections are traversable."
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="CompletionButton" type="Button" parent="UI/CompletionOverlay/CompletionCenter/CompletionPanel"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+text = "BACK TO MAIN MENU"
+
+[node name="PauseMenu" parent="UI" instance=ExtResource("5_pause")]
+unique_name_in_owner = true

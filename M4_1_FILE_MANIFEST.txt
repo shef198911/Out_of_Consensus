@@ -1,0 +1,14 @@
+CHANGELOG.md
+README.md
+M4_1_FILE_MANIFEST.txt
+M4_1_INSTALL_RU.md
+app/autoload/app_state.gd
+app/autoload/localization_manager.gd
+app/autoload/scene_router.gd
+docs/DECISIONS.md
+docs/MILESTONE_STATUS.md
+docs/PROGRESS.md
+levels/level_01_silent_relay/level_01.gd
+levels/level_01_silent_relay/level_01.tscn
+ui/menus/empty_shell.gd
+ui/menus/save_slots.gd

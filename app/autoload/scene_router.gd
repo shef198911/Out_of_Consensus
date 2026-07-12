@@ -8,6 +8,7 @@ const SAVE_SLOTS_SCENE := "res://ui/menus/save_slots.tscn"
 const SETTINGS_SCENE := "res://ui/menus/settings_menu.tscn"
 const EMPTY_SHELL_SCENE := "res://ui/menus/empty_shell.tscn"
 const TEST_ROOM_SCENE := "res://tests/scenes/test_room.tscn"
+const SILENT_RELAY_SCENE := "res://levels/level_01_silent_relay/level_01.tscn"
 
 var _screen_container: Control
 var _current_screen: Node
@@ -40,6 +41,10 @@ func show_empty_shell() -> void:
 
 func show_test_room() -> void:
 	_change_screen(TEST_ROOM_SCENE, AppState.GameState.PLAYING)
+
+
+func show_silent_relay() -> void:
+	_change_screen(SILENT_RELAY_SCENE, AppState.GameState.PLAYING)
 
 
 func _change_screen(scene_path: String, target_state: int) -> void:
