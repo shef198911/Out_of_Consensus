@@ -260,3 +260,47 @@
 - The second press now starts the same launch and fixed cut as the first press, adding approximately 80 px of reach from the current airborne position.
 - A third airborne press still does nothing, and availability still resets only on landing or explicit player reset/recovery.
 - Save data, checkpoint schema, combat, horizontal movement, platform geometry and Web3-disabled state remain unchanged.
+
+## M4.2 LATCH-01 and encounter-state decision
+
+- The first real combat encounter is placed in Relay Yard before Echo Node 1, following the level-one event order in GDD 008.
+- The reusable LATCH-01 uses the GDD 006 greybox values: 60 HP, 34 impact threshold, 82 px/s movement, 430 px vision and a 105-degree field of view.
+- M4.2 implements the ranged three-shot burst only. The close-range stock strike, weak-point multiplier and final animation set remain later combat-polish tasks.
+- The tutorial instance waits for Rin's first hit and keeps its authored facing direction until then; later LATCH instances can use ordinary visual detection.
+- The encounter owns a stable checkpoint ID and serializes only `completed`; temporary enemy HP, position, AI timers and in-flight projectiles are never saved.
+- Before Echo synchronization, death, F9 or fall recovery restores the authored LATCH and gate state. After synchronization, the completed encounter remains cleared.
+- The first encounter grants 100 score on victory. That live reward is removed if the encounter resets before it is committed at an Echo Node.
+- Enemy projectiles are transient and are cleared on checkpoint restoration or fall recovery. Low cover and world geometry block them.
+- Fall recovery still costs 25 HP; repositioning Rin must not restore the pre-damage health value.
+- Vektor-12 is intentionally not bundled into M4.2 so enemy/encounter behavior can be verified independently before the weapon-slot milestone.
+- Web3 and Unichain remain disabled.
+
+
+
+## M4.2.1 completion-menu and enemy-tuning decision
+
+- Completion-screen navigation must not depend only on `_unhandled_input`, because focused GUI controls can consume accept input first.
+- The completion button remains the mouse target, while keyboard/gamepad accept and cancel are handled at the level input stage.
+- Main Menu routing is deferred and one-shot so replacing the current screen cannot occur twice inside the same GUI/input callback.
+- The LATCH-01 state machine and checkpoint contract are the M4.2 foundation, not final combat balance.
+- Existing exported values such as HP, patrol speed, patrol range, vision, windup, burst spacing and cooldown can be tuned later per enemy instance.
+- New behaviors such as melee, weak points, smarter pursuit, cover use and difficulty variants belong to later explicit combat milestones rather than this menu hotfix.
+
+
+## M4.2.1.1 gamepad face-button compatibility decision
+
+- A controller label cannot be assumed to match Godot standardized button index 0 on every Xbox, Nintendo-style or generic layout.
+- The result screen accepts the gameplay `jump` action and any pressed face-button index from 0 through 3.
+- This broader rule is limited to the completion screen, where every face button has the same harmless intent: return to Main Menu.
+- Gameplay jump, fire, interact and reload bindings remain unchanged.
+- LATCH-01 behavior and combat balance remain outside this input-only hotfix.
+
+
+## M4.2.1.2 completion-input ownership decision
+
+- The physical A button is not a controller-layout mystery in this project: it already reaches PlayerController as standardized `JOY_BUTTON_A` and performs jump.
+- The failure is input ownership. PlayerController marks the A event handled before the level result controller can react to it.
+- While the completion overlay is active, PlayerController input is disabled because gameplay input has no valid purpose on a terminal result screen.
+- The level also polls the shared `jump` action during `_process`, providing a propagation-independent confirmation path.
+- Input is restored whenever checkpoint/state application returns the level to gameplay.
+- No enemy, weapon, checkpoint, score or save-contract behavior is changed by this hotfix.

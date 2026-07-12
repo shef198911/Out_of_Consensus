@@ -1,0 +1,419 @@
+class_name Latch01
+extends CharacterBody2D
+
+signal defeated(enemy: Latch01)
+signal alert_started(enemy: Latch01)
+
+enum State {
+	DORMANT,
+	PATROL,
+	ALERT,
+	WINDUP,
+	BURST,
+	RECOVER,
+	STAGGER,
+	DEAD,
+}
+
+const PROJECTILE_SCENE := preload("res://gameplay/enemies/latch_01/latch_projectile.tscn")
+const GRAVITY := 1800.0
+const IMPACT_DECAY_DELAY := 1.20
+const IMPACT_DECAY_RATE := 20.0
+const STAGGER_DURATION := 0.50
+const ALERT_DELAY := 0.18
+const LOST_TARGET_DURATION := 1.40
+const AWARENESS_GRACE_DURATION := 1.10
+const VISOR_IDLE_COLOR := Color(0.31, 0.91, 0.85, 1.0)
+const VISOR_ALERT_COLOR := Color(1.0, 0.67, 0.24, 1.0)
+const VISOR_ATTACK_COLOR := Color(1.0, 0.30, 0.22, 1.0)
+const BODY_NORMAL_COLOR := Color(0.28, 0.31, 0.39, 1.0)
+const BODY_HIT_COLOR := Color(0.96, 0.89, 0.70, 1.0)
+const BODY_DISABLED_COLOR := Color(0.12, 0.13, 0.17, 1.0)
+
+@export var maximum_health: float = 60.0
+@export var impact_threshold: float = 34.0
+@export var patrol_speed: float = 82.0
+@export var patrol_half_width: float = 125.0
+@export var vision_range: float = 430.0
+@export var vision_half_angle_degrees: float = 52.5
+@export var burst_windup: float = 0.55
+@export var burst_interval: float = 0.13
+@export var attack_cooldown_duration: float = 1.55
+@export var starts_facing_direction: float = 1.0
+@export var waits_for_first_hit: bool = false
+
+var state: State = State.DORMANT
+var target: PlayerController
+var projectile_container: Node2D
+var home_position: Vector2
+var patrol_direction: float = 1.0
+var facing_direction: float = 1.0
+var combat_active: bool = false
+var is_defeated: bool = false
+var alerted: bool = false
+var first_hit_received: bool = false
+var last_seen_position: Vector2 = Vector2.ZERO
+var awareness_grace_timer: float = 0.0
+var alert_timer: float = 0.0
+var lost_target_timer: float = 0.0
+var windup_timer: float = 0.0
+var burst_timer: float = 0.0
+var burst_shots_remaining: int = 0
+var attack_cooldown: float = 0.0
+var stagger_timer: float = 0.0
+var impact_amount: float = 0.0
+var impact_decay_delay: float = 0.0
+var damage_flash_timer: float = 0.0
+
+@onready var body_visual: Polygon2D = %BodyVisual
+@onready var visor: Polygon2D = %Visor
+@onready var visual_root: Node2D = %VisualRoot
+@onready var body_collision: CollisionShape2D = %BodyCollision
+@onready var hurtbox: HurtboxComponent = %Hurtbox
+@onready var health_component: HealthComponent = %HealthComponent
+@onready var muzzle: Marker2D = %Muzzle
+@onready var health_label: Label = %HealthLabel
+
+
+func _ready() -> void:
+	home_position = global_position
+	facing_direction = 1.0 if starts_facing_direction >= 0.0 else -1.0
+	patrol_direction = facing_direction
+	health_component.maximum_health = maximum_health
+	health_component.restore_full()
+	health_component.damage_received.connect(_on_damage_received)
+	health_component.health_changed.connect(_on_health_changed)
+	health_component.died.connect(_on_died)
+	set_combat_active(false)
+	_refresh_visuals()
+	_refresh_health_label()
+
+
+func _physics_process(delta: float) -> void:
+	if not combat_active or is_defeated:
+		return
+
+	_update_timers(delta)
+	_apply_gravity(delta)
+
+	if state == State.STAGGER:
+		velocity.x = move_toward(velocity.x, 0.0, patrol_speed * 8.0 * delta)
+		move_and_slide()
+		if stagger_timer <= 0.0:
+			state = State.ALERT if alerted else State.PATROL
+		_refresh_visuals()
+		return
+
+	if target == null or not is_instance_valid(target) or target.is_dead:
+		velocity.x = 0.0
+		move_and_slide()
+		return
+
+	var can_see_target := _can_see_target()
+	if (
+		awareness_grace_timer <= 0.0
+		and not alerted
+		and can_see_target
+		and (not waits_for_first_hit or first_hit_received)
+	):
+		_begin_alert()
+
+	if alerted:
+		_update_alerted_behavior(delta, can_see_target)
+	else:
+		_update_patrol(delta)
+
+	move_and_slide()
+	_refresh_visuals()
+
+
+func _process(delta: float) -> void:
+	if is_defeated:
+		body_visual.color = BODY_DISABLED_COLOR
+		return
+	if damage_flash_timer > 0.0:
+		damage_flash_timer = maxf(damage_flash_timer - delta, 0.0)
+		body_visual.color = BODY_HIT_COLOR if damage_flash_timer > 0.0 else BODY_NORMAL_COLOR
+
+
+func configure(p_target: PlayerController, p_projectile_container: Node2D) -> void:
+	target = p_target
+	projectile_container = p_projectile_container
+
+
+func set_combat_active(value: bool) -> void:
+	combat_active = value and not is_defeated
+	body_collision.set_deferred("disabled", not combat_active)
+	hurtbox.set_hurtbox_enabled(combat_active)
+	if combat_active:
+		visible = true
+		state = State.PATROL
+		awareness_grace_timer = AWARENESS_GRACE_DURATION
+		patrol_direction = 1.0 if starts_facing_direction >= 0.0 else -1.0
+		facing_direction = patrol_direction
+	else:
+		velocity = Vector2.ZERO
+		if not is_defeated:
+			state = State.DORMANT
+	_refresh_visuals()
+
+
+func reset_enemy() -> void:
+	is_defeated = false
+	alerted = false
+	first_hit_received = false
+	state = State.DORMANT
+	global_position = home_position
+	velocity = Vector2.ZERO
+	patrol_direction = 1.0 if starts_facing_direction >= 0.0 else -1.0
+	facing_direction = patrol_direction
+	last_seen_position = home_position
+	awareness_grace_timer = 0.0
+	alert_timer = 0.0
+	lost_target_timer = 0.0
+	windup_timer = 0.0
+	burst_timer = 0.0
+	burst_shots_remaining = 0
+	attack_cooldown = 0.0
+	stagger_timer = 0.0
+	impact_amount = 0.0
+	impact_decay_delay = 0.0
+	damage_flash_timer = 0.0
+	visible = true
+	health_component.restore_full()
+	body_visual.color = BODY_NORMAL_COLOR
+	set_combat_active(false)
+	_refresh_health_label()
+
+
+func suppress_as_completed() -> void:
+	is_defeated = true
+	combat_active = false
+	state = State.DEAD
+	velocity = Vector2.ZERO
+	visible = false
+	body_collision.set_deferred("disabled", true)
+	hurtbox.set_hurtbox_enabled(false)
+
+
+func receive_damage(packet: DamagePacket) -> bool:
+	if not combat_active or is_defeated:
+		return false
+	return health_component.apply_damage(packet)
+
+
+func _update_timers(delta: float) -> void:
+	awareness_grace_timer = maxf(awareness_grace_timer - delta, 0.0)
+	alert_timer = maxf(alert_timer - delta, 0.0)
+	windup_timer = maxf(windup_timer - delta, 0.0)
+	burst_timer = maxf(burst_timer - delta, 0.0)
+	attack_cooldown = maxf(attack_cooldown - delta, 0.0)
+	stagger_timer = maxf(stagger_timer - delta, 0.0)
+
+	if impact_decay_delay > 0.0:
+		impact_decay_delay = maxf(impact_decay_delay - delta, 0.0)
+	elif impact_amount > 0.0:
+		impact_amount = maxf(impact_amount - IMPACT_DECAY_RATE * delta, 0.0)
+
+
+func _apply_gravity(delta: float) -> void:
+	if is_on_floor() and velocity.y >= 0.0:
+		velocity.y = 0.0
+	else:
+		velocity.y = minf(velocity.y + GRAVITY * delta, 900.0)
+
+
+func _update_patrol(_delta: float) -> void:
+	state = State.PATROL
+	if waits_for_first_hit and not first_hit_received:
+		velocity.x = 0.0
+		facing_direction = 1.0 if starts_facing_direction >= 0.0 else -1.0
+		return
+	var left_limit := home_position.x - patrol_half_width
+	var right_limit := home_position.x + patrol_half_width
+	if global_position.x <= left_limit:
+		patrol_direction = 1.0
+	elif global_position.x >= right_limit:
+		patrol_direction = -1.0
+	facing_direction = patrol_direction
+	velocity.x = patrol_direction * patrol_speed
+
+
+func _update_alerted_behavior(delta: float, can_see_target: bool) -> void:
+	if can_see_target:
+		last_seen_position = target.global_position
+		lost_target_timer = LOST_TARGET_DURATION
+	else:
+		lost_target_timer = maxf(lost_target_timer - delta, 0.0)
+		if lost_target_timer <= 0.0 and state not in [State.WINDUP, State.BURST]:
+			alerted = false
+			state = State.PATROL
+			return
+
+	if state == State.ALERT:
+		velocity.x = 0.0
+		_face_target()
+		if alert_timer <= 0.0:
+			state = State.RECOVER
+		return
+
+	if state == State.WINDUP:
+		velocity.x = 0.0
+		_face_target()
+		if windup_timer <= 0.0:
+			state = State.BURST
+			burst_shots_remaining = 3
+			burst_timer = 0.0
+		return
+
+	if state == State.BURST:
+		velocity.x = 0.0
+		_face_target()
+		if burst_shots_remaining > 0 and burst_timer <= 0.0:
+			_fire_projectile()
+			burst_shots_remaining -= 1
+			burst_timer = burst_interval
+		if burst_shots_remaining <= 0 and burst_timer <= 0.0:
+			state = State.RECOVER
+			attack_cooldown = attack_cooldown_duration
+		return
+
+	var distance_to_target := global_position.distance_to(target.global_position)
+	if can_see_target and distance_to_target <= vision_range and attack_cooldown <= 0.0:
+		_begin_windup()
+		return
+
+	state = State.RECOVER
+	var seek_delta := last_seen_position.x - global_position.x
+	if absf(seek_delta) > 28.0:
+		facing_direction = signf(seek_delta)
+		velocity.x = facing_direction * patrol_speed
+	else:
+		velocity.x = 0.0
+		if can_see_target:
+			_face_target()
+
+
+func _begin_alert() -> void:
+	alerted = true
+	state = State.ALERT
+	alert_timer = ALERT_DELAY
+	last_seen_position = target.global_position
+	lost_target_timer = LOST_TARGET_DURATION
+	velocity.x = 0.0
+	_face_target()
+	alert_started.emit(self)
+
+
+func _begin_windup() -> void:
+	state = State.WINDUP
+	windup_timer = burst_windup
+	velocity.x = 0.0
+	_face_target()
+
+
+func _fire_projectile() -> void:
+	if projectile_container == null or not is_instance_valid(projectile_container):
+		return
+	var projectile := PROJECTILE_SCENE.instantiate() as LatchProjectile
+	if projectile == null:
+		return
+	projectile_container.add_child(projectile)
+	projectile.global_position = muzzle.global_position
+	var target_position := target.global_position + Vector2(0.0, -8.0)
+	projectile.setup((target_position - muzzle.global_position).normalized(), self)
+
+
+func _can_see_target() -> bool:
+	if target == null or not is_instance_valid(target) or target.is_dead:
+		return false
+	var to_target := target.global_position - global_position
+	if to_target.length() > vision_range:
+		return false
+	if absf(to_target.x) <= 58.0:
+		return _has_line_of_sight()
+	var forward := Vector2(facing_direction, 0.0)
+	var minimum_dot := cos(deg_to_rad(vision_half_angle_degrees))
+	if forward.dot(to_target.normalized()) < minimum_dot:
+		return false
+	return _has_line_of_sight()
+
+
+func _has_line_of_sight() -> bool:
+	var from := muzzle.global_position
+	var to := target.global_position + Vector2(0.0, -8.0)
+	var query := PhysicsRayQueryParameters2D.create(from, to, (1 << 0) | (1 << 12))
+	query.exclude = [get_rid()]
+	query.collide_with_areas = false
+	query.collide_with_bodies = true
+	return get_world_2d().direct_space_state.intersect_ray(query).is_empty()
+
+
+func _face_target() -> void:
+	var horizontal_delta := target.global_position.x - global_position.x
+	if not is_zero_approx(horizontal_delta):
+		facing_direction = signf(horizontal_delta)
+
+
+func _on_damage_received(packet: DamagePacket, _final_amount: float) -> void:
+	if is_defeated:
+		return
+	first_hit_received = true
+	damage_flash_timer = 0.10
+	body_visual.color = BODY_HIT_COLOR
+	impact_amount += packet.stagger
+	impact_decay_delay = IMPACT_DECAY_DELAY
+	if not alerted:
+		_begin_alert()
+	if impact_amount >= impact_threshold and health_component.current_health > 0.0:
+		impact_amount = 0.0
+		state = State.STAGGER
+		stagger_timer = STAGGER_DURATION
+		windup_timer = 0.0
+		burst_shots_remaining = 0
+		velocity.x = 0.0
+	_refresh_health_label()
+
+
+func _on_health_changed(_current_health: float, _maximum_health_value: float) -> void:
+	_refresh_health_label()
+
+
+func _on_died(_packet: DamagePacket) -> void:
+	is_defeated = true
+	combat_active = false
+	alerted = false
+	state = State.DEAD
+	velocity = Vector2.ZERO
+	body_collision.set_deferred("disabled", true)
+	hurtbox.set_hurtbox_enabled(false)
+	body_visual.color = BODY_DISABLED_COLOR
+	visor.color = Color(0.20, 0.20, 0.22, 1.0)
+	_refresh_health_label()
+	defeated.emit(self)
+
+
+func _refresh_visuals() -> void:
+	if not is_node_ready():
+		return
+	visual_root.scale.x = facing_direction
+	if state == State.DEAD:
+		visor.color = Color(0.20, 0.20, 0.22, 1.0)
+	elif state in [State.WINDUP, State.BURST]:
+		visor.color = VISOR_ATTACK_COLOR
+	elif alerted:
+		visor.color = VISOR_ALERT_COLOR
+	else:
+		visor.color = VISOR_IDLE_COLOR
+
+
+func _refresh_health_label() -> void:
+	if not is_node_ready():
+		return
+	if is_defeated:
+		health_label.text = "LATCH-01\nDISABLED"
+	else:
+		health_label.text = "LATCH-01\nHP %02d / %02d" % [
+			roundi(health_component.current_health),
+			roundi(health_component.maximum_health),
+		]

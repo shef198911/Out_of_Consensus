@@ -765,21 +765,101 @@ M4 begins the Silent Relay vertical-slice blockout using the accepted movement, 
 - [x] Kept one airborne extra jump only; a third press remains ignored.
 - [x] Kept save/checkpoint formats, combat, horizontal movement and Silent Relay geometry unchanged.
 
+### M4.1 / M4.1.1 verification state
+
+- [x] Owner confirmed the M4.1.1 normal and second jump reach works.
+- [x] M4.1.1 was pushed by the owner on 2026-07-12; the commit hash is not available in the supplied archive.
+- [ ] Full six-section M4.1 traversal, terminal, Echo, exit and regression checklist remains open unless separately confirmed.
+
+## M4.2 — LATCH-01 and first locked encounter
+
+### Implemented in 0.4.2-m4-latch-encounter
+
+- [x] Created reusable `Latch01` and `LatchProjectile` scenes/controllers.
+- [x] Implemented the GDD combat values for HP, movement, vision and the three-shot burst.
+- [x] Added a first-hit tutorial mode so the Relay Yard LATCH looks away and Rin starts combat.
+- [x] Added the first two-gate encounter immediately before Echo Node 1.
+- [x] Added deterministic encounter completion to the existing checkpoint-state registry.
+- [x] Death, F9 and pre-save fall recovery restore the authored enemy and gate state.
+- [x] Echo Node synchronization commits the defeated state and 100-point reward.
+- [x] The unsaved reward is rolled back if the encounter is reset before synchronization.
+- [x] Enemy shots use ray movement and stop on world geometry, low cover or Rin's Hurtbox.
+- [x] Fall recovery now retains the intended 25 HP damage after repositioning Rin.
+- [x] No paid asset, external API, wallet, Web3 or Unichain dependency was added.
+
 ### Owner verification required
 
-- [ ] Start a New Game and enter Silent Relay from the prepared slot screen.
-- [ ] Continue an existing Silent Relay checkpoint from its slot.
-- [ ] Traverse L1-A through L1-F without editor intervention.
-- [ ] Activate bridge power, cross the bridge and synchronize Echo Node 1.
-- [ ] Collect/change state after an Echo Node, then verify F9 and death restore the saved state.
-- [ ] Reach Echo Node 2 and Echo Node 3 and verify each becomes the active respawn.
-- [ ] Confirm ordinary and double-jump routes are readable and reachable.
-- [ ] Touch hazards and fall below the level; both recover without a softlock.
-- [ ] Activate the main relay, reach the exit and return to Main Menu from the completion overlay.
-- [ ] Verify Pause, Restart Checkpoint, B/Circle, keyboard, mouse and gamepad.
-- [ ] Switch Russian/English and verify objectives and section labels update.
+- [ ] Enter Relay Yard after powering the bridge and confirm both gates lock.
+- [ ] Confirm the first LATCH faces away, stays non-hostile and only alerts after the first player hit.
+- [ ] Confirm Relay-9 disables it in four hits.
+- [ ] Confirm the 0.55-second warning, three-projectile burst and cooldown are readable.
+- [ ] Confirm low cover and solid geometry stop enemy shots.
+- [ ] Confirm victory opens both gates and adds exactly 100 score.
+- [ ] Before Echo Node 1, separately test fall recovery, F9 and death; each must restore the enemy, gates and previous score.
+- [ ] Defeat LATCH again, synchronize Echo Node 1 and verify F9, death, room re-entry and Continue keep the encounter cleared.
+- [ ] Test a slot created before M4.2; the encounter must appear incomplete rather than corrupting the save.
+- [ ] Confirm Pause, keyboard, mouse, gamepad and RU/EN switching remain functional.
 - [ ] Confirm no red errors appear.
 
 ## Next planned block
 
-M4.2: reusable LATCH-01 greybox enemy, first encounter activation, encounter lock/door and reset behavior.
+M4.3: mandatory Vektor-12 reward after the first encounter, two active weapon slots and weapon switching.
+
+
+## M4.2.1 - Completion-menu input and routing hotfix
+
+### Implemented
+
+- [x] Moved result-screen accept/cancel handling from `_unhandled_input` to `_input`.
+- [x] Kept the visible button signal for mouse activation.
+- [x] Set decorative result controls to ignore pointer input.
+- [x] Made result UI process independently of pause state.
+- [x] Added a duplicate-transition guard and deferred SceneRouter call.
+- [x] Explicitly unpaused SceneTree before Main Menu routing.
+- [x] Left enemy AI, encounter data, score and checkpoint schema unchanged.
+
+### Owner verification required
+
+- [ ] Finish Silent Relay and click Back to Main Menu.
+- [ ] Repeat with Enter or gamepad A.
+- [ ] Repeat with Esc or gamepad B.
+- [ ] Navigate every Main Menu button after returning.
+- [ ] Continue the same save and confirm it loads without a stuck overlay or paused tree.
+- [ ] Confirm no red errors appear.
+
+
+## M4.2.1.1 - Gamepad face-button compatibility hotfix
+
+### Implemented
+
+- [x] Added `jump` as an explicit completion confirmation action.
+- [x] Replaced the single hard-coded face-button index check with indices 0-3.
+- [x] Limited broader face-button acceptance to the result screen only.
+- [x] Left combat, checkpoints, score, saves and level content unchanged.
+
+### Owner verification required
+
+- [ ] Finish Silent Relay and press the physical A button.
+- [ ] Repeat with Start.
+- [ ] Return to the level through Continue and confirm the game is not paused.
+- [ ] Confirm no red errors appear.
+
+
+## M4.2.1.2 - Completion A event-consumption fix
+
+### Implemented
+
+- [x] Reproduced the code-level conflict: PlayerController handles `JOY_BUTTON_A` for jump and calls `set_input_as_handled()`.
+- [x] Result activation now disables PlayerController `_input` processing.
+- [x] Result processing polls the shared `jump` action as a second path independent of raw-event propagation.
+- [x] Checkpoint application restores PlayerController input processing.
+- [x] Start, cancel, keyboard and mouse paths remain in place.
+- [x] Combat and save content are unchanged.
+
+### Owner verification required
+
+- [ ] Finish the level and press physical gamepad A once.
+- [ ] Confirm Main Menu opens immediately.
+- [ ] Repeat using Start.
+- [ ] Enter the level again and confirm A still jumps normally.
+- [ ] Confirm no red errors appear.

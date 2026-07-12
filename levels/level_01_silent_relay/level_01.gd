@@ -38,6 +38,8 @@ var hud_refresh_timer: float = 0.0
 var current_section_key: StringName = &"silent.section_a"
 var objective_key: StringName = &"silent.objective_a"
 var completion_active: bool = false
+var completion_exit_requested: bool = false
+var pending_encounter_score_reward: int = 0
 var last_status_key: StringName = &"silent.status_ready"
 
 var bridge_collision: CollisionShape2D
@@ -49,12 +51,14 @@ var section_world_labels: Dictionary = {}
 
 @onready var world_geometry: Node2D = %WorldGeometry
 @onready var projectiles: Node2D = %Projectiles
+@onready var enemy_projectiles: Node2D = %EnemyProjectiles
 @onready var spawn_point: Marker2D = %SpawnPoint
 @onready var player: PlayerController = %Player
 @onready var weapon: WeaponController = player.get_weapon_controller()
 @onready var health: HealthComponent = player.get_health_component()
 @onready var player_camera: PlayerCameraController = %PlayerCamera
 @onready var checkpoint_state_registry: CheckpointStateRegistry = %CheckpointStateRegistry
+@onready var relay_yard_encounter: EncounterController = %RelayYardEncounter
 @onready var pause_menu: PauseMenu = %PauseMenu
 @onready var title_label: Label = %TitleLabel
 @onready var section_label: Label = %SectionLabel
@@ -112,6 +116,10 @@ func _ready() -> void:
 	pause_menu.restart_checkpoint_requested.connect(_on_pause_restart_requested)
 	pause_menu.exit_to_menu_requested.connect(_on_pause_exit_to_menu_requested)
 	completion_button.pressed.connect(_on_completion_button_pressed)
+	relay_yard_encounter.configure(player, enemy_projectiles)
+	relay_yard_encounter.encounter_started.connect(_on_encounter_started)
+	relay_yard_encounter.encounter_completed.connect(_on_encounter_completed)
+	relay_yard_encounter.encounter_reset.connect(_on_encounter_reset)
 	checkpoint_state_registry.register_tree(self)
 	_apply_language()
 	_on_active_device_changed(InputDeviceManager.active_device)
@@ -119,6 +127,17 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	# PlayerController captures gamepad A as jump in its early _input handler.
+	# Poll the shared action here as a result-screen fallback, because action state
+	# remains available even when another node marks the raw event as handled.
+	if (
+		completion_active
+		and not completion_exit_requested
+		and Input.is_action_just_pressed(&"jump")
+	):
+		_request_completion_exit()
+		return
+
 	hud_refresh_timer -= delta
 	if hud_refresh_timer <= 0.0:
 		hud_refresh_timer = HUD_REFRESH_INTERVAL
@@ -146,11 +165,23 @@ func _process(delta: float) -> void:
 		_apply_fall_penalty()
 
 
+func _input(event: InputEvent) -> void:
+	if not completion_active or completion_exit_requested:
+		return
+
+	if (
+		event.is_action_pressed(&"ui_accept")
+		or event.is_action_pressed(&"ui_cancel")
+		or event.is_action_pressed(&"pause")
+		or event.is_action_pressed(&"jump")
+		or _is_gamepad_face_button(event)
+	):
+		_request_completion_exit()
+		get_viewport().set_input_as_handled()
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if completion_active:
-		if _is_gamepad_accept(event) or event.is_action_pressed(&"ui_accept"):
-			_on_completion_button_pressed()
-			get_viewport().set_input_as_handled()
 		return
 
 	if event is InputEventKey:
@@ -272,6 +303,7 @@ func _commit_start_checkpoint() -> void:
 	)
 	_apply_checkpoint_snapshot(false)
 	if SaveManager.commit_checkpoint(AppState.active_slot_id, LEVEL_ID, checkpoint_snapshot):
+		relay_yard_encounter.mark_checkpoint_state_committed()
 		_show_save_indicator(&"test.start_saved", true)
 	else:
 		_show_save_indicator(&"test.local_save_failed", false)
@@ -293,6 +325,8 @@ func _on_echo_node_synchronization_requested(echo_node: EchoNode) -> void:
 		return
 
 	checkpoint_snapshot = next_snapshot
+	pending_encounter_score_reward = 0
+	relay_yard_encounter.mark_checkpoint_state_committed()
 	current_checkpoint_id = echo_node.checkpoint_id
 	current_checkpoint_position = echo_node.get_respawn_position()
 	_set_active_echo_node(current_checkpoint_id)
@@ -336,8 +370,10 @@ func _apply_checkpoint_snapshot(is_respawn: bool) -> void:
 	respawn_prompt.visible = false
 	completion_active = false
 	completion_overlay.visible = false
+	player.set_process_input(true)
 	player.set_physics_process(true)
 	_reset_transient_objects()
+	pending_encounter_score_reward = 0
 	section_score = int(checkpoint_snapshot.get("score_snapshot", 0))
 	checkpoint_state_registry.restore_snapshot(_get_saved_section_state())
 	_refresh_terminal_state()
@@ -372,6 +408,8 @@ func _reload_checkpoint(is_respawn: bool) -> void:
 
 func _reset_transient_objects() -> void:
 	for projectile in projectiles.get_children():
+		projectile.queue_free()
+	for projectile in enemy_projectiles.get_children():
 		projectile.queue_free()
 
 
@@ -409,6 +447,31 @@ func _on_checkpoint_toggle_state_changed(
 	_refresh_hud()
 
 
+func _on_encounter_started(_encounter: EncounterController) -> void:
+	objective_key = &"silent.objective_b_fight"
+	last_status_key = &"silent.status_encounter_started"
+	_refresh_hud()
+
+
+func _on_encounter_completed(encounter: EncounterController) -> void:
+	pending_encounter_score_reward = encounter.get_score_reward()
+	section_score += pending_encounter_score_reward
+	objective_key = &"silent.objective_b_echo"
+	last_status_key = &"silent.status_encounter_complete"
+	_refresh_hud()
+
+
+func _on_encounter_reset(_encounter: EncounterController) -> void:
+	if pending_encounter_score_reward > 0:
+		section_score = maxi(section_score - pending_encounter_score_reward, 0)
+		pending_encounter_score_reward = 0
+	objective_key = (
+		&"silent.objective_b_cross" if bridge_terminal.is_active else &"silent.objective_b"
+	)
+	last_status_key = &"silent.status_encounter_reset"
+	_refresh_hud()
+
+
 func _on_health_changed(_current_health: float, _maximum_health: float) -> void:
 	_refresh_hud()
 
@@ -440,7 +503,12 @@ func _apply_fall_penalty() -> void:
 	packet.knockback = Vector2.ZERO
 	player.receive_damage(packet)
 	if not player.is_dead:
+		var remaining_health := health.current_health
+		for projectile in enemy_projectiles.get_children():
+			projectile.queue_free()
+		relay_yard_encounter.abort_active_encounter()
 		player.reset_to(current_checkpoint_position)
+		health.set_health(remaining_health)
 		player_camera.reset_to_target()
 		last_status_key = &"silent.status_fall"
 
@@ -505,19 +573,32 @@ func _on_exit_entered(body: Node2D) -> void:
 
 func _show_completion() -> void:
 	completion_active = true
+	completion_exit_requested = false
+	completion_overlay.process_mode = Node.PROCESS_MODE_ALWAYS
 	completion_overlay.visible = true
-	completion_button.grab_focus()
+	completion_button.disabled = false
+	completion_button.process_mode = Node.PROCESS_MODE_ALWAYS
+	completion_button.call_deferred("grab_focus")
 	player.velocity = Vector2.ZERO
+	# Stop PlayerController from consuming physical gamepad A as a jump before
+	# this level controller can use the same press as result-screen confirmation.
+	player.set_process_input(false)
 	player.set_physics_process(false)
 	AppState.set_state(AppState.GameState.RESULT)
 
 
 func _on_completion_button_pressed() -> void:
-	if not completion_active:
+	_request_completion_exit()
+
+
+func _request_completion_exit() -> void:
+	if not completion_active or completion_exit_requested:
 		return
+	completion_exit_requested = true
 	completion_active = false
-	player.set_physics_process(true)
-	SceneRouter.show_main_menu()
+	completion_button.disabled = true
+	get_tree().paused = false
+	SceneRouter.call_deferred("show_main_menu")
 
 
 func _refresh_terminal_state() -> void:
@@ -900,8 +981,12 @@ func _add_grid_line(from: Vector2, to: Vector2) -> void:
 	world_geometry.add_child(line)
 
 
-func _is_gamepad_accept(event: InputEvent) -> bool:
+func _is_gamepad_face_button(event: InputEvent) -> bool:
 	if event is InputEventJoypadButton:
 		var joy_event := event as InputEventJoypadButton
-		return joy_event.pressed and joy_event.button_index == 0
+		return (
+			joy_event.pressed
+			and joy_event.button_index >= 0
+			and joy_event.button_index <= 3
+		)
 	return false

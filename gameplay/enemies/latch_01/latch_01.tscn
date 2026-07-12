@@ -1,0 +1,93 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://gameplay/enemies/latch_01/latch_01.gd" id="1_latch"]
+[ext_resource type="Script" path="res://gameplay/combat/health_component.gd" id="2_health"]
+[ext_resource type="Script" path="res://gameplay/combat/hurtbox_component.gd" id="3_hurtbox"]
+
+[sub_resource type="RectangleShape2D" id="BodyShape"]
+size = Vector2(38, 58)
+
+[sub_resource type="RectangleShape2D" id="HurtboxShape"]
+size = Vector2(46, 58)
+
+[sub_resource type="StyleBoxFlat" id="HealthPanel"]
+bg_color = Color(0.025, 0.03, 0.05, 0.84)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.42, 0.47, 0.62, 0.8)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[node name="Latch01" type="CharacterBody2D"]
+collision_layer = 4
+collision_mask = 1
+floor_snap_length = 5.0
+script = ExtResource("1_latch")
+
+[node name="VisualRoot" type="Node2D" parent="."]
+unique_name_in_owner = true
+
+[node name="LeftLeg" type="Polygon2D" parent="VisualRoot"]
+polygon = PackedVector2Array(-18, 4, -5, 4, -7, 29, -20, 29)
+color = Color(0.19, 0.22, 0.29, 1)
+
+[node name="RightLeg" type="Polygon2D" parent="VisualRoot"]
+polygon = PackedVector2Array(5, 4, 18, 4, 20, 29, 7, 29)
+color = Color(0.19, 0.22, 0.29, 1)
+
+[node name="BodyVisual" type="Polygon2D" parent="VisualRoot"]
+unique_name_in_owner = true
+polygon = PackedVector2Array(-22, -25, 16, -25, 25, -14, 22, 9, 13, 16, -17, 16, -25, 7, -25, -15)
+color = Color(0.28, 0.31, 0.39, 1)
+
+[node name="Visor" type="Polygon2D" parent="VisualRoot"]
+unique_name_in_owner = true
+polygon = PackedVector2Array(-17, -17, 19, -17, 23, -10, 18, -5, -18, -5, -22, -10)
+color = Color(0.31, 0.91, 0.85, 1)
+
+[node name="Core" type="Polygon2D" parent="VisualRoot"]
+polygon = PackedVector2Array(-7, 0, 9, 0, 9, 11, -7, 11)
+color = Color(0.49, 0.34, 0.95, 1)
+
+[node name="Muzzle" type="Marker2D" parent="VisualRoot"]
+unique_name_in_owner = true
+position = Vector2(27, -10)
+
+[node name="BodyCollision" type="CollisionShape2D" parent="."]
+unique_name_in_owner = true
+position = Vector2(0, 0)
+shape = SubResource("BodyShape")
+
+[node name="HealthComponent" type="Node" parent="."]
+unique_name_in_owner = true
+script = ExtResource("2_health")
+maximum_health = 60.0
+invulnerability_duration = 0.0
+
+[node name="Hurtbox" type="Area2D" parent="."]
+unique_name_in_owner = true
+collision_layer = 16
+collision_mask = 0
+monitoring = true
+monitorable = true
+script = ExtResource("3_hurtbox")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox"]
+shape = SubResource("HurtboxShape")
+
+[node name="HealthLabel" type="Label" parent="."]
+unique_name_in_owner = true
+offset_left = -62.0
+offset_top = -72.0
+offset_right = 62.0
+offset_bottom = -36.0
+theme_override_styles/normal = SubResource("HealthPanel")
+theme_override_colors/font_color = Color(0.90, 0.93, 1, 1)
+theme_override_font_sizes/font_size = 9
+text = "LATCH-01\nHP 60 / 60"
+horizontal_alignment = 1
+vertical_alignment = 1

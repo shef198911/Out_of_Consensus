@@ -1,0 +1,9 @@
+CHANGELOG.md
+README.md
+M4_2_1_1_FILE_MANIFEST.txt
+M4_2_1_1_INSTALL_RU.md
+app/autoload/app_state.gd
+docs/DECISIONS.md
+docs/MILESTONE_STATUS.md
+docs/PROGRESS.md
+levels/level_01_silent_relay/level_01.gd

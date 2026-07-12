@@ -1,4 +1,4 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://levels/level_01_silent_relay/level_01.gd" id="1_level"]
 [ext_resource type="PackedScene" path="res://gameplay/player/player.tscn" id="2_player"]
@@ -8,6 +8,7 @@
 [ext_resource type="Script" path="res://gameplay/checkpoints/checkpoint_state_registry.gd" id="6_registry"]
 [ext_resource type="PackedScene" path="res://gameplay/collectibles/checkpoint_shard.tscn" id="7_shard"]
 [ext_resource type="PackedScene" path="res://gameplay/section/checkpoint_toggle.tscn" id="8_toggle"]
+[ext_resource type="PackedScene" path="res://gameplay/encounters/relay_yard_encounter.tscn" id="9_encounter"]
 
 [node name="SilentRelay" type="Node2D"]
 script = ExtResource("1_level")
@@ -21,6 +22,13 @@ unique_name_in_owner = true
 
 [node name="Projectiles" type="Node2D" parent="." groups=["player_projectile_container"]]
 unique_name_in_owner = true
+
+[node name="EnemyProjectiles" type="Node2D" parent="." groups=["enemy_projectile_container"]]
+unique_name_in_owner = true
+
+[node name="RelayYardEncounter" parent="." instance=ExtResource("9_encounter")]
+unique_name_in_owner = true
+position = Vector2(3530, 0)
 
 [node name="SpawnPoint" type="Marker2D" parent="."]
 unique_name_in_owner = true
@@ -308,6 +316,7 @@ text = "PRESS JUMP / A TO RESPAWN"
 horizontal_alignment = 1
 
 [node name="CompletionOverlay" type="ColorRect" parent="UI"]
+process_mode = 3
 unique_name_in_owner = true
 visible = false
 layout_mode = 1
@@ -321,6 +330,7 @@ mouse_filter = 0
 
 [node name="CompletionCenter" type="CenterContainer" parent="UI/CompletionOverlay"]
 layout_mode = 1
+mouse_filter = 2
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -328,12 +338,14 @@ grow_horizontal = 2
 grow_vertical = 2
 
 [node name="CompletionPanel" type="VBoxContainer" parent="UI/CompletionOverlay/CompletionCenter"]
+mouse_filter = 2
 custom_minimum_size = Vector2(560, 0)
 layout_mode = 2
 theme_override_constants/separation = 16
 
 [node name="CompletionTitleLabel" type="Label" parent="UI/CompletionOverlay/CompletionCenter/CompletionPanel"]
 unique_name_in_owner = true
+mouse_filter = 2
 layout_mode = 2
 theme_override_colors/font_color = Color(0.53, 1, 0.91, 1)
 theme_override_font_sizes/font_size = 28
@@ -342,13 +354,17 @@ horizontal_alignment = 1
 
 [node name="CompletionBodyLabel" type="Label" parent="UI/CompletionOverlay/CompletionCenter/CompletionPanel"]
 unique_name_in_owner = true
+mouse_filter = 2
 layout_mode = 2
 text = "Six macro sections are traversable."
 horizontal_alignment = 1
 autowrap_mode = 2
 
 [node name="CompletionButton" type="Button" parent="UI/CompletionOverlay/CompletionCenter/CompletionPanel"]
+process_mode = 3
 unique_name_in_owner = true
+focus_mode = 2
+mouse_default_cursor_shape = 2
 custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
 text = "BACK TO MAIN MENU"

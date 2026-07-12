@@ -2,7 +2,7 @@
 
 Godot 4.7 project for the 2D action-platformer **Out of Consensus**.
 
-Current milestone: **M4.1.1 — Silent Relay jump and route hotfix**.
+Current milestone: **M4.2.1.2 - completion A input-routing hotfix**.
 
 ## What already works
 
@@ -28,17 +28,19 @@ Current milestone: **M4.1.1 — Silent Relay jump and route hotfix**.
 - Language selection is saved locally in Settings.
 - 1280×720 design resolution with maximized desktop window and widescreen scaling.
 - Traversable Silent Relay greybox with six macro sections, three Echo Nodes, terminals, hazards and a local-checkpoint exit flow.
+- Reusable LATCH-01 greybox enemy with patrol/awareness states, 60 HP and a telegraphed three-shot burst.
+- First Relay Yard encounter with two locking gates, a 100-point reward and checkpoint-aware completion/reset behavior.
 - Windows and Web export presets.
 - Local-only mode; Web3 and Unichain are disabled.
 
 ## First launch
 
 Read `FIRST_START_RU.md` for the original project setup.
-Read `M4_1_1_INSTALL_RU.md` when applying the latest update archive.
+Read `M4_2_1_2_INSTALL_RU.md` when applying the latest update archive.
 
 ## Verification note
 
-M3.4, M3.5 and M3.5.2 were accepted and pushed in `d2bf5e5`. M3.6 widescreen was accepted and pushed in `fbd85c8`, then merged in `3d015a4`. M3.6.1 Main Menu focus was accepted and pushed in `51cede3`. M3.7, M3.7.1 and M3.7.2 were accepted through the final balance build and pushed in `f51c498`. M4.1 starts the Silent Relay vertical slice with a traversable greybox foundation. M4.1.1 corrects jump reach found during owner testing; full M4.1 verification is still pending.
+M3.4, M3.5 and M3.5.2 were accepted and pushed in `d2bf5e5`. M3.6 widescreen was accepted and pushed in `fbd85c8`, then merged in `3d015a4`. M3.6.1 Main Menu focus was accepted and pushed in `51cede3`. M3.7, M3.7.1 and M3.7.2 were accepted through the final balance build and pushed in `f51c498`. M4.1.1 jump reach was accepted and pushed by the owner on 2026-07-12; the commit hash is not present in the supplied archive. M4.2 combat was owner-tested successfully. M4.2.1 restored the completion-screen return through Start and mouse. M4.2.1.1 broadened face-button detection, but owner testing confirmed physical gamepad A still failed because PlayerController consumed the event first. M4.2.1.2 disables player input on the result screen and adds action polling; it requires owner verification before push.
 
 ## Repository rule
 

@@ -281,20 +281,94 @@ Status: implemented; owner verification pending in Godot 4.7.
 
 ## M4.1.1 — Silent Relay jump and route hotfix
 
-Status: implemented after owner traversal feedback; verification pending in Godot 4.7.
+Status: owner-accepted and pushed on 2026-07-12; commit hash not recorded in the supplied archive.
 
 - [x] Restored the fixed normal-jump arc to approximately 80 px.
 - [x] Made the second airborne jump use the same fixed arc from the current position.
 - [x] Removed the original-takeoff combined-apex calculation that weakened late second presses.
 - [x] Kept the one-extra-jump limit and landing/reset rules.
 - [x] Kept saves, checkpoints, weapons, horizontal movement and level geometry unchanged.
-- [ ] Owner confirms ordinary platforms are comfortable with one jump.
-- [ ] Owner confirms high and long Silent Relay routes are reachable with the second jump.
-- [ ] Owner confirms early and late second presses both give a full visible jump.
-- [ ] Owner confirms a third airborne press does nothing.
-- [ ] Owner completes the remaining M4.1 traversal and regression checklist.
-- [ ] Commit and push only after successful M4.1 verification.
+- [x] Owner confirmed ordinary platforms are reachable with one jump.
+- [x] Owner confirmed higher and longer routes are reachable with the second jump.
+- [x] Owner confirmed the hotfix works and pushed it.
+- [ ] Remaining full M4.1 level regression checks stay open unless separately confirmed.
+
+## M4.2 — LATCH-01 and first locked encounter
+
+Status: implemented; owner verification pending in Godot 4.7.
+
+- [x] Added reusable LATCH-01 scene and controller.
+- [x] Set 60 HP, 34 impact threshold, 82 px/s movement, 430 px vision and 105-degree view sector.
+- [x] Added 0.55-second burst telegraph, three 10-damage projectiles, 0.13-second shot spacing and 1.55-second cooldown.
+- [x] First tutorial instance faces away and cannot alert before Rin lands the first hit.
+- [x] Added a two-gate Relay Yard encounter before Echo Node 1.
+- [x] Added 100 points on victory with rollback when an unsaved encounter resets.
+- [x] Added reset on death, F9 and fall recovery before Echo synchronization.
+- [x] Added persistence of encounter completion after Echo Node 1 synchronization.
+- [x] Older checkpoint snapshots without the encounter key restore the authored incomplete state.
+- [x] Corrected the pre-existing fall recovery path so the 25 HP penalty is preserved.
+- [x] Kept melee, weak point, final art/audio and Vektor-12 outside this milestone.
+- [ ] Owner confirms both gates lock when entering the arena.
+- [ ] Owner confirms the first LATCH remains facing away and waits for the first player hit.
+- [ ] Owner confirms four Relay-9 hits disable LATCH-01.
+- [ ] Owner confirms the full burst telegraph appears and each projectile deals 10 damage when accepted by invulnerability rules.
+- [ ] Owner confirms world geometry and low cover block enemy projectiles.
+- [ ] Owner confirms gates open after victory and the score increases by 100.
+- [ ] Owner confirms fall, F9 and death before Echo Node 1 reset the enemy, gates and unsaved reward.
+- [ ] Owner confirms Echo Node 1 saves the cleared encounter through F9, death, room re-entry and Continue.
+- [ ] Owner confirms keyboard, mouse, gamepad, pause and language switching still work.
+- [ ] Owner confirms no red errors appear.
+- [ ] Commit and push only after successful verification.
 
 ## Next planned block
 
-After M4.1 acceptance, M4.2 adds the reusable LATCH-01 greybox enemy, first combat encounter and encounter lock/door flow.
+After M4.2 acceptance, M4.3 adds the mandatory Vektor-12 reward and the two-active-weapon-slot switching flow described for the first level.
+
+
+## M4.2.1 - Silent Relay completion-menu hotfix
+
+Status: implemented; owner verification required before push.
+
+- [x] Completion input is handled before GUI consumption.
+- [x] Mouse, Enter, Space/gamepad A, Esc and gamepad B have a return path.
+- [x] Non-interactive overlay controls no longer intercept pointer input intended for the button.
+- [x] The result UI processes even if the tree was left paused unexpectedly.
+- [x] Main Menu routing is deferred and protected against duplicate requests.
+- [x] Tree pause is explicitly cleared before routing.
+- [x] LATCH-01 and encounter logic were not changed.
+- [ ] Owner confirms the completion button works with the mouse.
+- [ ] Owner confirms Enter or gamepad A returns to Main Menu.
+- [ ] Owner confirms Esc or gamepad B returns to Main Menu.
+- [ ] Owner confirms the returned Main Menu buttons work immediately.
+- [ ] Owner confirms Continue loads the completed slot normally.
+- [ ] Owner confirms no red errors appear.
+
+
+## M4.2.1.1 - Gamepad face-button completion hotfix
+
+Status: implemented; owner gamepad verification required before push.
+
+- [x] Added the gameplay `jump` action as a result-screen confirmation input.
+- [x] Added compatibility for face-button indices 0-3.
+- [x] Kept Start, B/Cancel, keyboard and mouse paths unchanged.
+- [x] Kept LATCH-01, encounter persistence, saves and geometry unchanged.
+- [ ] Owner confirms the physical A button returns to Main Menu.
+- [ ] Owner confirms Start still returns to Main Menu.
+- [ ] Owner confirms Main Menu controls work immediately after return.
+- [ ] Owner confirms no red errors appear.
+
+
+## M4.2.1.2 - Completion A input-routing hotfix
+
+Status: implemented; owner gamepad verification required before push.
+
+- [x] Confirmed the physical A button is standardized `JOY_BUTTON_A` because the same button performs gameplay jump.
+- [x] Identified PlayerController early `_input` handling as the event-consumption conflict.
+- [x] Disabled PlayerController input while the completion overlay is active.
+- [x] Added `Input.is_action_just_pressed("jump")` polling as an independent fallback.
+- [x] Restored PlayerController input on checkpoint/state restoration.
+- [x] Left LATCH-01, doors, score, checkpoint schema and geometry unchanged.
+- [ ] Owner finishes Silent Relay and confirms physical gamepad A returns to Main Menu.
+- [ ] Owner confirms Start still returns to Main Menu.
+- [ ] Owner confirms gameplay jump on A still works after Continue/new level load.
+- [ ] Owner confirms no red errors appear.

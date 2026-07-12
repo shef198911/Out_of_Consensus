@@ -1,5 +1,50 @@
 # Changelog
 
+## 0.4.2.1.2-m4-completion-a-routing-hotfix - 2026-07-13
+
+- Fixed the actual gamepad A conflict on the Silent Relay completion screen.
+- Root cause: `PlayerController._input` captures standardized gamepad A for jump and marks the raw event handled before the level result handler can receive it.
+- The completion flow now disables PlayerController input while the result overlay is active.
+- Added a frame-level `jump` action fallback, which remains visible even when a raw event was handled elsewhere.
+- Player input is explicitly restored on checkpoint/state restoration paths.
+- Start, B/Cancel, Enter, Esc and mouse return paths remain unchanged.
+- Enemy AI, encounter state, score, saves and level geometry remain unchanged.
+- M4.2.1.2 requires owner gamepad verification before push.
+
+## 0.4.2.1.1-m4-gamepad-face-button-hotfix - 2026-07-13
+
+- Fixed completion-screen confirmation for controllers whose physical A button is not reported as standardized joypad button index 0.
+- Added the gameplay `jump` action as a completion confirmation path.
+- Accepts any pressed face button index 0-3 on the result screen, covering Xbox, Nintendo-style and generic controller layouts.
+- Keeps Start, B/Cancel, Enter, Esc and mouse return paths unchanged.
+- Enemy AI, encounter state, score, checkpoints, geometry and saves are unchanged.
+- M4.2.1.1 requires owner gamepad verification before push.
+
+## 0.4.2.1-m4-completion-menu-hotfix - 2026-07-13
+
+- Fixed the Silent Relay completion overlay so its Main Menu action remains responsive.
+- Routed keyboard and gamepad completion input through `_input`, before GUI consumption can hide it from `_unhandled_input`.
+- Added Enter/A accept and Esc/B cancel as valid ways to leave the result screen.
+- Kept mouse activation on the visible completion button and made non-interactive completion controls ignore pointer input.
+- Forced the completion overlay and button to process independently of pause state.
+- Added a one-shot transition guard and deferred Main Menu routing to avoid duplicate or in-callback screen replacement.
+- Explicitly clears SceneTree pause before returning to Main Menu.
+- Kept LATCH-01 combat, encounter persistence, saves, score and level geometry unchanged.
+- M4.2.1 requires owner runtime verification before push.
+
+## 0.4.2-m4-latch-encounter — 2026-07-12
+
+- Added the reusable LATCH-01 greybox enemy with 60 HP, 34 impact threshold, 82 px/s movement, 430 px vision and a 105-degree view sector.
+- Added its telegraphed burst: 0.55-second preparation, three 10-damage projectiles at 0.13-second intervals and a 1.55-second cooldown.
+- The first Relay Yard LATCH faces away and waits for Rin's first hit before entering combat, matching the level-one introduction sequence.
+- Added a two-gate encounter lock before Echo Node 1; both gates open only after LATCH-01 is disabled.
+- Added checkpoint-aware encounter persistence: death, F9 and pre-save fall recovery reset the encounter, while Echo Node 1 commits the completed state.
+- Added a 100-point encounter reward that is removed again if the unsaved encounter is reset.
+- Enemy projectiles collide with world geometry, low cover and Rin's Hurtbox.
+- Corrected fall recovery so the intended 25 HP penalty survives the checkpoint-position reset.
+- Kept LATCH melee, weak-point multiplier, final art, final animation, audio, Vektor-12, Web3 and Unichain outside M4.2.
+- M4.2 requires owner runtime verification in Godot 4.7 before commit and push.
+
 ## 0.4.1.1-m4-silent-relay-jump-hotfix — 2026-07-12
 
 - Raised the fixed normal-jump arc from approximately 65 px to approximately 80 px by changing the fixed cut velocity from -310 to -380 px/s.
@@ -7,7 +52,7 @@
 - First and second Jump presses now use the same -520 px/s launch, -380 px/s cut and 80 ms input lock.
 - Kept one airborne extra jump only; a third press remains ignored until landing.
 - Kept save/checkpoint formats, combat, horizontal movement, Silent Relay geometry and Web3-disabled state unchanged.
-- M4.1 remains open for owner traversal and regression verification before push.
+- M4.1.1 was later owner-accepted and pushed; the remaining full M4.1 regression checklist stays open.
 
 ## 0.4.1-m4-silent-relay-greybox-foundation — 2026-07-12
 
