@@ -78,6 +78,9 @@ var gamepad_jump_queued: bool = false
 var buffered_jump_source: JumpInputSource = JumpInputSource.NONE
 var buffered_jump_direction: float = 0.0
 var active_jump_source: JumpInputSource = JumpInputSource.NONE
+var double_jump_available: bool = false
+var jump_origin_y: float = 0.0
+var short_jump_cut_pending: bool = false
 var last_keyboard_direction: float = 0.0
 var keyboard_direction_grace_timer: float = 0.0
 
@@ -200,7 +203,7 @@ func _physics_process(delta: float) -> void:
 	_apply_horizontal_movement(delta, started_on_floor)
 	_apply_gravity(delta, started_on_floor)
 	_try_buffered_jump()
-	_apply_variable_jump()
+	_apply_short_jump_cut()
 
 	move_and_slide()
 
@@ -208,6 +211,8 @@ func _physics_process(delta: float) -> void:
 	if ended_on_floor:
 		last_floor_position = global_position
 		active_jump_source = JumpInputSource.NONE
+		double_jump_available = false
+		short_jump_cut_pending = false
 		if not started_on_floor:
 			land_timer = config.land_state_time
 
@@ -279,6 +284,18 @@ func _read_jump_input() -> void:
 			buffered_jump_direction = 0.0
 			return
 		_set_crouching(false, true)
+
+	var airborne_jump_sequence := not is_on_floor() or velocity.y < 0.0
+	if airborne_jump_sequence and double_jump_available:
+		_perform_double_jump(requested_source)
+		return
+	if airborne_jump_sequence and active_jump_source != JumpInputSource.NONE:
+		# The airborne jump has already consumed its one double jump. A third
+		# press is ignored instead of becoming an automatic landing jump.
+		jump_buffer_timer = 0.0
+		buffered_jump_source = JumpInputSource.NONE
+		buffered_jump_direction = 0.0
+		return
 
 	jump_buffer_timer = config.jump_buffer_time
 	buffered_jump_source = requested_source
@@ -399,6 +416,9 @@ func _try_buffered_jump() -> void:
 		return
 
 	velocity.y = config.jump_velocity
+	jump_origin_y = global_position.y
+	double_jump_available = true
+	short_jump_cut_pending = true
 	jump_buffer_timer = 0.0
 	coyote_timer = 0.0
 	jump_input_lock_timer = config.jump_input_lock_time
@@ -417,18 +437,34 @@ func _try_buffered_jump() -> void:
 	buffered_jump_direction = 0.0
 
 
-func _apply_variable_jump() -> void:
-	# Keyboard jumps use one stable full arc. This avoids mid-air cuts caused by
-	# keyboard rollover/ghosting while A/D and a jump key are held together.
-	# The gamepad keeps the earlier short-hop behavior because it already tested well.
-	if active_jump_source != JumpInputSource.GAMEPAD:
+func _perform_double_jump(source: JumpInputSource) -> void:
+	var target_apex_y := jump_origin_y - config.double_jump_target_height
+	var remaining_height := maxf(global_position.y - target_apex_y, 1.0)
+	var required_speed := sqrt(2.0 * config.gravity_up * remaining_height)
+	required_speed = minf(required_speed, config.double_jump_max_speed)
+
+	velocity.y = -required_speed
+	double_jump_available = false
+	short_jump_cut_pending = false
+	jump_buffer_timer = 0.0
+	buffered_jump_source = JumpInputSource.NONE
+	buffered_jump_direction = 0.0
+	jump_input_lock_timer = config.jump_input_lock_time
+	land_timer = 0.0
+	active_jump_source = source
+
+
+func _apply_short_jump_cut() -> void:
+	# Holding the jump button no longer extends the first jump. Every first press
+	# becomes the same short hop after the brief input-lock window. The second
+	# distinct press is handled by _perform_double_jump().
+	if not short_jump_cut_pending:
 		return
 	if jump_input_lock_timer > 0.0:
 		return
-	if gamepad_jump_held:
-		return
 	if velocity.y < config.short_jump_velocity:
 		velocity.y = config.short_jump_velocity
+	short_jump_cut_pending = false
 
 
 func _is_crouch_requested() -> bool:
@@ -521,6 +557,9 @@ func get_debug_snapshot() -> Dictionary:
 		"keyboard_jump": keyboard_jump_held,
 		"keyboard_grace": keyboard_direction_grace_timer,
 		"jump_source": JumpInputSource.keys()[active_jump_source],
+		"double_jump_available": double_jump_available,
+		"jump_origin_y": jump_origin_y,
+		"short_jump_cut_pending": short_jump_cut_pending,
 		"health": health_component.current_health,
 		"maximum_health": health_component.maximum_health,
 		"invulnerable": health_component.is_invulnerable(),
@@ -545,6 +584,9 @@ func recover_to_last_floor() -> void:
 	buffered_jump_source = JumpInputSource.NONE
 	buffered_jump_direction = 0.0
 	active_jump_source = JumpInputSource.NONE
+	double_jump_available = false
+	jump_origin_y = global_position.y
+	short_jump_cut_pending = false
 	coyote_timer = config.coyote_time
 	jump_buffer_timer = 0.0
 	jump_input_lock_timer = 0.0
@@ -568,6 +610,9 @@ func reset_to(world_position: Vector2) -> void:
 	buffered_jump_source = JumpInputSource.NONE
 	buffered_jump_direction = 0.0
 	active_jump_source = JumpInputSource.NONE
+	double_jump_available = false
+	jump_origin_y = world_position.y
+	short_jump_cut_pending = false
 	coyote_timer = 0.0
 	jump_buffer_timer = 0.0
 	jump_input_lock_timer = 0.0
@@ -617,6 +662,9 @@ func _on_health_died(packet: DamagePacket) -> void:
 	keyboard_jump_queued = false
 	gamepad_jump_queued = false
 	buffered_jump_source = JumpInputSource.NONE
+	active_jump_source = JumpInputSource.NONE
+	double_jump_available = false
+	short_jump_cut_pending = false
 	hurtbox.set_hurtbox_enabled(false)
 	if weapon_controller != null:
 		weapon_controller.set_combat_enabled(false)

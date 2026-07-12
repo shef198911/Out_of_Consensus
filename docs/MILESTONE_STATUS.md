@@ -200,7 +200,7 @@ Status: accepted and pushed by the owner in commit `fbd85c8`; merged with remote
 
 ## M3.6.1 — Main Menu left-stick focus hotfix
 
-Status: implemented; owner verification pending in Godot 4.7.
+Status: accepted and pushed by the owner in commit `51cede3`.
 
 - [x] Recorded the owner report: moving upward from Continue could briefly reach New Game and then fall back to Continue.
 - [x] Added explicit left-stick vertical handling before native GUI navigation.
@@ -209,11 +209,67 @@ Status: implemented; owner verification pending in Godot 4.7.
 - [x] Kept D-pad, keyboard arrows, mouse and A/Enter behavior unchanged.
 - [x] Prevented deferred default focus from overriding an existing selection.
 - [x] Kept save files, checkpoint state and language settings unchanged.
-- [ ] Owner confirms repeated Continue -> New Game navigation no longer bounces down.
-- [ ] Owner confirms normal downward navigation and full menu cycling still work.
-- [ ] Owner confirms D-pad, keyboard, mouse and A/B buttons still work.
+- [x] Owner confirmed repeated Continue -> New Game navigation no longer bounces down.
+- [x] Owner confirmed normal downward navigation and full menu cycling still work.
+- [x] Owner confirmed the Main Menu remains functional after the hotfix.
+- [x] Hotfix pushed in commit `51cede3`.
+
+## M3.7 — Short hop and double jump
+
+Status: superseded by M3.7.1 balancing before owner acceptance.
+
+- [x] Holding Jump no longer increases first-jump height.
+- [x] First Jump press uses a fixed hold-independent height.
+- [x] A second distinct Jump press is available once while airborne.
+- [x] Double jump targets 80 px above the original takeoff point, slightly above the old full-jump apex.
+- [x] Double-jump launch speed is calculated from remaining height for consistent total reach.
+- [x] Double jump resets on landing, death, checkpoint restart and recovery.
+- [x] Keyboard and gamepad use the same jump rules.
+- [x] Save files and checkpoint schema remain unchanged.
+- [ ] Owner confirms a held single press stays a short jump.
+- [ ] Owner confirms a second airborne press performs one double jump.
+- [ ] Owner confirms a third airborne press does nothing.
+- [ ] Owner confirms total double-jump height is only slightly above the former strong jump.
+- [ ] Owner confirms movement, crouch, combat, pause and checkpoint regression checks pass.
+- [ ] Commit and push after successful verification.
+
+## M3.7.1 — Single-jump balance and held automatic fire
+
+Status: superseded by M3.7.2 before owner acceptance.
+
+- [x] Increased the actual single-jump apex by approximately 25%.
+- [x] Nearby low and short platforms are intended for one jump.
+- [x] High and long gaps remain intended for the double jump.
+- [x] Holding Jump still does not extend the first jump.
+- [x] Relay-9 now fires while Fire remains held.
+- [x] Existing 4 shots/second cooldown still controls automatic fire rate.
+- [x] Single presses still fire one shot.
+- [x] Keyboard, mouse and gamepad fire inputs share the same held-fire behavior.
+- [x] Save files and checkpoint schema remain unchanged.
+- [ ] Owner confirms ordinary platforms are reachable with one jump.
+- [ ] Owner confirms high/long platforms still require the double jump.
+- [ ] Owner confirms holding Jump does not increase height.
+- [ ] Owner confirms click/tap fires once and holding Fire shoots continuously.
+- [ ] Owner confirms reload, ammo, pause, death and checkpoint regressions pass.
+- [ ] Commit and push after successful verification.
+
+## M3.7.2 — Stronger double-jump height balance
+
+Status: implemented; owner verification pending in Godot 4.7.
+
+- [x] Increased the combined double-jump target apex from 80 px to 100 px.
+- [x] The double-jump total target height is approximately 25% higher than M3.7.1.
+- [x] Remaining-distance speed calculation remains active for early and late second presses.
+- [x] Single-jump balance from M3.7.1 remains unchanged.
+- [x] Held automatic fire from M3.7.1 remains unchanged.
+- [x] Save files and checkpoint schema remain unchanged.
+- [ ] Owner confirms ordinary platforms remain comfortable with one jump.
+- [ ] Owner confirms the double jump reaches noticeably higher than M3.7.1.
+- [ ] Owner confirms the double jump is only moderately above the intended total traversal height.
+- [ ] Owner confirms third airborne Jump press still does nothing.
+- [ ] Owner confirms held automatic fire and regression checks still pass.
 - [ ] Commit and push after successful verification.
 
 ## Next planned block
 
-After M3.6.1 acceptance, M4 begins the Silent Relay vertical-slice blockout.
+After M3.7.2 acceptance, M4 begins the Silent Relay vertical-slice blockout.

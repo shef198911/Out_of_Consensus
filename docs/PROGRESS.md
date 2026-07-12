@@ -717,13 +717,96 @@ M4 begins the Silent Relay vertical-slice blockout using the accepted movement, 
 - [x] Default focus no longer overrides a focus already established by user input.
 - [x] D-pad, keyboard, mouse and save/checkpoint behavior remain unchanged.
 
+### Owner verification completed
+
+- [x] Entered Main Menu with Continue available.
+- [x] Moving up once with the left stick stays on New Game.
+- [x] Releasing the stick does not move focus by itself.
+- [x] Repeated Continue -> New Game navigation without bounce.
+- [x] Downward navigation and menu cycling remain normal.
+- [x] D-pad and keyboard navigation remain normal.
+- [x] A/Enter and B/Circle behavior remain unchanged.
+- [x] No red errors were reported.
+
+
+## M3.6.1 acceptance
+
+- [x] Owner confirmed the Main Menu left-stick focus no longer bounces back to Continue.
+- [x] Owner confirmed the hotfix works and pushed commit `51cede3`.
+
+## M3.7 — Short hop and double jump
+
+### Implemented in 0.3.7-m3-double-jump
+
+- [x] Removed hold-to-extend behavior from the first jump.
+- [x] First press always becomes the existing short hop after the 80 ms launch lock.
+- [x] Added one airborne second press for double jump.
+- [x] Double jump calculates the required vertical speed toward an 80 px target apex.
+- [x] Target height is tuned so the observed apex is only a few pixels above the previous full jump.
+- [x] Added a maximum double-jump launch speed for delayed second presses.
+- [x] Landing, death, recovery and checkpoint reset clear double-jump state.
+- [x] Updated Russian and English control hints.
+- [x] Save/checkpoint formats remain unchanged.
+
 ### Owner verification required
 
-- [ ] Enter Main Menu with Continue available.
-- [ ] Move up once with the left stick; focus stays on New Game.
-- [ ] Release the stick and wait briefly; focus does not move by itself.
-- [ ] Repeat Continue -> New Game at least ten times without bounce.
-- [ ] Move down through every menu item and wrap around normally.
-- [ ] Verify D-pad and keyboard arrows still navigate normally.
-- [ ] Verify A/Enter activates and B/Circle behavior is unchanged.
+- [ ] Tap Jump once: Rin performs the existing short hop.
+- [ ] Hold Jump once: height remains the same short hop.
+- [ ] Press Jump again while airborne: Rin performs one double jump.
+- [ ] Press Jump a third time before landing: no additional jump occurs.
+- [ ] Test an early and a late second press; total peak remains close to the old strong jump and only slightly higher.
+- [ ] Landing restores the double jump for the next jump sequence.
+- [ ] Verify Space/W/Up and gamepad A.
+- [ ] Verify crouch, horizontal movement, shooting, pause, death, F9 and Echo checkpoint.
 - [ ] Confirm no red errors appear.
+
+## M3.7.1 — Single-jump balance and held automatic fire
+
+Status: superseded by M3.7.2 before owner acceptance.
+
+### Implemented in 0.3.7.1-m3-jump-balance-auto-fire
+
+- [x] Raised actual single-jump apex by approximately 25%.
+- [x] Changed short-jump cut velocity from -230 to -310.
+- [x] Kept hold-to-extend disabled.
+- [x] Kept the double-jump target at 80 px above original takeoff.
+- [x] Changed Fire polling from just-pressed to held input.
+- [x] Preserved the existing weapon cooldown and 4 shots/second rate.
+- [x] Updated Russian and English control hints.
+- [x] Save/checkpoint formats remain unchanged.
+
+### Owner verification required
+
+- [ ] One Jump press reaches nearby low/short platforms comfortably.
+- [ ] One Jump press does not trivialize high or long gaps.
+- [ ] Double jump reaches the high/long test platforms.
+- [ ] Holding Jump does not increase single-jump height.
+- [ ] A quick Fire tap produces one shot.
+- [ ] Holding LMB/J or RT/X produces continuous fire at the current weapon rate.
+- [ ] Releasing Fire stops shooting immediately after the current shot.
+- [ ] Empty magazine, reload and continued held fire behave correctly.
+- [ ] Movement, crouch, pause, death, F9 and Echo checkpoint still work.
+- [ ] No red errors appear.
+
+## M3.7.2 — Stronger double-jump height balance
+
+### Implemented in 0.3.7.2-m3-double-jump-height-balance
+
+- [x] Increased `double_jump_target_height` from 80.0 to 100.0.
+- [x] Raised the intended combined apex by 25% without multiplying vertical speed blindly.
+- [x] Preserved remaining-distance launch-speed calculation and the 620 px/s cap.
+- [x] Preserved the stronger M3.7.1 single jump.
+- [x] Preserved tap and held automatic fire behavior.
+- [x] Save/checkpoint formats remain unchanged.
+
+### Owner verification required
+
+- [ ] One Jump press still reaches nearby low and short platforms.
+- [ ] A second airborne press reaches clearly higher than M3.7.1.
+- [ ] Early and late second presses remain controllable and reasonably consistent.
+- [ ] A third airborne press produces no additional jump.
+- [ ] Holding Jump does not extend the first jump.
+- [ ] Tap Fire shoots once and held Fire continues at the current rate.
+- [ ] Movement, crouch, reload, pause, death, F9 and Echo checkpoint still work.
+- [ ] No red errors appear.
+

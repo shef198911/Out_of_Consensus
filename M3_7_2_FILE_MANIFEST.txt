@@ -1,0 +1,11 @@
+CHANGELOG.md
+README.md
+M3_7_2_FILE_MANIFEST.txt
+M3_7_2_INSTALL_RU.md
+app/autoload/app_state.gd
+app/autoload/localization_manager.gd
+docs/DECISIONS.md
+docs/MILESTONE_STATUS.md
+docs/PROGRESS.md
+gameplay/player/player_config.gd
+gameplay/player/player_config.tres

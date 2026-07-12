@@ -212,3 +212,30 @@
 - HUD debug panels are anchored to screen edges and temporary debug text must not dictate future gameplay composition.
 - Camera clamping centers a room on an axis when the visible viewport is larger than that room.
 
+
+
+## M3.7 jump-model decision
+
+- The first jump is always the existing short hop; holding the input never extends it.
+- One second press is allowed before landing and is consumed as the double jump.
+- The target combined apex is 80 px above the first takeoff point, tuned to land only a few pixels above the former full-jump observed apex.
+- Double-jump launch speed is derived from remaining vertical distance, so early and late second presses aim for comparable total reach.
+- The ability resets on landing and every explicit player reset/recovery path.
+- No save schema field is added because double-jump availability is transient movement state.
+
+## M3.7.1 jump balance and held-fire decision
+
+- The single-jump apex is raised by approximately 25% in actual world height, not by multiplying the initial launch velocity blindly.
+- `short_jump_velocity` changes from -230 to -310 while the 80 ms launch lock and hold-independent jump model remain unchanged.
+- The 80 px double-jump target remains the traversal tool for higher and longer platform gaps.
+- Relay-9 reads held Fire input every physics tick, while the existing weapon cooldown remains the sole fire-rate limiter.
+- Pressing Fire once still produces one shot because the cooldown prevents duplicate shots in the same press.
+- Holding Fire through an empty magazine preserves the existing automatic reload path and resumes firing after reload while input remains held.
+
+## M3.7.2 double-jump height balance decision
+
+- The combined double-jump target apex changes from 80 px to 100 px above the original takeoff point.
+- This is a 25% increase in intended height, not a 25% multiplication of launch speed; multiplying speed would increase ballistic height disproportionately.
+- Remaining-distance launch-speed calculation and the 620 px/s cap stay unchanged.
+- Single-jump tuning and held automatic fire from M3.7.1 remain unchanged.
+

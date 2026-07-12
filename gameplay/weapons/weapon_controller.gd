@@ -177,7 +177,7 @@ func _read_weapon_input() -> void:
         else:
             start_reload()
 
-    if Input.is_action_just_pressed("fire"):
+    if Input.is_action_pressed("fire"):
         try_fire()
 
 func try_fire() -> void:

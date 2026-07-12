@@ -1,5 +1,36 @@
 # Changelog
 
+## 0.3.7.2-m3-double-jump-height-balance — 2026-07-12
+
+- Increased the double-jump combined target apex from 80 px to 100 px, a 25% height increase.
+- Kept remaining-distance launch-speed calculation so early and late second presses still aim for a consistent apex.
+- Kept the 620 px/s safety cap for very late second presses.
+- Kept the M3.7.1 stronger single jump and held automatic fire unchanged.
+- Kept save files, checkpoint schema and Web3-disabled state unchanged.
+- M3.7.1 is superseded before owner acceptance by this balance revision.
+
+## 0.3.7.1-m3-jump-balance-auto-fire — 2026-07-12
+
+- Increased the actual single-jump apex by approximately 25% while keeping hold-to-extend disabled.
+- Tuned the short-jump cut velocity from -230 to -310 so nearby low platforms remain reachable with one press.
+- Kept the double-jump target at 80 px above the original takeoff point for higher and longer gaps.
+- Changed Relay-9 firing input from press-only to held input while preserving the existing 4 shots/second weapon cooldown.
+- Single clicks still fire one shot; holding mouse/J/RT/X now continues firing until release, reload or empty magazine.
+- Updated Russian and English control hints.
+- Kept save files, checkpoint schema and Web3-disabled state unchanged.
+
+## 0.3.7-m3-double-jump — 2026-07-12
+
+- Recorded owner acceptance and push of M3.6.1 in commit `51cede3`.
+- Removed hold-to-extend behavior from the first jump.
+- Kept the existing short-hop height for every single Jump press.
+- Added one double jump on a second distinct airborne Jump press.
+- Calculated double-jump launch speed toward an 80 px combined target apex, slightly above the former full jump.
+- Reset transient double-jump state on landing, death, recovery and checkpoint reset.
+- Unified keyboard and gamepad jump behavior.
+- Updated Russian and English control hints.
+- Kept save files, checkpoint schema and Web3-disabled state unchanged.
+
 ## 0.3.6.1-m3-main-menu-stick-focus-hotfix — 2026-07-12
 
 - Added one-step-per-deflection left-stick navigation in the Main Menu.
