@@ -371,6 +371,8 @@ func _can_stand() -> bool:
 
 func _apply_horizontal_movement(delta: float, on_floor: bool) -> void:
 	var maximum_speed := config.crouch_move_speed if is_crouching else config.max_run_speed
+	if weapon_controller != null:
+		maximum_speed *= weapon_controller.get_movement_speed_multiplier()
 	var target_speed := movement_input * maximum_speed
 
 	if on_floor:

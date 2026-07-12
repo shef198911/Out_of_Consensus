@@ -304,3 +304,19 @@
 - The level also polls the shared `jump` action during `_process`, providing a propagation-independent confirmation path.
 - Input is restored whenever checkpoint/state application returns the level to gameplay.
 - No enemy, weapon, checkpoint, score or save-contract behavior is changed by this hotfix.
+
+## M4.3 Vektor-12 and weapon-slot decision
+
+- Vektor-12 is a mandatory campaign reward after the first LATCH-01 encounter and before Echo Node 1.
+- Echo Node 1 cannot synchronize until the reward is collected, preventing the player from bypassing the intended progression step.
+- Weapon ownership is permanent campaign progression and is autosaved immediately in the active local slot.
+- Encounter completion, gates, score and temporary combat state remain checkpoint-scoped. Therefore death or F9 before Echo can restore the encounter while Vektor-12 remains owned.
+- The checkpoint snapshot stores both weapon-slot magazines, Vektor reserve, unlock state and active slot. Older snapshots with only `weapon_id` and `magazine_ammo` migrate through a legacy restore path.
+- An older checkpoint that already committed the first encounter automatically receives Vektor-12, because the mandatory pickup did not exist when that checkpoint was created.
+- Relay-9 remains the infinite-reserve semiautomatic sidearm. Vektor-12 is the finite-reserve automatic rifle.
+- Both Q and E, and both LB and RB, use one toggle action because M4.3 contains exactly two active slots.
+- Switching uses the GDD 0.18-second lock and a 0.20-second repeat guard, and it cancels reload.
+- The visible reticle is removed for both mouse and gamepad. Aiming still rotates the weapon and determines projectile direction.
+- Final weapon art, animation, sound, recoil polish, ammo pickups and later weapons remain outside M4.3.
+- Web3 and Unichain remain disabled.
+

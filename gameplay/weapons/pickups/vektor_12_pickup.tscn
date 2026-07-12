@@ -1,0 +1,57 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://gameplay/weapons/pickups/weapon_pickup.gd" id="1_script"]
+
+[sub_resource type="RectangleShape2D" id="PickupShape"]
+size = Vector2(54, 70)
+
+[sub_resource type="StyleBoxFlat" id="LabelPanel"]
+bg_color = Color(0.025, 0.03, 0.055, 0.92)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.8275, 0.55, 1, 0.9)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[node name="Vektor12Pickup" type="Area2D"]
+visible = false
+collision_layer = 0
+collision_mask = 2
+monitoring = false
+monitorable = false
+script = ExtResource("1_script")
+weapon_id = &"vektor_12"
+display_name = "Vektor-12"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("PickupShape")
+
+[node name="Glow" type="Polygon2D" parent="."]
+unique_name_in_owner = true
+polygon = PackedVector2Array(0, -30, 21, -21, 30, 0, 21, 21, 0, 30, -21, 21, -30, 0, -21, -21)
+color = Color(0.55, 0.24, 0.95, 0.22)
+
+[node name="WeaponBody" type="Polygon2D" parent="."]
+polygon = PackedVector2Array(-24, -7, 18, -7, 31, 0, 18, 7, -24, 7, -31, 2, -31, -2)
+color = Color(0.8275, 0.55, 1, 1)
+
+[node name="WeaponCore" type="Polygon2D" parent="."]
+polygon = PackedVector2Array(-15, -3, 20, -3, 25, 0, 20, 3, -15, 3)
+color = Color(0.18, 0.93, 0.86, 1)
+
+[node name="PickupLabel" type="Label" parent="."]
+unique_name_in_owner = true
+offset_left = -80.0
+offset_top = -72.0
+offset_right = 80.0
+offset_bottom = -45.0
+theme_override_styles/normal = SubResource("LabelPanel")
+theme_override_colors/font_color = Color(0.92, 0.88, 1, 1)
+theme_override_font_sizes/font_size = 10
+text = "VEKTOR-12"
+horizontal_alignment = 1
+vertical_alignment = 1

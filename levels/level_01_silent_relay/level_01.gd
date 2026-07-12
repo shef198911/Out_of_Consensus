@@ -1,9 +1,10 @@
 extends Node2D
-# gdlint: disable=max-line-length
+# gdlint: disable=max-line-length,max-file-lines
 
 const WORLD_SIZE := Vector2(14080.0, 720.0)
 const LEVEL_ID := &"silent_relay"
 const START_CHECKPOINT_ID := &"silent_relay_start"
+const ECHO_01_CHECKPOINT_ID := &"silent_relay_echo_01"
 const SECTION_STATE_KEY := "section_state"
 const BRIDGE_TERMINAL_ID := &"silent_relay_bridge_power"
 const MAIN_RELAY_ID := &"silent_relay_main_relay"
@@ -11,6 +12,9 @@ const FALL_RECOVERY_MARGIN := 420.0
 const DEATH_PROMPT_DELAY := 1.10
 const SAVE_INDICATOR_DURATION := 1.35
 const HUD_REFRESH_INTERVAL := 0.10
+const WEAPON_NOTICE_DURATION := 3.25
+const VEKTOR_WEAPON_ID := &"vektor_12"
+const VEKTOR_DROP_OFFSET := Vector2(0.0, -1.0)
 const LOW_COVER_LAYER := 1 << 12
 
 const FLOOR_COLOR := Color(0.12, 0.16, 0.24, 1.0)
@@ -41,6 +45,7 @@ var completion_active: bool = false
 var completion_exit_requested: bool = false
 var pending_encounter_score_reward: int = 0
 var last_status_key: StringName = &"silent.status_ready"
+var weapon_notice_timer: float = 0.0
 
 var bridge_collision: CollisionShape2D
 var bridge_visual: Polygon2D
@@ -59,6 +64,7 @@ var section_world_labels: Dictionary = {}
 @onready var player_camera: PlayerCameraController = %PlayerCamera
 @onready var checkpoint_state_registry: CheckpointStateRegistry = %CheckpointStateRegistry
 @onready var relay_yard_encounter: EncounterController = %RelayYardEncounter
+@onready var vektor_pickup: WeaponPickup = %Vektor12Pickup
 @onready var pause_menu: PauseMenu = %PauseMenu
 @onready var title_label: Label = %TitleLabel
 @onready var section_label: Label = %SectionLabel
@@ -67,10 +73,13 @@ var section_world_labels: Dictionary = {}
 @onready var health_label: Label = %HealthLabel
 @onready var health_bar: ProgressBar = %HealthBar
 @onready var ammo_label: Label = %AmmoLabel
+@onready var secondary_weapon_label: Label = %SecondaryWeaponLabel
+@onready var weapon_hint_label: Label = %WeaponHintLabel
 @onready var checkpoint_label: Label = %CheckpointLabel
 @onready var score_label: Label = %ScoreLabel
 @onready var status_label: Label = %StatusLabel
 @onready var save_indicator: Label = %SaveIndicator
+@onready var weapon_notice: Label = %WeaponNotice
 @onready var death_overlay: ColorRect = %DeathOverlay
 @onready var death_title_label: Label = %DeathTitleLabel
 @onready var death_count_label: Label = %DeathCountLabel
@@ -101,6 +110,8 @@ var section_world_labels: Dictionary = {}
 
 func _ready() -> void:
 	_build_blockout_geometry()
+	ProgressionManager.load_for_slot(AppState.active_slot_id)
+	weapon.configure_unlocked_weapons(ProgressionManager.get_unlocked_weapons())
 	InputDeviceManager.active_device_changed.connect(_on_active_device_changed)
 	LocalizationManager.language_changed.connect(_on_language_changed)
 	player.player_damaged.connect(_on_player_damaged)
@@ -116,6 +127,11 @@ func _ready() -> void:
 	pause_menu.restart_checkpoint_requested.connect(_on_pause_restart_requested)
 	pause_menu.exit_to_menu_requested.connect(_on_pause_exit_to_menu_requested)
 	completion_button.pressed.connect(_on_completion_button_pressed)
+	vektor_pickup.collected.connect(_on_weapon_pickup_collected)
+	weapon.weapon_changed.connect(_on_weapon_state_changed)
+	weapon.ammo_changed.connect(_on_weapon_ammo_changed)
+	weapon.reserve_ammo_changed.connect(_on_weapon_reserve_changed)
+	weapon.reload_state_changed.connect(_on_weapon_reload_changed)
 	relay_yard_encounter.configure(player, enemy_projectiles)
 	relay_yard_encounter.encounter_started.connect(_on_encounter_started)
 	relay_yard_encounter.encounter_completed.connect(_on_encounter_completed)
@@ -124,6 +140,7 @@ func _ready() -> void:
 	_apply_language()
 	_on_active_device_changed(InputDeviceManager.active_device)
 	_load_or_create_checkpoint()
+	_refresh_vektor_pickup_state()
 
 
 func _process(delta: float) -> void:
@@ -137,6 +154,11 @@ func _process(delta: float) -> void:
 	):
 		_request_completion_exit()
 		return
+
+	if weapon_notice_timer > 0.0:
+		weapon_notice_timer = maxf(weapon_notice_timer - delta, 0.0)
+		if weapon_notice_timer <= 0.0:
+			weapon_notice.visible = false
 
 	hud_refresh_timer -= delta
 	if hud_refresh_timer <= 0.0:
@@ -246,15 +268,22 @@ func _refresh_hud() -> void:
 			]
 		)
 	)
-	ammo_label.text = (
-		LocalizationManager
-		. format_text(
-			&"silent.ammo",
-			[
-				weapon.magazine_ammo,
-				weapon.definition.magazine_size,
-			]
+	var active_snapshot := weapon.get_slot_snapshot(weapon.get_active_slot())
+	var inactive_slot := 1 if weapon.get_active_slot() == 0 else 0
+	var inactive_snapshot := weapon.get_slot_snapshot(inactive_slot)
+	ammo_label.text = LocalizationManager.format_text(
+		&"silent.weapon_active", [_format_weapon_slot(active_snapshot)]
+	)
+	if bool(inactive_snapshot.get("unlocked", false)):
+		secondary_weapon_label.text = LocalizationManager.format_text(
+			&"silent.weapon_secondary", [_format_weapon_slot(inactive_snapshot)]
 		)
+	else:
+		secondary_weapon_label.text = LocalizationManager.text(&"silent.weapon_secondary_locked")
+	weapon_hint_label.text = LocalizationManager.text(
+		&"silent.weapon_hint_gamepad"
+		if InputDeviceManager.active_device == &"gamepad"
+		else &"silent.weapon_hint_keyboard"
 	)
 	checkpoint_label.text = (
 		LocalizationManager
@@ -268,6 +297,19 @@ func _refresh_hud() -> void:
 	)
 	score_label.text = LocalizationManager.format_text(&"silent.score", [section_score])
 	status_label.text = LocalizationManager.text(last_status_key)
+
+
+func _format_weapon_slot(snapshot: Dictionary) -> String:
+	var display_name := String(snapshot.get("display_name", "UNKNOWN")).to_upper()
+	var magazine := int(snapshot.get("magazine_ammo", 0))
+	if bool(snapshot.get("infinite_reserve", false)):
+		return "%s  %02d / ∞" % [display_name, magazine]
+	return "%s  %02d / %03d" % [
+		display_name,
+		magazine,
+		int(snapshot.get("reserve_ammo", 0)),
+	]
+
 
 
 func _load_or_create_checkpoint() -> void:
@@ -312,6 +354,15 @@ func _commit_start_checkpoint() -> void:
 func _on_echo_node_synchronization_requested(echo_node: EchoNode) -> void:
 	if awaiting_respawn or player.is_dead or completion_active:
 		return
+	if (
+		echo_node.checkpoint_id == ECHO_01_CHECKPOINT_ID
+		and not ProgressionManager.is_weapon_unlocked(VEKTOR_WEAPON_ID)
+	):
+		objective_key = &"silent.objective_b_weapon"
+		last_status_key = &"silent.status_vektor_required"
+		_refresh_vektor_pickup_state()
+		_refresh_hud()
+		return
 	weapon.suppress_next_reload_input()
 	player.velocity = Vector2.ZERO
 	health.restore_full()
@@ -341,8 +392,9 @@ func _build_checkpoint_snapshot(checkpoint_id: StringName, respawn_position: Vec
 		"position_y": respawn_position.y,
 		"current_health": health.current_health,
 		"maximum_health": health.maximum_health,
-		"weapon_id": String(weapon.definition.weapon_id),
+		"weapon_id": String(weapon.get_active_weapon_id()),
 		"magazine_ammo": weapon.magazine_ammo,
+		"weapon_state": weapon.capture_weapon_state(),
 		"score_snapshot": section_score,
 		"section_state_version": 1,
 		SECTION_STATE_KEY: checkpoint_state_registry.capture_snapshot(),
@@ -376,6 +428,7 @@ func _apply_checkpoint_snapshot(is_respawn: bool) -> void:
 	pending_encounter_score_reward = 0
 	section_score = int(checkpoint_snapshot.get("score_snapshot", 0))
 	checkpoint_state_registry.restore_snapshot(_get_saved_section_state())
+	_migrate_legacy_vektor_unlock_if_needed()
 	_refresh_terminal_state()
 
 	var respawn_position := _get_snapshot_position(checkpoint_snapshot)
@@ -387,12 +440,24 @@ func _apply_checkpoint_snapshot(is_respawn: bool) -> void:
 
 	var saved_health := float(checkpoint_snapshot.get("current_health", health.maximum_health))
 	health.set_health(saved_health)
-	weapon.set_magazine_ammo(
-		int(checkpoint_snapshot.get("magazine_ammo", weapon.definition.magazine_size))
-	)
+	weapon.configure_unlocked_weapons(ProgressionManager.get_unlocked_weapons())
+	var weapon_state_variant = checkpoint_snapshot.get("weapon_state", checkpoint_snapshot)
+	if weapon_state_variant is Dictionary:
+		weapon.restore_weapon_state(weapon_state_variant as Dictionary)
+	else:
+		weapon.restore_weapon_state(checkpoint_snapshot)
+	_refresh_vektor_pickup_state()
 	player_camera.reset_to_target()
 	last_status_key = &"silent.status_checkpoint"
 	_refresh_hud()
+
+
+func _migrate_legacy_vektor_unlock_if_needed() -> void:
+	if not relay_yard_encounter.is_completed:
+		return
+	if ProgressionManager.is_weapon_unlocked(VEKTOR_WEAPON_ID):
+		return
+	ProgressionManager.unlock_weapon(VEKTOR_WEAPON_ID)
 
 
 func _reload_checkpoint(is_respawn: bool) -> void:
@@ -456,8 +521,14 @@ func _on_encounter_started(_encounter: EncounterController) -> void:
 func _on_encounter_completed(encounter: EncounterController) -> void:
 	pending_encounter_score_reward = encounter.get_score_reward()
 	section_score += pending_encounter_score_reward
-	objective_key = &"silent.objective_b_echo"
+	objective_key = (
+		&"silent.objective_b_echo"
+		if ProgressionManager.is_weapon_unlocked(VEKTOR_WEAPON_ID)
+		else &"silent.objective_b_weapon"
+	)
 	last_status_key = &"silent.status_encounter_complete"
+	_place_vektor_pickup_at_encounter_reward(encounter)
+	_refresh_vektor_pickup_state()
 	_refresh_hud()
 
 
@@ -469,7 +540,75 @@ func _on_encounter_reset(_encounter: EncounterController) -> void:
 		&"silent.objective_b_cross" if bridge_terminal.is_active else &"silent.objective_b"
 	)
 	last_status_key = &"silent.status_encounter_reset"
+	_refresh_vektor_pickup_state()
 	_refresh_hud()
+
+
+func _refresh_vektor_pickup_state() -> void:
+	if vektor_pickup == null or relay_yard_encounter == null:
+		return
+	var should_offer: bool = (
+		relay_yard_encounter.is_completed
+		and not ProgressionManager.is_weapon_unlocked(VEKTOR_WEAPON_ID)
+	)
+	if ProgressionManager.is_weapon_unlocked(VEKTOR_WEAPON_ID):
+		vektor_pickup.mark_collected()
+	else:
+		if should_offer:
+			_place_vektor_pickup_at_encounter_reward(relay_yard_encounter)
+		vektor_pickup.set_available(should_offer)
+
+
+func _place_vektor_pickup_at_encounter_reward(encounter: EncounterController) -> void:
+	if vektor_pickup == null or encounter == null:
+		return
+	vektor_pickup.global_position = encounter.get_reward_drop_position() + VEKTOR_DROP_OFFSET
+
+
+func _on_weapon_pickup_collected(_pickup: WeaponPickup, weapon_id: StringName) -> void:
+	if weapon_id != VEKTOR_WEAPON_ID:
+		return
+	var saved := ProgressionManager.unlock_weapon(weapon_id)
+	weapon.configure_unlocked_weapons(ProgressionManager.get_unlocked_weapons())
+	weapon.unlock_weapon(weapon_id, true)
+	objective_key = &"silent.objective_b_echo"
+	last_status_key = &"silent.status_vektor_unlocked"
+	_show_weapon_notice()
+	if not saved:
+		_show_save_indicator(&"test.local_save_failed", false)
+	_refresh_hud()
+
+
+func _show_weapon_notice() -> void:
+	_update_weapon_notice_text()
+	weapon_notice.visible = true
+	weapon_notice_timer = WEAPON_NOTICE_DURATION
+
+
+func _update_weapon_notice_text() -> void:
+	weapon_notice.text = LocalizationManager.text(
+		&"silent.vektor_notice_gamepad"
+		if InputDeviceManager.active_device == &"gamepad"
+		else &"silent.vektor_notice_keyboard"
+	)
+
+
+func _on_weapon_state_changed(_active_slot: int, _weapon_id: StringName) -> void:
+	last_status_key = &"silent.status_weapon_switched"
+	_refresh_hud()
+
+
+func _on_weapon_ammo_changed(_current: int, _maximum: int) -> void:
+	_refresh_hud()
+
+
+func _on_weapon_reserve_changed(_current: int, _maximum: int) -> void:
+	_refresh_hud()
+
+
+func _on_weapon_reload_changed(_is_reloading: bool) -> void:
+	_refresh_hud()
+
 
 
 func _on_health_changed(_current_health: float, _maximum_health: float) -> void:
@@ -504,10 +643,13 @@ func _apply_fall_penalty() -> void:
 	player.receive_damage(packet)
 	if not player.is_dead:
 		var remaining_health := health.current_health
+		var transient_weapon_state := weapon.capture_weapon_state()
 		for projectile in enemy_projectiles.get_children():
 			projectile.queue_free()
 		relay_yard_encounter.abort_active_encounter()
 		player.reset_to(current_checkpoint_position)
+		weapon.configure_unlocked_weapons(ProgressionManager.get_unlocked_weapons())
+		weapon.restore_weapon_state(transient_weapon_state)
 		health.set_health(remaining_health)
 		player_camera.reset_to_target()
 		last_status_key = &"silent.status_fall"
@@ -521,6 +663,9 @@ func _on_active_device_changed(device_name: StringName) -> void:
 	device_label.text = LocalizationManager.text(
 		&"test.device_gamepad" if device_name == &"gamepad" else &"test.device_keyboard"
 	)
+	if weapon_notice.visible:
+		_update_weapon_notice_text()
+	_refresh_hud()
 
 
 func _on_language_changed(_language: StringName) -> void:
@@ -536,6 +681,8 @@ func _apply_language() -> void:
 	completion_body_label.text = LocalizationManager.text(&"silent.complete_body")
 	completion_button.text = LocalizationManager.text(&"silent.complete_back")
 	_on_active_device_changed(InputDeviceManager.active_device)
+	if weapon_notice.visible:
+		_update_weapon_notice_text()
 	_refresh_hud()
 	_refresh_terminal_state()
 	_refresh_world_section_labels()

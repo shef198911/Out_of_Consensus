@@ -1,4 +1,4 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://levels/level_01_silent_relay/level_01.gd" id="1_level"]
 [ext_resource type="PackedScene" path="res://gameplay/player/player.tscn" id="2_player"]
@@ -9,6 +9,7 @@
 [ext_resource type="PackedScene" path="res://gameplay/collectibles/checkpoint_shard.tscn" id="7_shard"]
 [ext_resource type="PackedScene" path="res://gameplay/section/checkpoint_toggle.tscn" id="8_toggle"]
 [ext_resource type="PackedScene" path="res://gameplay/encounters/relay_yard_encounter.tscn" id="9_encounter"]
+[ext_resource type="PackedScene" path="res://gameplay/weapons/pickups/vektor_12_pickup.tscn" id="10_vektor_pickup"]
 
 [node name="SilentRelay" type="Node2D"]
 script = ExtResource("1_level")
@@ -29,6 +30,10 @@ unique_name_in_owner = true
 [node name="RelayYardEncounter" parent="." instance=ExtResource("9_encounter")]
 unique_name_in_owner = true
 position = Vector2(3530, 0)
+
+[node name="Vektor12Pickup" parent="." instance=ExtResource("10_vektor_pickup")]
+unique_name_in_owner = true
+position = Vector2(4190, 590)
 
 [node name="SpawnPoint" type="Marker2D" parent="."]
 unique_name_in_owner = true
@@ -193,7 +198,7 @@ anchor_right = 1.0
 offset_left = -360.0
 offset_top = 10.0
 offset_right = -10.0
-offset_bottom = 176.0
+offset_bottom = 224.0
 grow_horizontal = 0
 color = Color(0.02, 0.026, 0.047, 0.92)
 
@@ -225,14 +230,34 @@ offset_right = 338.0
 offset_bottom = 78.0
 theme_override_colors/font_color = Color(0.8275, 0.7843, 1, 1)
 theme_override_font_sizes/font_size = 10
-text = "RELAY-9 12 / 12"
+text = "ACTIVE: RELAY-9  12 / ∞"
 
-[node name="CheckpointLabel" type="Label" parent="UI/StatusPanel"]
+[node name="SecondaryWeaponLabel" type="Label" parent="UI/StatusPanel"]
 unique_name_in_owner = true
 offset_left = 12.0
 offset_top = 82.0
 offset_right = 338.0
-offset_bottom = 106.0
+offset_bottom = 101.0
+theme_override_colors/font_color = Color(0.62, 0.66, 0.78, 1)
+theme_override_font_sizes/font_size = 9
+text = "SECONDARY: LOCKED"
+
+[node name="WeaponHintLabel" type="Label" parent="UI/StatusPanel"]
+unique_name_in_owner = true
+offset_left = 12.0
+offset_top = 104.0
+offset_right = 338.0
+offset_bottom = 121.0
+theme_override_colors/font_color = Color(0.53, 1, 0.91, 0.85)
+theme_override_font_sizes/font_size = 8
+text = "Q / E: SWITCH WEAPON"
+
+[node name="CheckpointLabel" type="Label" parent="UI/StatusPanel"]
+unique_name_in_owner = true
+offset_left = 12.0
+offset_top = 126.0
+offset_right = 338.0
+offset_bottom = 148.0
 theme_override_colors/font_color = Color(0.80, 0.82, 0.90, 1)
 theme_override_font_sizes/font_size = 8
 text = "CHECKPOINT: START | SLOT 1"
@@ -240,9 +265,9 @@ text = "CHECKPOINT: START | SLOT 1"
 [node name="ScoreLabel" type="Label" parent="UI/StatusPanel"]
 unique_name_in_owner = true
 offset_left = 12.0
-offset_top = 111.0
+offset_top = 153.0
 offset_right = 338.0
-offset_bottom = 130.0
+offset_bottom = 172.0
 theme_override_colors/font_color = Color(0.53, 1, 0.91, 1)
 theme_override_font_sizes/font_size = 9
 text = "SHARD SCORE: 000"
@@ -250,12 +275,13 @@ text = "SHARD SCORE: 000"
 [node name="StatusLabel" type="Label" parent="UI/StatusPanel"]
 unique_name_in_owner = true
 offset_left = 12.0
-offset_top = 135.0
+offset_top = 180.0
 offset_right = 338.0
-offset_bottom = 158.0
+offset_bottom = 213.0
 theme_override_colors/font_color = Color(0.90, 0.91, 0.96, 1)
 theme_override_font_sizes/font_size = 8
 text = "BLOCKOUT READY"
+autowrap_mode = 2
 
 [node name="SaveIndicator" type="Label" parent="UI"]
 unique_name_in_owner = true
@@ -268,6 +294,23 @@ theme_override_colors/font_color = Color(0.53, 1, 0.91, 1)
 theme_override_font_sizes/font_size = 10
 text = "ECHO NODE SYNCHRONIZED"
 horizontal_alignment = 2
+
+[node name="WeaponNotice" type="Label" parent="UI"]
+unique_name_in_owner = true
+visible = false
+offset_left = 330.0
+offset_top = 132.0
+offset_right = 950.0
+offset_bottom = 184.0
+theme_override_colors/font_color = Color(0.94, 0.90, 1, 1)
+theme_override_colors/font_shadow_color = Color(0.02, 0.02, 0.05, 0.95)
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 2
+theme_override_font_sizes/font_size = 15
+text = "VEKTOR-12 ACQUIRED | Q/E: SWITCH | HOLD FIRE: AUTO"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 2
 
 [node name="DeathOverlay" type="ColorRect" parent="UI"]
 unique_name_in_owner = true

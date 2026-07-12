@@ -1,0 +1,6 @@
+gameplay/enemies/latch_01/latch_01.gd
+levels/level_01_silent_relay/level_01.gd
+CHANGELOG.md
+M4_3_4_INSTALL_RU.md
+README.md
+M4_3_4_FILE_MANIFEST.txt

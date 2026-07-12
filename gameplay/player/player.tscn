@@ -1,9 +1,10 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://gameplay/player/player_controller.gd" id="1_controller"]
 [ext_resource type="Resource" path="res://gameplay/player/player_config.tres" id="2_config"]
 [ext_resource type="Script" path="res://gameplay/weapons/weapon_controller.gd" id="3_weapon_controller"]
 [ext_resource type="Resource" path="res://data/weapons/relay_9.tres" id="4_relay_definition"]
+[ext_resource type="Resource" path="res://data/weapons/vektor_12.tres" id="4b_vektor_definition"]
 [ext_resource type="PackedScene" path="res://gameplay/weapons/relay_projectile.tscn" id="5_projectile"]
 [ext_resource type="Script" path="res://gameplay/combat/health_component.gd" id="6_health"]
 [ext_resource type="Script" path="res://gameplay/combat/hurtbox_component.gd" id="7_hurtbox"]
@@ -56,17 +57,20 @@ unique_name_in_owner = true
 position = Vector2(0, -7)
 script = ExtResource("3_weapon_controller")
 definition = ExtResource("4_relay_definition")
+secondary_definition = ExtResource("4b_vektor_definition")
 projectile_scene = ExtResource("5_projectile")
 
 [node name="AimPivot" type="Node2D" parent="WeaponController"]
 unique_name_in_owner = true
 
 [node name="WeaponLine" type="Line2D" parent="WeaponController/AimPivot"]
+unique_name_in_owner = true
 points = PackedVector2Array(5, 0, 24, 0)
 width = 4.0
 default_color = Color(0.7843, 0.8118, 0.9608, 1)
 
 [node name="WeaponCore" type="Polygon2D" parent="WeaponController/AimPivot"]
+unique_name_in_owner = true
 polygon = PackedVector2Array(7, -3, 22, -3, 27, 0, 22, 3, 7, 3)
 color = Color(0.2863, 0.9216, 0.8588, 1)
 
@@ -78,20 +82,6 @@ position = Vector2(29, 0)
 unique_name_in_owner = true
 polygon = PackedVector2Array(0, -4, 10, 0, 0, 4, 3, 0)
 color = Color(0.9686, 0.851, 0.349, 1)
-
-[node name="Crosshair" type="Node2D" parent="WeaponController"]
-unique_name_in_owner = true
-position = Vector2(160, 0)
-
-[node name="Horizontal" type="Line2D" parent="WeaponController/Crosshair"]
-points = PackedVector2Array(-7, 0, -3, 0, 3, 0, 7, 0)
-width = 1.0
-default_color = Color(0.2863, 0.9216, 0.8588, 0.95)
-
-[node name="Vertical" type="Line2D" parent="WeaponController/Crosshair"]
-points = PackedVector2Array(0, -7, 0, -3, 0, 3, 0, 7)
-width = 1.0
-default_color = Color(0.2863, 0.9216, 0.8588, 0.95)
 
 [node name="Collision" type="CollisionShape2D" parent="."]
 unique_name_in_owner = true

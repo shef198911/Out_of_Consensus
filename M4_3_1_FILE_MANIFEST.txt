@@ -1,0 +1,5 @@
+CHANGELOG.md
+README.md
+M4_3_1_INSTALL_RU.md
+M4_3_1_FILE_MANIFEST.txt
+gameplay/player/player_controller.gd

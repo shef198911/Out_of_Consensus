@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="WeaponDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://gameplay/weapons/weapon_definition.gd" id="1_definition"]
+
+[resource]
+script = ExtResource("1_definition")
+weapon_id = &"vektor_12"
+display_name = "Vektor-12"
+damage_type = 0
+damage = 10.0
+stagger = 2.0
+weakpoint_multiplier = 1.5
+automatic_fire = true
+fire_rate = 9.0
+magazine_size = 30
+reload_time = 1.6
+projectile_speed = 1650.0
+projectile_range = 800.0
+ground_spread_degrees = 2.0
+air_spread_degrees = 2.0
+sustained_spread_max_degrees = 7.0
+sustained_spread_ramp_time = 1.2
+spread_recovery_time = 0.35
+movement_multiplier_while_firing = 0.95
+ammo_type = 1
+starting_reserve_ammo = 180
+maximum_reserve_ammo = 180
+minimum_aim_distance = 48.0
+gamepad_aim_deadzone = 0.2
+gamepad_response_curve = 0.85
+gamepad_aim_response = 42.0
+weapon_length = 32.0
+weapon_width = 5.0
+weapon_color = Color(0.8275, 0.55, 1, 1)
+muzzle_flash_color = Color(1, 0.58, 0.22, 1)

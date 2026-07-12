@@ -372,3 +372,30 @@ Status: implemented; owner gamepad verification required before push.
 - [ ] Owner confirms Start still returns to Main Menu.
 - [ ] Owner confirms gameplay jump on A still works after Continue/new level load.
 - [ ] Owner confirms no red errors appear.
+
+## M4.3 - Vektor-12, two weapon slots and reticle removal
+
+Status: implemented; owner verification pending in Godot 4.7.
+
+- [x] Mandatory Vektor-12 pickup after the first LATCH-01 encounter.
+- [x] Echo Node 1 cannot synchronize until Vektor-12 is collected.
+- [x] Two active weapon slots.
+- [x] Q/E and LB/RB weapon switching.
+- [x] 0.18-second switch lock and 0.20-second repeat guard.
+- [x] Switching cancels an active reload.
+- [x] Vektor-12: 10 damage, 2 stagger, 9 shots/second, 30 magazine, 180 reserve and 1.6-second reload.
+- [x] Vektor-12 automatic fire, spread ramp/recovery and 5% firing slowdown.
+- [x] Relay-9 restored to semiautomatic input.
+- [x] Active and secondary weapon HUD.
+- [x] Per-slot persistent Vektor-12 unlock.
+- [x] Checkpoint snapshot stores both slot states and active selection.
+- [x] Older weapon snapshots remain loadable.
+- [x] Older committed post-encounter checkpoints automatically unlock Vektor-12.
+- [x] Visible reticle removed for mouse and gamepad.
+- [x] Web3 and Unichain remain disabled.
+- [ ] Owner verifies mandatory pickup and Echo Node 1 block.
+- [ ] Owner verifies both weapons, switching, reload and reserve.
+- [ ] Owner verifies death, F9, Continue and old-save compatibility.
+- [ ] Owner verifies keyboard, mouse and physical gamepad.
+- [ ] Owner confirms no red errors.
+

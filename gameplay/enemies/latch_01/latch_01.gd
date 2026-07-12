@@ -29,6 +29,8 @@ const VISOR_ATTACK_COLOR := Color(1.0, 0.30, 0.22, 1.0)
 const BODY_NORMAL_COLOR := Color(0.28, 0.31, 0.39, 1.0)
 const BODY_HIT_COLOR := Color(0.96, 0.89, 0.70, 1.0)
 const BODY_DISABLED_COLOR := Color(0.12, 0.13, 0.17, 1.0)
+const DEATH_BLINK_DURATION := 1.00
+const DEATH_BLINK_INTERVAL := 0.10
 
 @export var maximum_health: float = 60.0
 @export var impact_threshold: float = 34.0
@@ -64,6 +66,9 @@ var stagger_timer: float = 0.0
 var impact_amount: float = 0.0
 var impact_decay_delay: float = 0.0
 var damage_flash_timer: float = 0.0
+var death_sequence_active: bool = false
+var death_sequence_timer: float = 0.0
+var death_blink_timer: float = 0.0
 
 @onready var body_visual: Polygon2D = %BodyVisual
 @onready var visor: Polygon2D = %Visor
@@ -130,6 +135,8 @@ func _physics_process(delta: float) -> void:
 func _process(delta: float) -> void:
 	if is_defeated:
 		body_visual.color = BODY_DISABLED_COLOR
+		if death_sequence_active:
+			_update_death_sequence(delta)
 		return
 	if damage_flash_timer > 0.0:
 		damage_flash_timer = maxf(damage_flash_timer - delta, 0.0)
@@ -179,7 +186,12 @@ func reset_enemy() -> void:
 	impact_amount = 0.0
 	impact_decay_delay = 0.0
 	damage_flash_timer = 0.0
+	death_sequence_active = false
+	death_sequence_timer = 0.0
+	death_blink_timer = 0.0
 	visible = true
+	visual_root.visible = true
+	health_label.visible = true
 	health_component.restore_full()
 	body_visual.color = BODY_NORMAL_COLOR
 	set_combat_active(false)
@@ -191,6 +203,11 @@ func suppress_as_completed() -> void:
 	combat_active = false
 	state = State.DEAD
 	velocity = Vector2.ZERO
+	death_sequence_active = false
+	death_sequence_timer = 0.0
+	death_blink_timer = 0.0
+	visual_root.visible = false
+	health_label.visible = false
 	visible = false
 	body_collision.set_deferred("disabled", true)
 	hurtbox.set_hurtbox_enabled(false)
@@ -380,6 +397,8 @@ func _on_health_changed(_current_health: float, _maximum_health_value: float) ->
 
 
 func _on_died(_packet: DamagePacket) -> void:
+	if is_defeated:
+		return
 	is_defeated = true
 	combat_active = false
 	alerted = false
@@ -389,8 +408,28 @@ func _on_died(_packet: DamagePacket) -> void:
 	hurtbox.set_hurtbox_enabled(false)
 	body_visual.color = BODY_DISABLED_COLOR
 	visor.color = Color(0.20, 0.20, 0.22, 1.0)
-	_refresh_health_label()
-	defeated.emit(self)
+	health_label.visible = false
+	visual_root.visible = true
+	visible = true
+	death_sequence_active = true
+	death_sequence_timer = DEATH_BLINK_DURATION
+	death_blink_timer = DEATH_BLINK_INTERVAL
+
+
+func _update_death_sequence(delta: float) -> void:
+	death_sequence_timer = maxf(death_sequence_timer - delta, 0.0)
+	death_blink_timer = maxf(death_blink_timer - delta, 0.0)
+
+	if death_sequence_timer <= 0.0:
+		death_sequence_active = false
+		visual_root.visible = false
+		visible = false
+		defeated.emit(self)
+		return
+
+	if death_blink_timer <= 0.0:
+		visual_root.visible = not visual_root.visible
+		death_blink_timer = DEATH_BLINK_INTERVAL
 
 
 func _refresh_visuals() -> void:

@@ -13,7 +13,7 @@ enum GameState {
 	ERROR_RECOVERY,
 }
 
-const BUILD_VERSION := "0.4.2.1.2-m4-completion-a-routing-hotfix"
+const BUILD_VERSION := "0.4.3-m4-vektor-two-slots-no-reticle"
 const CONTENT_VERSION := 1
 const WEB3_ENABLED := false
 const EXPECTED_AUTOLOAD_COUNT := 15

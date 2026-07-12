@@ -133,7 +133,11 @@ func create_new_slot(slot_id: StringName) -> bool:
 			"completed_levels": [],
 		},
 		"checkpoint_snapshot": {},
-		"progression": {},
+		"progression":
+		{
+			"unlocked_weapons": ["relay_9"],
+			"weapon_upgrades": {},
+		},
 		"collectibles": {},
 		"achievements": {},
 	}

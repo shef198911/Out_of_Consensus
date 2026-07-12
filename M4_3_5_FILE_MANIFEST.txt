@@ -1,0 +1,5 @@
+gameplay/enemies/latch_01/latch_01.gd
+CHANGELOG.md
+M4_3_5_INSTALL_RU.md
+README.md
+M4_3_5_FILE_MANIFEST.txt

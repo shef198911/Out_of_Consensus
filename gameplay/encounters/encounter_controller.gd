@@ -14,6 +14,8 @@ var projectile_container: Node2D
 var is_active: bool = false
 var is_completed: bool = false
 var checkpoint_completed: bool = false
+var last_defeated_global_position: Vector2 = Vector2.ZERO
+var has_defeated_position: bool = false
 
 @onready var activation_area: Area2D = %ActivationArea
 @onready var left_gate_collision: CollisionShape2D = %LeftGateCollision
@@ -71,6 +73,14 @@ func get_score_reward() -> int:
 	return maxi(score_reward, 0)
 
 
+func get_reward_drop_position() -> Vector2:
+	if has_defeated_position:
+		return last_defeated_global_position
+	if latch_01 != null and is_instance_valid(latch_01):
+		return latch_01.global_position
+	return global_position
+
+
 func abort_active_encounter() -> void:
 	if not is_active and is_completed == checkpoint_completed:
 		return
@@ -92,11 +102,13 @@ func _on_activation_body_entered(body: Node2D) -> void:
 	encounter_started.emit(self)
 
 
-func _on_enemy_defeated(_enemy: Latch01) -> void:
+func _on_enemy_defeated(defeated_enemy: Latch01) -> void:
+	last_defeated_global_position = defeated_enemy.global_position
+	has_defeated_position = true
 	if is_completed:
 		return
-	for enemy in enemies:
-		if not enemy.is_defeated:
+	for candidate_enemy in enemies:
+		if not candidate_enemy.is_defeated:
 			return
 	is_completed = true
 	is_active = false
@@ -114,6 +126,8 @@ func _apply_checkpoint_state(emit_reset: bool) -> void:
 		for enemy in enemies:
 			enemy.suppress_as_completed()
 	else:
+		has_defeated_position = false
+		last_defeated_global_position = Vector2.ZERO
 		activation_area.set_deferred("monitoring", true)
 		status_label.text = LocalizationManager.text(&"encounter.status_ready")
 		for enemy in enemies:

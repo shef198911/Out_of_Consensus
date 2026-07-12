@@ -856,10 +856,47 @@ M4.3: mandatory Vektor-12 reward after the first encounter, two active weapon sl
 - [x] Start, cancel, keyboard and mouse paths remain in place.
 - [x] Combat and save content are unchanged.
 
+### Owner verification completed
+
+- [x] Physical gamepad A returns to Main Menu from the completion screen.
+- [x] Start remains functional.
+- [x] A still performs jump during gameplay.
+- [x] Owner accepted the hotfix and continued to M4.3.
+
+## M4.3 - Vektor-12, two weapon slots and no visible reticle
+
+### Implemented in 0.4.3-m4-vektor-two-slots-no-reticle
+
+- [x] Added the mandatory Vektor-12 reward after the first LATCH-01 encounter.
+- [x] Prevented Echo Node 1 synchronization until Vektor-12 is collected.
+- [x] Added two active weapon slots and quick switching.
+- [x] Added keyboard Q/E and gamepad LB/RB bindings through the existing `switch_weapon` action.
+- [x] Added Vektor-12 automatic fire and exact GDD base values.
+- [x] Added finite 180-round reserve and reserve-aware reload.
+- [x] Added sustained spread growth and recovery.
+- [x] Added 5% movement slowdown while Vektor-12 is firing.
+- [x] Restored Relay-9 to semiautomatic trigger behavior.
+- [x] Added persistent per-slot Vektor-12 unlock storage.
+- [x] Added versioned two-slot weapon checkpoint state with legacy snapshot fallback.
+- [x] Added automatic Vektor-12 unlock migration for older committed post-encounter checkpoints.
+- [x] Added active/secondary weapon HUD and device-specific switch hints.
+- [x] Removed the visible reticle from the player scene and weapon controller.
+- [x] Kept mouse and gamepad weapon-direction aiming active.
+- [x] Kept Web3 and Unichain disabled.
+
 ### Owner verification required
 
-- [ ] Finish the level and press physical gamepad A once.
-- [ ] Confirm Main Menu opens immediately.
-- [ ] Repeat using Start.
-- [ ] Enter the level again and confirm A still jumps normally.
+- [ ] Defeat LATCH-01 and confirm Vektor-12 appears after the right encounter gate.
+- [ ] Confirm Echo Node 1 refuses synchronization before the pickup.
+- [ ] Collect Vektor-12 and confirm it equips automatically.
+- [ ] Confirm Relay-9 is semiautomatic and Vektor-12 is automatic while Fire is held.
+- [ ] Confirm Vektor-12 magazine, reserve, reload, spread and movement slowdown.
+- [ ] Confirm Q/E and LB/RB switch both ways and cancel reload.
+- [ ] Confirm the HUD displays active and secondary weapon ammunition correctly.
+- [ ] Confirm no visible reticle appears with mouse or gamepad.
+- [ ] Confirm death and F9 before Echo reset the encounter but keep Vektor-12 unlocked.
+- [ ] Confirm Echo save, death, F9, room re-entry and Continue restore both slot states.
+- [ ] Confirm an older post-encounter save opens without corruption and receives Vektor-12 automatically.
+- [ ] Confirm completion-screen gamepad A still works.
 - [ ] Confirm no red errors appear.
+

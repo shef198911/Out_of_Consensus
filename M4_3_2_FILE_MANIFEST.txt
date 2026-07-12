@@ -1,0 +1,6 @@
+CHANGELOG.md
+README.md
+M4_3_2_INSTALL_RU.md
+M4_3_2_FILE_MANIFEST.txt
+gameplay/encounters/encounter_controller.gd
+levels/level_01_silent_relay/level_01.gd
