@@ -132,7 +132,7 @@ Status: accepted and pushed by the owner in commit `c1da2f9`.
 
 ## M3.4 — Deterministic checkpoint state for section objects
 
-Status: owner reported the M3.4 behavior working in Godot 4.7; commit and push remain pending.
+Status: accepted and pushed by the owner in commit `d2bf5e5`.
 
 - [x] Reusable registry discovers checkpoint-aware objects by stable ID.
 - [x] Checkpoint snapshots store a versioned `section_state` dictionary.
@@ -142,62 +142,64 @@ Status: owner reported the M3.4 behavior working in Godot 4.7; commit and push r
 - [x] Death, F9 and Pause -> Restart use the same deterministic restore path.
 - [x] Existing snapshots without section state fall back to authored defaults.
 - [x] Live and saved object states are visible in the test-room HUD.
-- [x] Owner verifies Shard A and latch state persist when captured at the Echo Node.
-- [x] Owner verifies Shard B and post-checkpoint latch changes revert after F9/death.
-- [x] Owner verifies room re-entry and Continue restore the same section snapshot.
-- [x] Owner verifies no score duplication after repeated collect -> death -> collect loops.
-- [x] Owner verifies existing movement, combat, slots, pause and B/Circle behavior.
-- [x] Owner reported M3.4 working.
-- [ ] M3.4/M3.5 commit and push after localization verification.
-
+- [x] Owner confirmed section state, score and Continue restoration work.
+- [x] M3.4 pushed in commit `d2bf5e5`.
 
 ## M3.5 — Russian and English interface
 
-Status: two owner tests exposed native OptionButton popup failures; M3.5.2 custom selector implemented, owner retest pending.
+Status: accepted and pushed by the owner in commit `d2bf5e5`.
 
 - [x] Added Russian and English runtime dictionaries.
 - [x] Russian is the default when an existing settings file has no language value.
 - [x] Added a saved language selector to Settings.
-- [x] Localized current menus, save-slot summaries and pause controls.
-- [x] Localized test-room HUD, control hints and checkpoint messages.
-- [x] Localized Echo Node, checkpoint Shards and the section latch.
+- [x] Localized menus, save-slot summaries, pause controls and test-room HUD.
+- [x] Localized Echo Node, checkpoint Shards and section latch messages.
 - [x] Kept save files and checkpoint schema compatible.
-- [ ] Owner retests Russian -> English -> Russian after M3.5.2 and confirms immediate menu updates.
-- [ ] Owner restarts the game and confirms the selected language persists.
-- [ ] Owner verifies menus, slot navigation, B/Circle, pause and gameplay still work.
-- [ ] Commit and push after successful verification.
+- [x] Owner confirmed Russian -> English -> Russian switching.
+- [x] Owner confirmed language persistence after restart.
+- [x] Owner confirmed menu navigation and B/Circle still work.
+- [x] M3.5 pushed in commit `d2bf5e5`.
 
-## M3.5.1 — Language selector hotfix
+## M3.5.1 — Native language popup attempt
 
-Status: second owner test failed; the native popup opened, but language selection and B/Circle did not work.
+Status: superseded by M3.5.2 after owner testing.
 
-- [x] Reproduced the first M3.5 report: the language row stayed on Russian and no selection popup appeared through gamepad A.
-- [x] Added explicit OptionButton popup opening for gamepad A and `ui_accept`.
-- [x] Added left/right cycling while the language selector is focused.
-- [x] B/Circle closes the popup before leaving Settings.
-- [x] Mouse behavior and saved settings remain unchanged.
-- [x] Owner confirmed the native popup opens.
-- [ ] Owner could not select Russian/English inside the native popup.
-- [ ] Owner reported B/Circle did not close the native popup or return.
-- [ ] M3.5.1 is superseded by M3.5.2.
+- [x] Native OptionButton popup failure reproduced.
+- [x] Native popup opened after the first hotfix.
+- [x] Owner confirmed selection and B/Circle still failed inside the native popup.
+- [x] M3.5.1 superseded by the in-scene selector.
 
 ## M3.5.2 — Custom in-scene language selector hotfix
 
-Status: implemented; owner verification pending in Godot 4.7.
+Status: accepted and pushed by the owner in commit `d2bf5e5`.
 
 - [x] Replaced OptionButton with an ordinary Settings language button.
-- [x] Added an in-scene modal selector with separate Russian and English buttons.
-- [x] Added cyclic focus between both language buttons.
+- [x] Added an in-scene selector with separate Russian and English buttons.
+- [x] Added cyclic keyboard/gamepad focus.
 - [x] A/Enter selects the focused language.
 - [x] B/Circle or Escape closes the selector before leaving Settings.
 - [x] Language persistence and all save/checkpoint formats remain unchanged.
-- [ ] Owner selects English and confirms immediate interface update.
-- [ ] Owner switches back to Russian and confirms immediate interface update.
-- [ ] Owner confirms B/Circle closes the selector and then returns from Settings.
-- [ ] Owner restarts the game and confirms the chosen language persists.
-- [ ] Owner confirms no red errors and existing controls still work.
+- [x] Owner confirmed both languages, persistence and B/Circle behavior.
+- [x] Hotfix pushed in commit `d2bf5e5`.
+
+## M3.6 — 720p widescreen layout
+
+Status: implemented; owner verification pending in Godot 4.7.
+
+- [x] Increased the design viewport from 640x360 to 1280x720.
+- [x] Changed the normal desktop window from small windowed mode to maximized mode.
+- [x] Kept optional fullscreen through Settings.
+- [x] Changed stretch scale mode from integer to fractional.
+- [x] Added keep-height aspect expansion for horizontal platformer screens.
+- [x] Moved debug panels to screen edges instead of the old 640px boundary.
+- [x] Made the death overlay fill the complete viewport and centered its panel.
+- [x] Made camera clamping safe when the viewport is wider than a prototype room.
+- [ ] Owner confirms the project opens maximized at a readable size.
+- [ ] Owner confirms Russian and English menus fit without clipping.
+- [ ] Owner confirms the Test Room shows substantially more unobstructed gameplay area.
+- [ ] Owner confirms death, pause, checkpoint and gamepad navigation still work.
 - [ ] Commit and push after successful verification.
 
 ## Next planned block
 
-After M3.5 acceptance, M4 begins the Silent Relay vertical-slice blockout.
+After M3.6 acceptance, M4 begins the Silent Relay vertical-slice blockout.

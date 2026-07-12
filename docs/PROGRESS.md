@@ -662,3 +662,35 @@ M4 begins the Silent Relay vertical-slice blockout using the accepted movement, 
 - [ ] Confirm mouse selection and Escape still work.
 - [ ] Confirm no red errors appear.
 
+## M3.4 and M3.5 acceptance
+
+- [x] Owner confirmed deterministic section-state restoration works.
+- [x] Owner confirmed Russian and English switching works.
+- [x] Owner confirmed the custom selector and B/Circle work.
+- [x] M3.4, M3.5 and M3.5.2 pushed in commit `d2bf5e5`.
+
+## M3.6 — 720p widescreen layout
+
+### Implemented in 0.3.6-m3-widescreen-layout
+
+- [x] Replaced the 640x360 design canvas with 1280x720.
+- [x] Desktop non-fullscreen mode now opens maximized instead of returning to a small window.
+- [x] Kept the Settings fullscreen toggle.
+- [x] Added keep-height aspect handling and fractional stretch scaling.
+- [x] Spread the test HUD across the wider canvas and anchored debug panels to the right edge.
+- [x] Rebuilt the death overlay as a full-viewport responsive control.
+- [x] Hardened camera clamping for wide viewports.
+- [x] Kept saves, localization, checkpoint state and Web3 settings unchanged.
+
+### Owner verification required
+
+- [ ] Main menu shows `M3.6 ШИРОКОФОРМАТНЫЙ ЭКРАН` or `M3.6 WIDESCREEN LAYOUT`.
+- [ ] The desktop project opens maximized.
+- [ ] Main Menu, Settings and save-slot screens are centered and readable.
+- [ ] Russian text is not clipped.
+- [ ] Test-room HUD no longer occupies nearly the entire gameplay view.
+- [ ] Right-side debug panels remain visible.
+- [ ] Death overlay covers the full window and its panel is centered.
+- [ ] Pause, F9, Echo, Continue and gamepad navigation remain functional.
+- [ ] No red errors appear.
+

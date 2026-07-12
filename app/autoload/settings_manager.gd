@@ -47,7 +47,7 @@ func apply_settings() -> void:
         return
     var fullscreen := bool(settings.get("fullscreen", false))
     DisplayServer.window_set_mode(
-        DisplayServer.WINDOW_MODE_FULLSCREEN if fullscreen else DisplayServer.WINDOW_MODE_WINDOWED
+        DisplayServer.WINDOW_MODE_FULLSCREEN if fullscreen else DisplayServer.WINDOW_MODE_MAXIMIZED
     )
 
 func set_master_volume(value: float) -> void:

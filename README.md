@@ -2,7 +2,7 @@
 
 Godot 4.7 project for the 2D action-platformer **Out of Consensus**.
 
-Current milestone: **M3.5.2 — custom language selector hotfix**.
+Current milestone: **M3.6 — 720p widescreen layout**.
 
 ## What already works
 
@@ -26,18 +26,18 @@ Current milestone: **M3.5.2 — custom language selector hotfix**.
 - Section score restores with object state, preventing score duplication after death/restart.
 - Russian and English interface with Russian as the default for existing installations.
 - Language selection is saved locally in Settings.
-- 640×360 internal resolution with integer scaling.
+- 1280×720 design resolution with maximized desktop window and widescreen scaling.
 - Windows and Web export presets.
 - Local-only mode; Web3 and Unichain are disabled.
 
 ## First launch
 
 Read `FIRST_START_RU.md` for the original project setup.
-Read `M3_5_2_INSTALL_RU.md` when applying the latest update archive.
+Read `M3_6_INSTALL_RU.md` when applying the latest update archive.
 
 ## Verification note
 
-M3.2 and M3.2.1 were accepted and pushed by the owner on 2026-07-12. M3.3.1 and M3.3.2 were accepted and pushed in commit `c1da2f9`; full M3.3 acceptance still requires Slot 3/overwrite and pause/restart verification. M3.4 was reported working by the owner; its push remains pending. The first M3.5 test found that the language selector did not open. The second test confirmed that the native popup opened but could not be controlled with gamepad selection or B/Circle. M3.5.2 replaces it with an in-scene two-button selector and awaits owner retest in Godot 4.7.
+M3.4, M3.5 and M3.5.2 were accepted and pushed by the owner in commit `d2bf5e5`. M3.6 replaces the old 640x360 design canvas with 1280x720, opens the desktop build maximized and redistributes the temporary test HUD. M3.6 awaits owner verification in Godot 4.7.
 
 ## Repository rule
 

@@ -201,3 +201,14 @@
 - Language choice is stored locally and never depends on a server, wallet or paid API.
 - Current prototype/debug text is localized alongside player-facing menus so owner tests remain understandable.
 - Stable save IDs, checkpoint IDs and schema keys stay language-neutral and are never translated in storage.
+
+## M3.6 widescreen and viewport decision
+
+- The prototype design canvas is 1280x720 instead of 640x360 because bilingual debug and checkpoint text no longer fits comfortably in the low-resolution canvas.
+- Desktop non-fullscreen mode is maximized; the existing fullscreen setting remains optional.
+- `canvas_items` remains the stretch mode so 2D elements render at the target resolution.
+- `keep_height` preserves vertical gameplay framing while allowing additional horizontal space on wider displays.
+- Fractional scale is allowed because the project is not locked to final pixel-art assets yet.
+- HUD debug panels are anchored to screen edges and temporary debug text must not dictate future gameplay composition.
+- Camera clamping centers a room on an axis when the visible viewport is larger than that room.
+

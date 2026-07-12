@@ -63,13 +63,25 @@ func _update_look_ahead(delta: float) -> void:
 func _clamp_camera_center(value: Vector2) -> Vector2:
     var viewport_size := get_viewport_rect().size
     var half_viewport := viewport_size * 0.5
-    var min_center := world_bounds.position + half_viewport
-    var max_center := world_bounds.end - half_viewport
+    var world_center := world_bounds.position + world_bounds.size * 0.5
 
-    return Vector2(
-        clampf(value.x, min_center.x, max_center.x),
-        clampf(value.y, min_center.y, max_center.y)
-    )
+    var clamped_x := world_center.x
+    if viewport_size.x < world_bounds.size.x:
+        clamped_x = clampf(
+            value.x,
+            world_bounds.position.x + half_viewport.x,
+            world_bounds.end.x - half_viewport.x
+        )
+
+    var clamped_y := world_center.y
+    if viewport_size.y < world_bounds.size.y:
+        clamped_y = clampf(
+            value.y,
+            world_bounds.position.y + half_viewport.y,
+            world_bounds.end.y - half_viewport.y
+        )
+
+    return Vector2(clamped_x, clamped_y)
 
 func reset_to_target() -> void:
     if target == null:

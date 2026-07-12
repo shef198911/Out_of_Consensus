@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.3.6-m3-widescreen-layout — 2026-07-12
+
+- Increased the project design viewport from 640x360 to 1280x720.
+- Set desktop non-fullscreen mode to maximized while preserving the fullscreen toggle.
+- Changed stretch scaling from integer to fractional and added keep-height widescreen expansion.
+- Repositioned the temporary Test Room HUD across the wider canvas.
+- Anchored movement, weapon and boot debug panels to the right edge.
+- Made the death overlay fill the complete viewport and centered its panel.
+- Hardened Camera2D clamping for viewports wider than the authored room.
+- Updated Russian and English milestone labels to M3.6.
+- Kept saves, checkpoint schemas, localization data and Web3-disabled state unchanged.
+
 ## 0.3.5.2-m3-custom-language-selector-hotfix — 2026-07-12
 
 - Recorded the second language-selector test: the native popup opened, but gamepad selection and B/Circle did not work inside it.

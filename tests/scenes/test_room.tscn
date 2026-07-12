@@ -81,7 +81,7 @@ position = Vector2(120, 597)
 
 [node name="PlayerCamera" type="Camera2D" parent="."]
 unique_name_in_owner = true
-position = Vector2(320, 360)
+position = Vector2(640, 360)
 script = ExtResource("3_camera")
 target_path = NodePath("../Player")
 world_bounds = Rect2(0, 0, 1600, 720)
@@ -91,24 +91,24 @@ world_bounds = Rect2(0, 0, 1600, 720)
 [node name="HeaderPanel" type="ColorRect" parent="UI"]
 offset_left = 10.0
 offset_top = 10.0
-offset_right = 488.0
-offset_bottom = 78.0
+offset_right = 720.0
+offset_bottom = 86.0
 color = Color(0.02, 0.026, 0.047, 0.9)
 
 [node name="Title" type="Label" parent="UI/HeaderPanel"]
 offset_left = 10.0
 offset_top = 7.0
-offset_right = 466.0
-offset_bottom = 29.0
+offset_right = 698.0
+offset_bottom = 31.0
 theme_override_colors/font_color = Color(0.8275, 0.7843, 1, 1)
 theme_override_font_sizes/font_size = 16
 text = "M3.5 RUSSIAN & ENGLISH"
 
 [node name="Controls" type="Label" parent="UI/HeaderPanel"]
 offset_left = 10.0
-offset_top = 30.0
-offset_right = 466.0
-offset_bottom = 47.0
+offset_top = 33.0
+offset_right = 698.0
+offset_bottom = 52.0
 theme_override_colors/font_color = Color(0.69, 0.72, 0.81, 1)
 theme_override_font_sizes/font_size = 9
 text = "Collect/toggle -> sync Echo -> change state -> F9/death to restore snapshot"
@@ -116,35 +116,35 @@ text = "Collect/toggle -> sync Echo -> change state -> F9/death to restore snaps
 [node name="DeviceLabel" type="Label" parent="UI/HeaderPanel"]
 unique_name_in_owner = true
 offset_left = 10.0
-offset_top = 49.0
-offset_right = 466.0
-offset_bottom = 65.0
+offset_top = 56.0
+offset_right = 698.0
+offset_bottom = 76.0
 theme_override_colors/font_color = Color(0.31, 0.91, 0.85, 1)
 theme_override_font_sizes/font_size = 8
 text = "KEYBOARD/MOUSE: A/D MOVE | S/DOWN CROUCH | SPACE JUMP | MOUSE AIM | LMB/J FIRE | R RELOAD"
 
 [node name="HealthPanel" type="ColorRect" parent="UI"]
 offset_left = 10.0
-offset_top = 84.0
-offset_right = 176.0
-offset_bottom = 158.0
+offset_top = 96.0
+offset_right = 260.0
+offset_bottom = 178.0
 color = Color(0.02, 0.026, 0.047, 0.9)
 
 [node name="HealthTitle" type="Label" parent="UI/HealthPanel"]
 offset_left = 9.0
 offset_top = 6.0
-offset_right = 157.0
-offset_bottom = 20.0
+offset_right = 241.0
+offset_bottom = 22.0
 theme_override_colors/font_color = Color(0.31, 0.91, 0.85, 1)
 theme_override_font_sizes/font_size = 9
 text = "RIN HEALTH"
 
 [node name="HealthValueLabel" type="Label" parent="UI/HealthPanel"]
 unique_name_in_owner = true
-offset_left = 80.0
+offset_left = 130.0
 offset_top = 6.0
-offset_right = 157.0
-offset_bottom = 20.0
+offset_right = 241.0
+offset_bottom = 22.0
 theme_override_colors/font_color = Color(0.94, 0.95, 1, 1)
 theme_override_font_sizes/font_size = 9
 text = "100 / 100 HP"
@@ -154,8 +154,8 @@ horizontal_alignment = 2
 unique_name_in_owner = true
 offset_left = 9.0
 offset_top = 25.0
-offset_right = 157.0
-offset_bottom = 42.0
+offset_right = 241.0
+offset_bottom = 46.0
 max_value = 100.0
 value = 100.0
 show_percentage = false
@@ -163,26 +163,26 @@ show_percentage = false
 [node name="HealthStateLabel" type="Label" parent="UI/HealthPanel"]
 unique_name_in_owner = true
 offset_left = 9.0
-offset_top = 48.0
-offset_right = 157.0
-offset_bottom = 66.0
+offset_top = 54.0
+offset_right = 241.0
+offset_bottom = 74.0
 theme_override_colors/font_color = Color(0.82, 0.84, 0.91, 1)
 theme_override_font_sizes/font_size = 8
 text = "READY | NO DAMAGE"
 
 
 [node name="CheckpointPanel" type="ColorRect" parent="UI"]
-offset_left = 182.0
-offset_top = 84.0
-offset_right = 458.0
-offset_bottom = 133.0
+offset_left = 270.0
+offset_top = 96.0
+offset_right = 720.0
+offset_bottom = 154.0
 color = Color(0.02, 0.026, 0.047, 0.9)
 
 [node name="CheckpointTitle" type="Label" parent="UI/CheckpointPanel"]
 offset_left = 9.0
 offset_top = 5.0
-offset_right = 267.0
-offset_bottom = 19.0
+offset_right = 441.0
+offset_bottom = 21.0
 theme_override_colors/font_color = Color(0.53, 1, 0.91, 1)
 theme_override_font_sizes/font_size = 9
 text = "RECOVERY NETWORK"
@@ -190,9 +190,9 @@ text = "RECOVERY NETWORK"
 [node name="CheckpointStatusLabel" type="Label" parent="UI/CheckpointPanel"]
 unique_name_in_owner = true
 offset_left = 9.0
-offset_top = 21.0
-offset_right = 267.0
-offset_bottom = 45.0
+offset_top = 24.0
+offset_right = 441.0
+offset_bottom = 52.0
 theme_override_colors/font_color = Color(0.82, 0.84, 0.91, 1)
 theme_override_font_sizes/font_size = 8
 text = "CHECKPOINT: TEST_ROOM_START\nSLOT: slot_1 | AMMO SNAPSHOT: 12"
@@ -200,20 +200,24 @@ text = "CHECKPOINT: TEST_ROOM_START\nSLOT: slot_1 | AMMO SNAPSHOT: 12"
 [node name="SaveIndicator" type="Label" parent="UI"]
 unique_name_in_owner = true
 visible = false
-offset_left = 182.0
-offset_top = 137.0
-offset_right = 458.0
-offset_bottom = 155.0
+offset_left = 270.0
+offset_top = 160.0
+offset_right = 720.0
+offset_bottom = 182.0
 theme_override_colors/font_color = Color(0.53, 1, 0.91, 1)
 theme_override_font_sizes/font_size = 9
 text = "ECHO NODE SYNCHRONIZED"
 horizontal_alignment = 1
 
 [node name="MovementPanel" type="ColorRect" parent="UI"]
-offset_left = 500.0
-offset_top = 84.0
-offset_right = 630.0
-offset_bottom = 236.0
+layout_mode = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -150.0
+offset_top = 96.0
+offset_right = -10.0
+offset_bottom = 258.0
+grow_horizontal = 0
 color = Color(0.02, 0.026, 0.047, 0.88)
 
 [node name="MovementDebugLabel" type="Label" parent="UI/MovementPanel"]
@@ -227,10 +231,14 @@ theme_override_font_sizes/font_size = 9
 text = "MOVE\nVX\nVY\nFLOOR\nCROUCH\nSTAND\nCOVER\nCOYOTE\nBUFFER\nKEY"
 
 [node name="WeaponPanel" type="ColorRect" parent="UI"]
-offset_left = 500.0
-offset_top = 240.0
-offset_right = 630.0
-offset_bottom = 336.0
+layout_mode = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -150.0
+offset_top = 268.0
+offset_right = -10.0
+offset_bottom = 374.0
+grow_horizontal = 0
 color = Color(0.02, 0.026, 0.047, 0.88)
 
 [node name="WeaponDebugLabel" type="Label" parent="UI/WeaponPanel"]
@@ -254,10 +262,10 @@ value = 0.0
 
 [node name="SectionStateLabel" type="Label" parent="UI"]
 unique_name_in_owner = true
-offset_left = 178.0
-offset_top = 292.0
-offset_right = 462.0
-offset_bottom = 326.0
+offset_left = 270.0
+offset_top = 190.0
+offset_right = 720.0
+offset_bottom = 228.0
 theme_override_colors/font_color = Color(0.53, 1, 0.91, 1)
 theme_override_font_sizes/font_size = 8
 text = "LIVE SCORE 000 | SHARDS 0/2 | LATCH OFF\nCHECKPOINT SCORE 000 | SHARDS 0/2 | LATCH OFF"
@@ -265,10 +273,10 @@ horizontal_alignment = 1
 
 [node name="TargetStatusLabel" type="Label" parent="UI"]
 unique_name_in_owner = true
-offset_left = 180.0
-offset_top = 330.0
-offset_right = 460.0
-offset_bottom = 349.0
+offset_left = 270.0
+offset_top = 232.0
+offset_right = 720.0
+offset_bottom = 254.0
 theme_override_colors/font_color = Color(0.64, 0.82, 0.79, 1)
 theme_override_font_sizes/font_size = 9
 text = "TARGETS ACTIVE: 4 / 4"
@@ -278,30 +286,42 @@ horizontal_alignment = 1
 unique_name_in_owner = true
 focus_mode = 0
 offset_left = 10.0
-offset_top = 316.0
-offset_right = 150.0
-offset_bottom = 350.0
+offset_top = 190.0
+offset_right = 220.0
+offset_bottom = 232.0
 text = "Back to Menu"
 [node name="DeathOverlay" type="ColorRect" parent="UI"]
 unique_name_in_owner = true
 visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
-offset_right = 640.0
-offset_bottom = 360.0
 color = Color(0.015, 0.018, 0.035, 0.86)
 
 [node name="DeathPanel" type="ColorRect" parent="UI/DeathOverlay"]
-offset_left = 180.0
-offset_top = 112.0
-offset_right = 460.0
-offset_bottom = 248.0
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -200.0
+offset_top = -96.0
+offset_right = 200.0
+offset_bottom = 96.0
+grow_horizontal = 2
+grow_vertical = 2
 color = Color(0.075, 0.05, 0.10, 0.97)
 
 [node name="DeathTitle" type="Label" parent="UI/DeathOverlay/DeathPanel"]
 offset_left = 20.0
 offset_top = 18.0
-offset_right = 260.0
-offset_bottom = 48.0
+offset_right = 380.0
+offset_bottom = 52.0
 theme_override_colors/font_color = Color(1, 0.42, 0.38, 1)
 theme_override_font_sizes/font_size = 22
 text = "SYSTEM FAILURE"
@@ -311,8 +331,8 @@ horizontal_alignment = 1
 unique_name_in_owner = true
 offset_left = 20.0
 offset_top = 56.0
-offset_right = 260.0
-offset_bottom = 78.0
+offset_right = 380.0
+offset_bottom = 84.0
 theme_override_colors/font_color = Color(0.82, 0.84, 0.91, 1)
 theme_override_font_sizes/font_size = 10
 text = "DEATHS: 0"
@@ -321,10 +341,10 @@ horizontal_alignment = 1
 [node name="RespawnPrompt" type="Label" parent="UI/DeathOverlay/DeathPanel"]
 unique_name_in_owner = true
 visible = false
-offset_left = 16.0
-offset_top = 91.0
-offset_right = 264.0
-offset_bottom = 119.0
+offset_left = 20.0
+offset_top = 112.0
+offset_right = 380.0
+offset_bottom = 148.0
 theme_override_colors/font_color = Color(0.31, 0.91, 0.85, 1)
 theme_override_font_sizes/font_size = 12
 text = "PRESS JUMP / A TO RESPAWN AT CHECKPOINT"
