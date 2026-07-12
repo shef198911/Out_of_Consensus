@@ -8,10 +8,12 @@ signal exit_to_menu_requested
 var focus_controls: Array[Control] = []
 
 @onready var pause_root: Control = %PauseRoot
+@onready var title_label: Label = $PauseRoot/Center/Panel/Margin/Content/Title
 @onready var resume_button: Button = %ResumeButton
 @onready var restart_button: Button = %RestartButton
 @onready var menu_button: Button = %MenuButton
 @onready var slot_label: Label = %SlotLabel
+@onready var hint_label: Label = $PauseRoot/Center/Panel/Margin/Content/Hint
 
 
 func _ready() -> void:
@@ -20,12 +22,14 @@ func _ready() -> void:
 	resume_button.pressed.connect(_on_resume_pressed)
 	restart_button.pressed.connect(_on_restart_pressed)
 	menu_button.pressed.connect(_on_menu_pressed)
+	LocalizationManager.language_changed.connect(_on_language_changed)
 	focus_controls = [resume_button, restart_button, menu_button]
 	_link_vertical_focus(focus_controls)
+	_apply_language()
 
 
 func open() -> void:
-	slot_label.text = "ACTIVE SLOT: %s" % String(AppState.active_slot_id).to_upper()
+	_apply_language()
 	pause_root.visible = true
 	call_deferred("_grab_default_focus")
 
@@ -47,6 +51,21 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if _is_gamepad_accept(event) and _activate_focused_control():
 		get_viewport().set_input_as_handled()
+
+
+func _apply_language() -> void:
+	title_label.text = LocalizationManager.text(&"pause.title")
+	slot_label.text = LocalizationManager.format_text(&"pause.active_slot", [
+		String(AppState.active_slot_id).to_upper(),
+	])
+	resume_button.text = LocalizationManager.text(&"pause.resume")
+	restart_button.text = LocalizationManager.text(&"pause.restart")
+	menu_button.text = LocalizationManager.text(&"pause.exit")
+	hint_label.text = LocalizationManager.text(&"pause.hint")
+
+
+func _on_language_changed(_language: StringName) -> void:
+	_apply_language()
 
 
 func _on_resume_pressed() -> void:

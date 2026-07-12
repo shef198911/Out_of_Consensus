@@ -178,3 +178,26 @@
 - Restart Checkpoint is not a death: it restores the current snapshot and does not increment the death counter.
 - Every route out of pause unpauses the SceneTree before replacing the current screen.
 - Campaign slots and checkpoint snapshots remain local. Unichain is not a save backend and stays disabled.
+
+## M3.4 checkpoint-aware section state
+
+- A checkpoint stores stable object IDs and small serializable state dictionaries; it never serializes live Node instances.
+- Temporary section objects implement `get_checkpoint_state_id`, `capture_checkpoint_state` and `restore_checkpoint_state`.
+- Duplicate or empty state IDs are treated as implementation errors because deterministic restoration depends on stable uniqueness.
+- Ordinary Consensus Shards belong to the checkpoint snapshot: collecting one after an Echo Node and then dying restores both the Shard and the pre-collection score.
+- A Shard captured as collected at an Echo Node remains collected when that checkpoint is restored.
+- The prototype section latch demonstrates non-collectible ON/OFF state using the same registry.
+- Enemy positions and unfinished enemy HP are not serialized; resettable combat targets still return to authored state on checkpoint reload.
+- Permanent secrets and unique campaign rewards remain outside section snapshots and will use immediate campaign autosave.
+- Older checkpoint saves without `section_state` remain valid and restore authored defaults until a new Echo synchronization writes the new snapshot.
+- Unichain remains disabled and is not used for checkpoint or campaign persistence.
+
+
+
+## M3.5 localization decisions
+
+- The game supports Russian and English from the shared local `LocalizationManager`.
+- Russian is the fallback/default for settings files created before language support.
+- Language choice is stored locally and never depends on a server, wallet or paid API.
+- Current prototype/debug text is localized alongside player-facing menus so owner tests remain understandable.
+- Stable save IDs, checkpoint IDs and schema keys stay language-neutral and are never translated in storage.

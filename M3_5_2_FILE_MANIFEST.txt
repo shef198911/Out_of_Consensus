@@ -1,0 +1,9 @@
+CHANGELOG.md
+README.md
+M3_5_2_INSTALL_RU.md
+M3_5_2_FILE_MANIFEST.txt
+app/autoload/app_state.gd
+docs/MILESTONE_STATUS.md
+docs/PROGRESS.md
+ui/menus/settings_menu.gd
+ui/menus/settings_menu.tscn

@@ -507,13 +507,9 @@ Status: accepted and pushed to GitHub by the owner on 2026-07-12.
 - [ ] Restart Checkpoint restores saved HP, ammo and position without adding a death.
 - [ ] Exit to Main Menu does not leave the game globally paused.
 - [ ] D-pad/left stick and A navigate slot and pause menus.
-- [ ] B/Circle closes pause and returns from the slot screen.
+- [x] B/Circle returns from the slot screen; pause close remains part of the final pause verification.
 - [ ] Existing movement, aim, fire, reload, Echo Node and Settings B remain working.
-- [ ] M3.3 is committed and pushed only after all checks pass.
-
-## Next planned block after M3.3 acceptance
-
-M3.4 adds deterministic checkpoint-aware state for section objects, then M4 begins the Silent Relay vertical-slice blockout.
+- [x] M3.3 implementation and hotfixes pushed by the owner in commit `c1da2f9`; final acceptance remains pending the unchecked functional tests above.
 
 ## M3.3.1 — Continue focus-chain hotfix
 
@@ -522,7 +518,7 @@ M3.4 adds deterministic checkpoint-aware state for section objects, then M4 begi
 - [x] Slot 1 saved at the Echo Node and loaded at the correct position.
 - [x] Slot 2 was created independently.
 - [x] Returning through Continue and selecting Slot 1 restored its own checkpoint.
-- [ ] Main-menu Continue failed navigation: after moving focus up/down, the selection skipped over Continue.
+- [x] Original failure reproduced: after moving focus up/down, the selection skipped over Continue.
 
 ### Implemented in 0.3.3.1-m3-main-menu-focus-hotfix
 
@@ -533,22 +529,136 @@ M3.4 adds deterministic checkpoint-aware state for section objects, then M4 begi
 
 ### Owner verification required
 
-- [ ] Enter the main menu with at least one occupied slot.
-- [ ] Confirm Continue starts focused.
-- [ ] Move down to Open Test Room and then up: focus must stop on Continue before New Game.
-- [ ] Move up/down repeatedly through the full cyclic menu: Continue must never be skipped.
-- [ ] Press A/Enter on Continue and load Slot 1 and Slot 2.
-- [ ] Verify no red errors appear.
+- [x] Entered the main menu with occupied slots.
+- [x] Continue starts focused when a valid slot exists.
+- [x] Focus stops on Continue between Open Test Room and New Game.
+- [x] Continue no longer gets skipped during cyclic navigation.
+- [x] A/Enter opens Continue and Slot 1/2 load independently.
+- [x] No red errors were reported after the accepted Continue focus retest.
 
 ## M3.3.2 — Save-slot back-button hotfix
 
-Status: implemented; owner verification pending.
+Status: accepted and pushed by the owner in commit `c1da2f9`.
 
 - [x] M3.3.1 Continue focus navigation accepted by the owner.
 - [x] Reproduced the remaining issue: B/Circle did not leave the Continue slot screen.
 - [x] Save-slot cancel moved to early `_input` handling.
 - [x] Direct B/Circle button-index 1 fallback added.
 - [x] Slot files and checkpoint data left untouched.
-- [ ] Owner verifies B/Circle from every focus position in the slot screen.
-- [ ] M3.3 stays open until remaining Slot 3, overwrite and pause checks pass.
+- [x] Owner verified B/Circle return from the Continue slot screen.
+- [x] M3.3.2 hotfix accepted; full M3.3 remains open only for Slot 3, overwrite and pause/restart checks.
+
+
+## M3.4 — Checkpoint-aware section state
+
+### Implemented in 0.3.4-m3-checkpoint-section-state
+
+- [x] Added `CheckpointStateRegistry` with stable IDs, duplicate-ID protection and deterministic capture/restore.
+- [x] Added `section_state_version` and `section_state` to the existing checkpoint snapshot.
+- [x] Added two ordinary checkpoint Shards worth 10 local test-score points each.
+- [x] Added an interactive section latch with checkpoint-aware ON/OFF state.
+- [x] Added a section score snapshot so ordinary Shards can return after death without increasing net score.
+- [x] Added authored-default fallback for M3.2/M3.3 saves that do not contain section-state data.
+- [x] Added live-versus-checkpoint HUD diagnostics for score, Shards and latch state.
+- [x] Kept unique permanent collectibles outside this temporary section-state system.
+- [x] Kept Web3 and Unichain disabled.
+
+### Owner verification required
+
+- [x] Main menu and Test Room show `M3.4 CHECKPOINT SECTION STATE`.
+- [x] No red script or scene errors appear.
+- [x] Load an existing slot or create a new slot.
+- [x] Collect Shard A before the Echo Node and turn the section latch ON.
+- [x] Synchronize the Echo Node; checkpoint HUD must show score 010, Shards 1/2 and latch ON.
+- [x] Collect Shard B after the Echo Node and turn the latch OFF.
+- [x] Press F9: Shard A stays collected, Shard B returns, latch returns ON and score returns to 010.
+- [x] Repeat the same restore through death and Pause -> Restart Checkpoint.
+- [x] Return to the main menu, Continue the same slot and confirm the same section snapshot loads.
+- [x] Collect Shard B, die, recollect it and confirm live score never grows beyond the current checkpoint plus one Shard.
+- [x] Verify movement, aiming, fire, reload, Echo interaction, slots, pause and B/Circle still work.
+- [ ] Verify Slot 3/overwrite and pause/restart checks that remain open from full M3.3 acceptance.
+- [x] Owner reported M3.4 working.
+- [ ] Commit and push together with M3.5 after localization verification.
+
+## Next planned block after M3.4 acceptance
+
+M4 begins the Silent Relay vertical-slice blockout using the accepted movement, combat, checkpoint and section-state foundations.
+
+
+## M3.5 — Russian and English interface
+
+### Implemented in 0.3.5-m3-bilingual-ui
+
+- [x] Added `LocalizationManager` as the fifteenth Autoload service.
+- [x] Added Russian/English dictionaries without paid APIs or external services.
+- [x] Added a saved language field to `user://settings.json`.
+- [x] Existing installations default to Russian when that field is missing.
+- [x] Added a Language OptionButton to Settings and kept gamepad focus navigation.
+- [x] Localized Main Menu, save slots, empty shell, Settings and Pause.
+- [x] Localized test-room HUD, checkpoint messages, object prompts and debug labels.
+- [x] Kept M3.4 checkpoint data and all existing slot files compatible.
+
+### Owner verification required
+
+- [ ] Start the game with the old settings file and confirm the interface opens in Russian.
+- [ ] Open Settings and switch to English; the Settings labels update immediately.
+- [ ] Return to Main Menu and verify English text in menus, slots, pause and Test Room.
+- [ ] Switch back to Russian and restart the project; Russian must remain selected.
+- [ ] Verify D-pad/left-stick navigation, A, B/Circle, mouse and keyboard still work.
+- [ ] Verify Echo, F9, death respawn, Pause -> Restart and section-state restoration.
+- [ ] Confirm no red errors appear.
+- [ ] Commit and push only after the checklist passes.
+
+## M3.5.1 — Language selector hotfix
+
+### First owner test
+
+- [x] Russian text loaded by default.
+- [ ] Language selector popup did not open through the tested confirmation path.
+- [ ] Language remained Russian, so English switching and persistence could not be verified.
+
+### Implemented
+
+- [x] Special-case focused `OptionButton` controls instead of treating them as ordinary buttons.
+- [x] Gamepad A and `ui_accept` call `show_popup()` directly.
+- [x] Left/right cycles Russian and English while the selector is focused.
+- [x] B/Circle closes an open popup before navigating back.
+- [x] Mouse behavior and local settings persistence remain intact.
+
+### Owner verification required
+
+- [x] Focus Language and press A/Enter; the Russian/English native list opens.
+- [ ] Selecting Russian/English inside the native list did not work in the second owner test.
+- [ ] B/Circle did not close the native list or return from Settings in the second owner test.
+- [ ] M3.5.1 is superseded by M3.5.2.
+
+## M3.5.2 — Custom in-scene language selector hotfix
+
+### Second owner test
+
+- [x] M3.5.1 opened the native Russian/English popup.
+- [ ] Native popup selection did not respond.
+- [ ] Native popup B/Circle handling did not respond.
+
+### Implemented
+
+- [x] Replaced the OptionButton node with an ordinary Button trigger.
+- [x] Added a full-screen in-scene selector overlay.
+- [x] Added separate Russian and English buttons with cyclic focus.
+- [x] Added gamepad A/Enter selection through ordinary Button activation.
+- [x] Added early B/Circle/Escape handling inside the same Settings scene.
+- [x] First B/Circle closes the selector; another B/Circle returns to Main Menu.
+- [x] Kept settings persistence, save files and checkpoint data unchanged.
+
+### Owner verification required
+
+- [ ] Open Settings and open the Language selector.
+- [ ] Move between Russian and English with D-pad/left stick or keyboard arrows.
+- [ ] Select English with A/Enter and verify Settings changes immediately.
+- [ ] Open the selector again and select Russian.
+- [ ] Open the selector and press B/Circle; it closes without leaving Settings.
+- [ ] Press B/Circle again; Settings returns to Main Menu.
+- [ ] Select English, restart the project and confirm English persists.
+- [ ] Confirm mouse selection and Escape still work.
+- [ ] Confirm no red errors appear.
 

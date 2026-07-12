@@ -1,0 +1,9 @@
+CHANGELOG.md
+README.md
+M3_5_1_INSTALL_RU.md
+M3_5_1_FILE_MANIFEST.txt
+app/autoload/app_state.gd
+app/autoload/localization_manager.gd
+docs/MILESTONE_STATUS.md
+docs/PROGRESS.md
+ui/menus/settings_menu.gd

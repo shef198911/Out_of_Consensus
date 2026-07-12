@@ -2,6 +2,8 @@ extends Control
 
 var _focus_controls: Array[Control] = []
 
+@onready var title_label: Label = $Center/Panel/Margin/Content/Title
+@onready var milestone_label: Label = $Center/Panel/Margin/Content/Milestone
 @onready var continue_button: Button = %ContinueButton
 @onready var new_game_button: Button = %NewGameButton
 @onready var settings_button: Button = %SettingsButton
@@ -18,20 +20,10 @@ func _ready() -> void:
 	settings_button.pressed.connect(SceneRouter.show_settings)
 	test_room_button.pressed.connect(SceneRouter.show_test_room)
 	quit_button.pressed.connect(_on_quit_pressed)
+	LocalizationManager.language_changed.connect(_on_language_changed)
 	continue_button.disabled = not SaveManager.has_any_slot()
 	quit_button.visible = not OS.has_feature("web")
-	build_label.text = "%s | Godot %s" % [
-		AppState.BUILD_VERSION,
-		Engine.get_version_info()["string"],
-	]
-	service_label.text = "Autoload services: %d/%d" % [
-		AppState.initialized_services.size(),
-		AppState.EXPECTED_AUTOLOAD_COUNT,
-	]
-	status_label.text = (
-		"Local-only build. Active slot: %s. Wallet and Unichain are disabled."
-		% String(AppState.active_slot_id)
-	)
+	_apply_language()
 	_configure_gamepad_focus()
 	call_deferred("_grab_default_focus")
 
@@ -41,11 +33,33 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
+func _apply_language() -> void:
+	title_label.text = LocalizationManager.text(&"main.title")
+	milestone_label.text = LocalizationManager.text(&"main.milestone")
+	new_game_button.text = LocalizationManager.text(&"main.new_game")
+	continue_button.text = LocalizationManager.text(&"main.continue")
+	test_room_button.text = LocalizationManager.text(&"main.test_room")
+	settings_button.text = LocalizationManager.text(&"main.settings")
+	quit_button.text = LocalizationManager.text(&"main.quit")
+	build_label.text = "%s | Godot %s" % [
+		AppState.BUILD_VERSION,
+		Engine.get_version_info()["string"],
+	]
+	service_label.text = LocalizationManager.format_text(&"main.services", [
+		AppState.initialized_services.size(),
+		AppState.EXPECTED_AUTOLOAD_COUNT,
+	])
+	status_label.text = LocalizationManager.format_text(&"main.status", [
+		String(AppState.active_slot_id),
+	])
+
+
+func _on_language_changed(_language: StringName) -> void:
+	_apply_language()
+
+
 func _configure_gamepad_focus() -> void:
 	_focus_controls.clear()
-	# Keep the explicit focus chain in the same order as the visible VBox.
-	# M3.3 accidentally inserted Continue before New Game here, so moving
-	# up/down skipped Continue even though the button was enabled.
 	_focus_controls.append(new_game_button)
 	if not continue_button.disabled:
 		_focus_controls.append(continue_button)

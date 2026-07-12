@@ -1,4 +1,5 @@
 extends Node2D
+# gdlint: disable=max-line-length
 
 const WORLD_SIZE := Vector2(1600.0, 720.0)
 const PLATFORM_COLOR := Color(0.29, 0.23, 0.53, 1.0)
@@ -17,17 +18,19 @@ const DEATH_PROMPT_DELAY := 1.10
 const SAVE_INDICATOR_DURATION := 1.35
 const TEST_LEVEL_ID := &"test_room_m3"
 const START_CHECKPOINT_ID := &"test_room_start"
+const SECTION_STATE_KEY := "section_state"
 
 var debug_refresh_timer: float = 0.0
 var recovery_count: int = 0
 var death_count: int = 0
 var awaiting_respawn: bool = false
 var death_prompt_timer: float = 0.0
-var last_damage_text: String = "NO DAMAGE"
+var last_damage_text: String = ""
 var current_checkpoint_id: StringName = START_CHECKPOINT_ID
 var current_checkpoint_position: Vector2 = Vector2.ZERO
 var checkpoint_snapshot: Dictionary = {}
 var save_indicator_timer: float = 0.0
+var section_score: int = 0
 
 @onready var world_geometry: Node2D = %WorldGeometry
 @onready var projectiles: Node2D = %Projectiles
@@ -41,6 +44,11 @@ var save_indicator_timer: float = 0.0
 @onready var reload_progress: ProgressBar = %ReloadProgress
 @onready var target_status_label: Label = %TargetStatusLabel
 @onready var device_label: Label = %DeviceLabel
+@onready var title_label: Label = $UI/HeaderPanel/Title
+@onready var controls_label: Label = $UI/HeaderPanel/Controls
+@onready var health_title_label: Label = $UI/HealthPanel/HealthTitle
+@onready var checkpoint_title_label: Label = $UI/CheckpointPanel/CheckpointTitle
+@onready var death_title_label: Label = $UI/DeathOverlay/DeathPanel/DeathTitle
 @onready var health: HealthComponent = player.get_health_component()
 @onready var health_bar: ProgressBar = %HealthBar
 @onready var health_value_label: Label = %HealthValueLabel
@@ -51,7 +59,14 @@ var save_indicator_timer: float = 0.0
 @onready var death_count_label: Label = %DeathCountLabel
 @onready var respawn_prompt: Label = %RespawnPrompt
 @onready var pause_menu: PauseMenu = %PauseMenu
+@onready var checkpoint_state_registry: CheckpointStateRegistry = %CheckpointStateRegistry
+@onready var section_state_label: Label = %SectionStateLabel
 @onready var echo_nodes: Array[EchoNode] = [%FarEchoNode]
+@onready var checkpoint_shards: Array[CheckpointShard] = [
+	%CheckpointShardA,
+	%CheckpointShardB,
+]
+@onready var checkpoint_toggles: Array[CheckpointToggle] = [%SectionToggle]
 @onready var targets: Array[TargetDummy] = [
 	%TargetA,
 	%TargetB,
@@ -66,14 +81,21 @@ func _ready() -> void:
 	back_button.release_focus()
 	back_button.pressed.connect(SceneRouter.show_main_menu)
 	InputDeviceManager.active_device_changed.connect(_on_active_device_changed)
+	LocalizationManager.language_changed.connect(_on_language_changed)
 	player.player_damaged.connect(_on_player_damaged)
 	player.player_died.connect(_on_player_died)
 	health.health_changed.connect(_on_health_changed)
 	for echo_node in echo_nodes:
 		echo_node.synchronization_requested.connect(_on_echo_node_synchronization_requested)
+	checkpoint_state_registry.register_tree(self)
+	for shard in checkpoint_shards:
+		shard.collected.connect(_on_checkpoint_shard_collected)
+	for checkpoint_toggle in checkpoint_toggles:
+		checkpoint_toggle.state_changed.connect(_on_checkpoint_toggle_state_changed)
 	pause_menu.resume_requested.connect(_on_pause_resume_requested)
 	pause_menu.restart_checkpoint_requested.connect(_on_pause_restart_requested)
 	pause_menu.exit_to_menu_requested.connect(_on_pause_exit_to_menu_requested)
+	_apply_language()
 	_on_active_device_changed(InputDeviceManager.active_device)
 	_load_or_create_checkpoint()
 
@@ -87,6 +109,7 @@ func _process(delta: float) -> void:
 		_refresh_target_status()
 		_refresh_health_debug()
 		_refresh_checkpoint_status()
+		_refresh_section_state_status()
 
 	if save_indicator_timer > 0.0:
 		save_indicator_timer = maxf(save_indicator_timer - delta, 0.0)
@@ -159,63 +182,39 @@ func _on_pause_exit_to_menu_requested() -> void:
 
 func _refresh_movement_debug() -> void:
 	var debug := player.get_debug_snapshot()
-	movement_debug_label.text = (
-		(
-			"MOVE   %s\n"
-			+ "VX     %7.1f\n"
-			+ "VY     %7.1f\n"
-			+ "FLOOR  %s\n"
-			+ "CROUCH %s\n"
-			+ "STAND  %s\n"
-			+ "COVER  %s\n"
-			+ "COYOTE %.3f\n"
-			+ "BUFFER %.3f | REC %d\n"
-			+ "KEY    L%d R%d J%d | G %.2f\n"
-			+ "JUMP   %s"
-		)
-		% [
-			debug["state"],
-			debug["velocity_x"],
-			debug["velocity_y"],
-			"YES" if debug["grounded"] else "NO",
-			"YES" if debug["crouching"] else "NO",
-			"YES" if debug["can_stand"] else "BLOCKED",
-			"YES" if debug["low_cover"] else "NO",
-			debug["coyote"],
-			debug["buffer"],
-			recovery_count,
-			1 if debug["keyboard_left"] else 0,
-			1 if debug["keyboard_right"] else 0,
-			1 if debug["keyboard_jump"] else 0,
-			debug["keyboard_grace"],
-			debug["jump_source"],
-		]
-	)
+	movement_debug_label.text = LocalizationManager.format_text(&"test.move_debug", [
+		LocalizationManager.token(String(debug["state"])),
+		debug["velocity_x"],
+		debug["velocity_y"],
+		LocalizationManager.text(&"token.yes") if debug["grounded"] else LocalizationManager.text(&"token.no"),
+		LocalizationManager.text(&"token.yes") if debug["crouching"] else LocalizationManager.text(&"token.no"),
+		LocalizationManager.text(&"token.yes") if debug["can_stand"] else LocalizationManager.text(&"token.blocked"),
+		LocalizationManager.text(&"token.yes") if debug["low_cover"] else LocalizationManager.text(&"token.no"),
+		debug["coyote"],
+		debug["buffer"],
+		recovery_count,
+		1 if debug["keyboard_left"] else 0,
+		1 if debug["keyboard_right"] else 0,
+		1 if debug["keyboard_jump"] else 0,
+		debug["keyboard_grace"],
+		LocalizationManager.token(String(debug["jump_source"])),
+	])
 
 
 func _refresh_weapon_debug() -> void:
 	var debug := weapon.get_debug_snapshot()
-	weapon_debug_label.text = (
-		(
-			"%s\n"
-			+ "AMMO   %02d / %02d\n"
-			+ "STATE  %s\n"
-			+ "INPUT  %s %.2f\n"
-			+ "SENS   %d%%\n"
-			+ "AIM    %+.2f %+.2f"
-		)
-		% [
-			debug["weapon"],
-			debug["ammo"],
-			debug["magazine"],
-			"RELOAD" if debug["reloading"] else debug["status"],
-			String(debug["aim_source"]).to_upper(),
-			debug["aim_strength"],
-			roundi(float(debug["aim_sensitivity"]) * 100.0),
-			debug["aim_x"],
-			debug["aim_y"],
-		]
-	)
+	var weapon_status := LocalizationManager.text(&"token.reload") if debug["reloading"] else LocalizationManager.token(String(debug["status"]))
+	weapon_debug_label.text = LocalizationManager.format_text(&"test.weapon_debug", [
+		debug["weapon"],
+		debug["ammo"],
+		debug["magazine"],
+		weapon_status,
+		LocalizationManager.token(String(debug["aim_source"])),
+		debug["aim_strength"],
+		roundi(float(debug["aim_sensitivity"]) * 100.0),
+		debug["aim_x"],
+		debug["aim_y"],
+	])
 	reload_progress.visible = debug["reloading"]
 	reload_progress.value = debug["reload_progress"] * 100.0
 
@@ -225,13 +224,10 @@ func _refresh_target_status() -> void:
 	for target in targets:
 		if not target.is_disabled:
 			active_count += 1
-	target_status_label.text = (
-		"TARGETS ACTIVE: %d / %d"
-		% [
-			active_count,
-			targets.size(),
-		]
-	)
+	target_status_label.text = LocalizationManager.format_text(&"test.targets_active", [
+		active_count,
+		targets.size(),
+	])
 
 
 func _refresh_health_debug() -> void:
@@ -242,22 +238,74 @@ func _refresh_health_debug() -> void:
 		roundi(health.maximum_health),
 	]
 
-	var state_text := "READY"
+	var state_text := LocalizationManager.text(&"test.health_ready")
 	if player.is_dead:
-		state_text = "DEAD"
+		state_text = LocalizationManager.text(&"test.health_dead")
 	elif health.is_invulnerable():
-		state_text = "INVULN %.2f" % health.invulnerability_timer
+		state_text = LocalizationManager.format_text(&"test.health_invuln", [health.invulnerability_timer])
 	elif player.hitstun_timer > 0.0:
-		state_text = "HIT-STUN %.2f" % player.hitstun_timer
+		state_text = LocalizationManager.format_text(&"test.health_hitstun", [player.hitstun_timer])
 	health_state_label.text = "%s | %s" % [state_text, last_damage_text]
 
 
 func _refresh_checkpoint_status() -> void:
-	checkpoint_status_label.text = "CHECKPOINT: %s\nSLOT: %s | AMMO SNAPSHOT: %02d" % [
+	checkpoint_status_label.text = LocalizationManager.format_text(&"test.checkpoint_status", [
 		String(current_checkpoint_id).to_upper(),
 		String(AppState.active_slot_id),
 		int(checkpoint_snapshot.get("magazine_ammo", weapon.magazine_ammo)),
-	]
+		int(checkpoint_snapshot.get("score_snapshot", section_score)),
+	])
+
+
+func _refresh_section_state_status() -> void:
+	var collected_count := 0
+	for shard in checkpoint_shards:
+		if shard.is_collected:
+			collected_count += 1
+
+	var saved_section_state := _get_saved_section_state()
+	var saved_collected_count := 0
+	for shard in checkpoint_shards:
+		var shard_state_variant = saved_section_state.get(
+			String(shard.get_checkpoint_state_id()),
+			{}
+		)
+		if shard_state_variant is Dictionary and bool(
+			(shard_state_variant as Dictionary).get("collected", false)
+		):
+			saved_collected_count += 1
+
+	var toggle_text := LocalizationManager.text(&"token.off")
+	if not checkpoint_toggles.is_empty() and checkpoint_toggles[0].is_active:
+		toggle_text = LocalizationManager.text(&"token.on")
+	var saved_toggle_text := LocalizationManager.text(&"token.off")
+	if not checkpoint_toggles.is_empty():
+		var toggle_state_variant = saved_section_state.get(
+			String(checkpoint_toggles[0].get_checkpoint_state_id()),
+			{}
+		)
+		if toggle_state_variant is Dictionary and bool(
+			(toggle_state_variant as Dictionary).get("active", false)
+		):
+			saved_toggle_text = LocalizationManager.text(&"token.on")
+
+	section_state_label.text = LocalizationManager.format_text(&"test.live_state", [
+		section_score,
+		collected_count,
+		checkpoint_shards.size(),
+		toggle_text,
+		int(checkpoint_snapshot.get("score_snapshot", 0)),
+		saved_collected_count,
+		checkpoint_shards.size(),
+		saved_toggle_text,
+	])
+
+
+func _get_saved_section_state() -> Dictionary:
+	var state_variant = checkpoint_snapshot.get(SECTION_STATE_KEY, {})
+	if state_variant is Dictionary:
+		return state_variant as Dictionary
+	return {}
 
 
 func _recover_player(reason: String) -> void:
@@ -275,7 +323,7 @@ func _load_or_create_checkpoint() -> void:
 			current_checkpoint_position
 		)
 		_apply_checkpoint_snapshot(false)
-		_show_save_indicator("LOCAL SAVE FAILED", false)
+		_show_save_indicator(&"test.local_save_failed", false)
 		return
 
 	var saved_snapshot := SaveManager.get_checkpoint_snapshot(
@@ -293,7 +341,7 @@ func _load_or_create_checkpoint() -> void:
 	current_checkpoint_position = _get_snapshot_position(checkpoint_snapshot)
 	_apply_checkpoint_snapshot(false)
 	_set_active_echo_node(current_checkpoint_id)
-	_show_save_indicator("LOCAL CHECKPOINT LOADED", true)
+	_show_save_indicator(&"test.local_loaded", true)
 
 
 func _commit_start_checkpoint() -> void:
@@ -309,9 +357,9 @@ func _commit_start_checkpoint() -> void:
 		TEST_LEVEL_ID,
 		checkpoint_snapshot
 	):
-		_show_save_indicator("START CHECKPOINT SAVED", true)
+		_show_save_indicator(&"test.start_saved", true)
 	else:
-		_show_save_indicator("LOCAL SAVE FAILED", false)
+		_show_save_indicator(&"test.local_save_failed", false)
 
 
 func _on_echo_node_synchronization_requested(echo_node: EchoNode) -> void:
@@ -321,7 +369,7 @@ func _on_echo_node_synchronization_requested(echo_node: EchoNode) -> void:
 	weapon.suppress_next_reload_input()
 	player.velocity = Vector2.ZERO
 	health.restore_full()
-	last_damage_text = "ECHO RESTORE"
+	last_damage_text = LocalizationManager.text(&"test.echo_restore")
 
 	var next_snapshot := _build_checkpoint_snapshot(
 		echo_node.checkpoint_id,
@@ -332,7 +380,7 @@ func _on_echo_node_synchronization_requested(echo_node: EchoNode) -> void:
 		TEST_LEVEL_ID,
 		next_snapshot
 	):
-		_show_save_indicator("LOCAL SAVE FAILED", false)
+		_show_save_indicator(&"test.local_save_failed", false)
 		_refresh_health_debug()
 		return
 
@@ -340,9 +388,10 @@ func _on_echo_node_synchronization_requested(echo_node: EchoNode) -> void:
 	current_checkpoint_id = echo_node.checkpoint_id
 	current_checkpoint_position = echo_node.get_respawn_position()
 	_set_active_echo_node(current_checkpoint_id)
-	_show_save_indicator("ECHO NODE SYNCHRONIZED", true)
+	_show_save_indicator(&"test.echo_synchronized", true)
 	_refresh_health_debug()
 	_refresh_checkpoint_status()
+	_refresh_section_state_status()
 
 
 func _build_checkpoint_snapshot(
@@ -357,7 +406,9 @@ func _build_checkpoint_snapshot(
 		"maximum_health": health.maximum_health,
 		"weapon_id": String(weapon.definition.weapon_id),
 		"magazine_ammo": weapon.magazine_ammo,
-		"score_snapshot": 0,
+		"score_snapshot": section_score,
+		"section_state_version": 1,
+		SECTION_STATE_KEY: checkpoint_state_registry.capture_snapshot(),
 	}
 
 
@@ -374,6 +425,8 @@ func _apply_checkpoint_snapshot(is_respawn: bool) -> void:
 	death_overlay.visible = false
 	respawn_prompt.visible = false
 	_reset_section_objects()
+	section_score = int(checkpoint_snapshot.get("score_snapshot", 0))
+	checkpoint_state_registry.restore_snapshot(_get_saved_section_state())
 
 	var respawn_position := _get_snapshot_position(checkpoint_snapshot)
 	current_checkpoint_position = respawn_position
@@ -394,6 +447,7 @@ func _apply_checkpoint_snapshot(is_respawn: bool) -> void:
 	player_camera.reset_to_target()
 	_refresh_health_debug()
 	_refresh_checkpoint_status()
+	_refresh_section_state_status()
 
 
 func _reload_checkpoint(is_respawn: bool) -> void:
@@ -404,10 +458,10 @@ func _reload_checkpoint(is_respawn: bool) -> void:
 		)
 		current_checkpoint_id = START_CHECKPOINT_ID
 
-	last_damage_text = "CHECKPOINT RESTORED"
+	last_damage_text = LocalizationManager.text(&"test.checkpoint_restored")
 	_apply_checkpoint_snapshot(is_respawn)
 	_set_active_echo_node(current_checkpoint_id)
-	_show_save_indicator("CHECKPOINT RESTORED", true)
+	_show_save_indicator(&"test.checkpoint_restored", true)
 
 
 func _reset_section_objects() -> void:
@@ -422,8 +476,8 @@ func _set_active_echo_node(checkpoint_id: StringName) -> void:
 		echo_node.set_synchronized(echo_node.checkpoint_id == checkpoint_id)
 
 
-func _show_save_indicator(message: String, success: bool) -> void:
-	save_indicator.text = message
+func _show_save_indicator(message_key: StringName, success: bool) -> void:
+	save_indicator.text = LocalizationManager.text(message_key)
 	save_indicator.add_theme_color_override(
 		"font_color",
 		Color(0.53, 1.0, 0.91, 1.0) if success else Color(1.0, 0.42, 0.38, 1.0)
@@ -432,12 +486,26 @@ func _show_save_indicator(message: String, success: bool) -> void:
 	save_indicator_timer = SAVE_INDICATOR_DURATION
 
 
+func _on_checkpoint_shard_collected(shard: CheckpointShard, point_value: int) -> void:
+	section_score += point_value
+	last_damage_text = "+%d %s" % [point_value, LocalizationManager.token(shard.display_name)]
+	_refresh_section_state_status()
+
+
+func _on_checkpoint_toggle_state_changed(
+	_checkpoint_toggle: CheckpointToggle,
+	_is_active: bool
+) -> void:
+	weapon.suppress_next_reload_input()
+	_refresh_section_state_status()
+
+
 func _on_health_changed(_current_health: float, _maximum_health: float) -> void:
 	_refresh_health_debug()
 
 
 func _on_player_damaged(packet: DamagePacket, final_amount: float) -> void:
-	last_damage_text = "-%d %s" % [roundi(final_amount), String(packet.source_id).to_upper()]
+	last_damage_text = "-%d %s" % [roundi(final_amount), LocalizationManager.token(String(packet.source_id))]
 	_refresh_health_debug()
 
 
@@ -445,7 +513,7 @@ func _on_player_died(_packet: DamagePacket) -> void:
 	death_count += 1
 	awaiting_respawn = true
 	death_prompt_timer = DEATH_PROMPT_DELAY
-	death_count_label.text = "DEATHS: %d" % death_count
+	death_count_label.text = LocalizationManager.format_text(&"test.deaths", [death_count])
 	respawn_prompt.visible = false
 	death_overlay.visible = true
 
@@ -457,17 +525,35 @@ func _respawn_player() -> void:
 func _on_active_device_changed(device_name: StringName) -> void:
 	for echo_node in echo_nodes:
 		echo_node.refresh_prompt_for_device(device_name)
+	for checkpoint_toggle in checkpoint_toggles:
+		checkpoint_toggle.refresh_prompt_for_device(device_name)
+	device_label.text = LocalizationManager.text(
+		&"test.device_gamepad" if device_name == &"gamepad" else &"test.device_keyboard"
+	)
 
-	if device_name == &"gamepad":
-		device_label.text = (
-			"GAMEPAD: LEFT STICK MOVE/DOWN CROUCH | A JUMP | Y RELOAD/SYNC | "
-			+ "RIGHT STICK AIM | RT/X FIRE"
-		)
-	else:
-		device_label.text = (
-			"KEYBOARD/MOUSE: A/D MOVE | S/DOWN CROUCH | SPACE/W/UP JUMP | "
-			+ "F SYNC | MOUSE AIM | LMB/J FIRE | R RELOAD"
-		)
+
+func _on_language_changed(_language: StringName) -> void:
+	_apply_language()
+
+
+func _apply_language() -> void:
+	title_label.text = LocalizationManager.text(&"test.title")
+	controls_label.text = LocalizationManager.text(&"test.instructions")
+	health_title_label.text = LocalizationManager.text(&"test.health_title")
+	checkpoint_title_label.text = LocalizationManager.text(&"test.recovery_title")
+	back_button.text = LocalizationManager.text(&"test.back")
+	death_title_label.text = LocalizationManager.text(&"test.system_failure")
+	death_count_label.text = LocalizationManager.format_text(&"test.deaths", [death_count])
+	respawn_prompt.text = LocalizationManager.text(&"test.respawn")
+	if last_damage_text.is_empty():
+		last_damage_text = LocalizationManager.text(&"test.no_damage")
+	_on_active_device_changed(InputDeviceManager.active_device)
+	_refresh_movement_debug()
+	_refresh_weapon_debug()
+	_refresh_target_status()
+	_refresh_health_debug()
+	_refresh_checkpoint_status()
+	_refresh_section_state_status()
 
 
 func _build_test_geometry() -> void:
@@ -481,19 +567,19 @@ func _build_test_geometry() -> void:
 
 	# Solid steps collide from every side. They cannot be crossed or jumped through.
 	_add_solid("FirstSolidStep", Vector2(535.0, 600.0), Vector2(120.0, 40.0))
-	_add_test_label("SOLID STEP", Vector2(475.0, 548.0), Vector2(120.0, 20.0), PLATFORM_EDGE_COLOR)
+	_add_test_label(LocalizationManager.text(&"test.solid_step"), Vector2(475.0, 548.0), Vector2(120.0, 20.0), PLATFORM_EDGE_COLOR)
 
 	# One-way platforms are deliberately thin. Rin may jump through them from below
 	# and land on their top surface, but they must never look like thick solid blocks.
 	_add_one_way_platform("GapLeft", Vector2(760.0, 500.0), 150.0)
 	_add_test_label(
-		"ONE-WAY PLATFORM\nJUMP THROUGH FROM BELOW",
+		LocalizationManager.text(&"test.one_way"),
 		Vector2(675.0, 454.0),
 		Vector2(170.0, 36.0),
 		ONE_WAY_EDGE_COLOR
 	)
 	_add_solid("MiddleSolidBlock", Vector2(945.0, 575.0), Vector2(100.0, 90.0))
-	_add_test_label("SOLID BLOCK", Vector2(895.0, 510.0), Vector2(100.0, 20.0), PLATFORM_EDGE_COLOR)
+	_add_test_label(LocalizationManager.text(&"test.solid_block"), Vector2(895.0, 510.0), Vector2(100.0, 20.0), PLATFORM_EDGE_COLOR)
 	_add_one_way_platform("HighPlatformA", Vector2(1080.0, 465.0), 190.0)
 	_add_one_way_platform("HighPlatformB", Vector2(1300.0, 390.0), 170.0)
 	_add_one_way_platform("FinishPlatform", Vector2(1500.0, 520.0), 170.0)
@@ -560,7 +646,7 @@ func _add_damage_zone(node_name: String, center: Vector2, size: Vector2) -> void
 	var label := Label.new()
 	label.position = Vector2(-70.0, -38.0)
 	label.size = Vector2(140.0, 30.0)
-	label.text = "DAMAGE PAD: 12 HP\n0.75 s INVULNERABILITY"
+	label.text = LocalizationManager.text(&"test.damage_pad")
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.add_theme_font_size_override("font_size", 8)
 	label.add_theme_color_override("font_color", HAZARD_EDGE_COLOR)
@@ -582,7 +668,7 @@ func _add_low_cover(node_name: String, center: Vector2, size: Vector2) -> void:
 	var label := Label.new()
 	label.position = Vector2(-size.x * 0.5, -size.y * 0.5 - 30.0)
 	label.size = Vector2(size.x, 28.0)
-	label.text = "LOW COVER\nPASS BEHIND"
+	label.text = LocalizationManager.text(&"test.low_cover")
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.add_theme_font_size_override("font_size", 8)
 	label.add_theme_color_override("font_color", COVER_EDGE_COLOR)

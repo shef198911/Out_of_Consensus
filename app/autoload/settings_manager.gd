@@ -10,6 +10,7 @@ var settings: Dictionary = {
     "fullscreen": false,
     "reduced_shake": false,
     "low_vfx": false,
+    "language": "ru",
 }
 
 func _ready() -> void:
@@ -68,4 +69,15 @@ func get_controller_aim_sensitivity() -> float:
 
 func set_controller_aim_sensitivity(value: float) -> void:
     settings["controller_aim_sensitivity"] = clampf(value, 0.2, 1.5)
+    save_settings()
+
+func get_language() -> StringName:
+    var language := StringName(String(settings.get("language", "ru")))
+    if language != &"ru" and language != &"en":
+        return &"ru"
+    return language
+
+func set_language(language: StringName) -> void:
+    var sanitized := language if language == &"ru" or language == &"en" else &"ru"
+    settings["language"] = String(sanitized)
     save_settings()

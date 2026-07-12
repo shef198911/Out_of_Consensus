@@ -1,5 +1,47 @@
 # Changelog
 
+## 0.3.5.2-m3-custom-language-selector-hotfix — 2026-07-12
+
+- Recorded the second language-selector test: the native popup opened, but gamepad selection and B/Circle did not work inside it.
+- Replaced the native OptionButton popup with an in-scene bilingual selector containing ordinary Russian and English buttons.
+- Added deterministic gamepad/keyboard focus between both language choices.
+- Gamepad A/Enter selects the focused language through normal Button handling.
+- B/Circle or Escape closes the selector first; another press returns from Settings to Main Menu.
+- Mouse selection, saved language persistence, save slots, checkpoints and gameplay data remain unchanged.
+- M3.5 remains open until switching, persistence and navigation are owner-verified.
+
+## 0.3.5.1-m3-language-selector-hotfix — 2026-07-12
+
+- Recorded the failed first M3.5 owner test: the language row displayed Russian, but the selector did not open through gamepad confirmation and the language could not be changed.
+- Added explicit OptionButton popup opening for gamepad A / UI accept instead of emitting a plain Button `pressed` signal.
+- Added direct left/right language cycling while the language control is focused.
+- B/Circle now closes the open language popup first; a second press returns to the main menu.
+- Kept mouse selection, saved settings, save slots, checkpoints and gameplay behavior unchanged.
+- M3.5 remains open until Russian/English switching and persistence are retested.
+
+## 0.3.5-m3-bilingual-ui — 2026-07-12
+
+- Recorded the owner report that M3.4 checkpoint section-state behavior works; M3.4 push remains pending.
+- Added a local LocalizationManager with Russian and English dictionaries.
+- Added Russian as the default language for installations whose existing settings file has no language field.
+- Added a saved Russian/English selector to Settings.
+- Localized Main Menu, Settings, save slots, empty-shell screen, pause menu and boot diagnostics.
+- Localized test-room HUD, controls, death/respawn messages, checkpoint feedback and geometry labels.
+- Localized Echo Node, section latch and checkpoint Shard prompts/status labels.
+- Kept save-slot files, checkpoint schema, gameplay behavior and Web3/Unichain state unchanged.
+
+## 0.3.4-m3-checkpoint-section-state — 2026-07-12
+
+- Recorded M3.3.1 and M3.3.2 as owner-accepted and pushed in commit `c1da2f9`.
+- Added a reusable `CheckpointStateRegistry` with stable object IDs and deterministic capture/restore APIs.
+- Added two prototype Consensus Shards whose collected state is stored inside the active Echo Node snapshot.
+- Added a prototype section latch whose ON/OFF state is stored inside the same checkpoint snapshot.
+- Added section score to the snapshot so collecting an ordinary Shard after a checkpoint and then dying cannot duplicate net score.
+- Checkpoint death, F9 and Pause -> Restart now restore player state, section score, Shards and latch state together.
+- Older M3.2/M3.3 snapshots without `section_state` remain loadable and use authored defaults until the next Echo synchronization.
+- Added live-versus-checkpoint state diagnostics to the test-room HUD.
+- Kept three local save slots, pause behavior, save checksum protection and all Web3/Unichain systems unchanged.
+
 ## 0.3.3.2-m3-save-slots-back-hotfix — 2026-07-12
 
 - Recorded the second M3.3 owner test: Continue focus navigation now works correctly.
@@ -8,6 +50,7 @@
 - Added a direct physical gamepad button-index 1 fallback for B/Circle alongside `ui_cancel`.
 - Preserved Escape, mouse Back, gamepad A, slot data, checkpoint loading and pause behavior.
 - M3.3 remains open until this hotfix and the remaining Slot 3, overwrite and pause checks are accepted.
+- Owner confirmed the B/Circle fix and pushed M3.3/M3.3.1/M3.3.2 in commit `c1da2f9`.
 
 ## 0.3.3-m3-save-slots-pause — 2026-07-12
 

@@ -76,7 +76,7 @@ Status: accepted and pushed to GitHub by the owner on 2026-07-12.
 
 ## M3.3 — Three save slots and pause checkpoint restart
 
-Status: owner tests confirm independent Slot 1/2 loading and corrected Continue navigation; slot-screen B/Circle still requires the M3.3.2 retest.
+Status: implementation and hotfixes were pushed in commit `c1da2f9`; Slot 1/2 loading, Continue navigation and slot-screen B/Circle are accepted. Final M3.3 acceptance still requires Slot 3/overwrite and pause/restart verification.
 
 - [x] Three independent local campaign slot IDs.
 - [x] New Game slot-selection screen.
@@ -92,7 +92,7 @@ Status: owner tests confirm independent Slot 1/2 loading and corrected Continue 
 - [x] Owner confirmed Continue remains selectable after moving up/down in the main menu.
 - [ ] Owner verifies Slot 3 and overwrite protection.
 - [ ] Owner verifies pause and restart on keyboard and gamepad.
-- [ ] M3.3 commit and push after successful verification.
+- [x] M3.3 implementation and hotfixes pushed by the owner in commit `c1da2f9`.
 
 ## M3.3.1 — Continue focus-chain hotfix
 
@@ -103,18 +103,16 @@ Status: accepted by the owner; Continue no longer gets skipped.
 - [x] Continue remains the default focus when any valid slot exists.
 - [x] Existing slot files and pause/gameplay code are unchanged.
 - [x] Owner confirmed Continue no longer gets skipped.
-- [ ] Hotfix is included in the final M3.3 push after all checks pass.
-
-## Next planned block
-
-M3.4 adds deterministic checkpoint-aware state for section objects before the Silent Relay blockout begins.
+- [x] Hotfix included in owner push commit `c1da2f9`.
 
 ## M3.3.2 — Save-slot B/Circle back hotfix
+
+Status: accepted and pushed by the owner in commit `c1da2f9`.
 
 ### Second M3.3 owner test
 
 - [x] Main-menu Continue focus-chain hotfix works correctly.
-- [ ] In the Continue slot screen, B/Circle failed to return to the main menu.
+- [x] Original defect reproduced: B/Circle failed to return from the Continue slot screen.
 
 ### Implemented in 0.3.3.2-m3-save-slots-back-hotfix
 
@@ -124,11 +122,82 @@ M3.4 adds deterministic checkpoint-aware state for section objects before the Si
 - [x] Kept mouse Back and slot selection behavior unchanged.
 - [x] Kept all save files and checkpoint snapshots unchanged.
 
-### Owner verification required
+### Owner verification completed
 
-- [ ] Open Continue, focus Slot 1, Slot 2, Slot 3 and Back, and press B/Circle from each position.
-- [ ] Every B/Circle press returns directly to the main menu.
-- [ ] Escape and mouse Back still work.
-- [ ] Gamepad A still opens valid slots.
-- [ ] No red errors appear.
+- [x] B/Circle tested in the Continue slot screen.
+- [x] B/Circle returns directly to the main menu.
+- [x] Escape and mouse Back still work.
+- [x] Gamepad A still opens valid slots.
+- [x] No red errors reported in the accepted hotfix test.
 
+## M3.4 — Deterministic checkpoint state for section objects
+
+Status: owner reported the M3.4 behavior working in Godot 4.7; commit and push remain pending.
+
+- [x] Reusable registry discovers checkpoint-aware objects by stable ID.
+- [x] Checkpoint snapshots store a versioned `section_state` dictionary.
+- [x] Two ordinary prototype Shards expose captured/collected state.
+- [x] Prototype section latch exposes captured ON/OFF state.
+- [x] Section score is captured with Shards and restored with the checkpoint.
+- [x] Death, F9 and Pause -> Restart use the same deterministic restore path.
+- [x] Existing snapshots without section state fall back to authored defaults.
+- [x] Live and saved object states are visible in the test-room HUD.
+- [x] Owner verifies Shard A and latch state persist when captured at the Echo Node.
+- [x] Owner verifies Shard B and post-checkpoint latch changes revert after F9/death.
+- [x] Owner verifies room re-entry and Continue restore the same section snapshot.
+- [x] Owner verifies no score duplication after repeated collect -> death -> collect loops.
+- [x] Owner verifies existing movement, combat, slots, pause and B/Circle behavior.
+- [x] Owner reported M3.4 working.
+- [ ] M3.4/M3.5 commit and push after localization verification.
+
+
+## M3.5 — Russian and English interface
+
+Status: two owner tests exposed native OptionButton popup failures; M3.5.2 custom selector implemented, owner retest pending.
+
+- [x] Added Russian and English runtime dictionaries.
+- [x] Russian is the default when an existing settings file has no language value.
+- [x] Added a saved language selector to Settings.
+- [x] Localized current menus, save-slot summaries and pause controls.
+- [x] Localized test-room HUD, control hints and checkpoint messages.
+- [x] Localized Echo Node, checkpoint Shards and the section latch.
+- [x] Kept save files and checkpoint schema compatible.
+- [ ] Owner retests Russian -> English -> Russian after M3.5.2 and confirms immediate menu updates.
+- [ ] Owner restarts the game and confirms the selected language persists.
+- [ ] Owner verifies menus, slot navigation, B/Circle, pause and gameplay still work.
+- [ ] Commit and push after successful verification.
+
+## M3.5.1 — Language selector hotfix
+
+Status: second owner test failed; the native popup opened, but language selection and B/Circle did not work.
+
+- [x] Reproduced the first M3.5 report: the language row stayed on Russian and no selection popup appeared through gamepad A.
+- [x] Added explicit OptionButton popup opening for gamepad A and `ui_accept`.
+- [x] Added left/right cycling while the language selector is focused.
+- [x] B/Circle closes the popup before leaving Settings.
+- [x] Mouse behavior and saved settings remain unchanged.
+- [x] Owner confirmed the native popup opens.
+- [ ] Owner could not select Russian/English inside the native popup.
+- [ ] Owner reported B/Circle did not close the native popup or return.
+- [ ] M3.5.1 is superseded by M3.5.2.
+
+## M3.5.2 — Custom in-scene language selector hotfix
+
+Status: implemented; owner verification pending in Godot 4.7.
+
+- [x] Replaced OptionButton with an ordinary Settings language button.
+- [x] Added an in-scene modal selector with separate Russian and English buttons.
+- [x] Added cyclic focus between both language buttons.
+- [x] A/Enter selects the focused language.
+- [x] B/Circle or Escape closes the selector before leaving Settings.
+- [x] Language persistence and all save/checkpoint formats remain unchanged.
+- [ ] Owner selects English and confirms immediate interface update.
+- [ ] Owner switches back to Russian and confirms immediate interface update.
+- [ ] Owner confirms B/Circle closes the selector and then returns from Settings.
+- [ ] Owner restarts the game and confirms the chosen language persists.
+- [ ] Owner confirms no red errors and existing controls still work.
+- [ ] Commit and push after successful verification.
+
+## Next planned block
+
+After M3.5 acceptance, M4 begins the Silent Relay vertical-slice blockout.

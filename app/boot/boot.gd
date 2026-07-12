@@ -12,9 +12,9 @@ func _ready() -> void:
     SceneRouter.show_main_menu()
 
 func _refresh_debug_label() -> void:
-    debug_label.text = "M3.3 DEBUG\nAutoloads: %d/%d\nWeb3: OFF" % [
+    debug_label.text = LocalizationManager.format_text(&"boot.debug", [
         AppState.initialized_services.size(),
         AppState.EXPECTED_AUTOLOAD_COUNT,
-    ]
+    ])
     if not AppState.all_required_services_ready():
         push_warning("Not all required Autoload services are ready")

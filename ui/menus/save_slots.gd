@@ -8,6 +8,8 @@ var slot_ids: Array[StringName] = []
 var focus_controls: Array[Control] = []
 var armed_overwrite_slot: StringName = &""
 var overwrite_timer: float = 0.0
+var status_key: StringName = &"slots.select"
+var status_args: Array = []
 
 @onready var title_label: Label = %TitleLabel
 @onready var mode_label: Label = %ModeLabel
@@ -19,19 +21,11 @@ func _ready() -> void:
 	slot_buttons = [%Slot1Button, %Slot2Button, %Slot3Button]
 	slot_labels = [%Slot1Summary, %Slot2Summary, %Slot3Summary]
 	slot_ids = SaveManager.get_slot_ids()
-
 	for index in range(slot_buttons.size()):
 		slot_buttons[index].pressed.connect(_on_slot_pressed.bind(slot_ids[index]))
 	back_button.pressed.connect(SceneRouter.show_main_menu)
-
-	if AppState.slot_selection_mode == &"new_game":
-		title_label.text = "SELECT SLOT FOR NEW GAME"
-		mode_label.text = "Empty slots start immediately. Occupied slots require a second press."
-	else:
-		title_label.text = "CONTINUE CAMPAIGN"
-		mode_label.text = "Choose one of the independent local campaign slots."
-
-	_refresh_slots()
+	LocalizationManager.language_changed.connect(_on_language_changed)
+	_apply_language()
 	_configure_focus()
 	call_deferred("_grab_default_focus")
 
@@ -43,14 +37,12 @@ func _process(delta: float) -> void:
 	if overwrite_timer > 0.0:
 		return
 	armed_overwrite_slot = &""
-	status_label.text = "Overwrite confirmation expired."
+	_set_status(&"slots.expired")
 	_refresh_slots()
 	_configure_focus()
 
 
 func _input(event: InputEvent) -> void:
-	# Handle cancel before focused slot buttons can consume the GUI event.
-	# Keep a direct B/Circle fallback because controller mappings may differ.
 	if _is_cancel_event(event):
 		get_viewport().set_input_as_handled()
 		SceneRouter.show_main_menu()
@@ -61,6 +53,28 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
+func _apply_language() -> void:
+	if AppState.slot_selection_mode == &"new_game":
+		title_label.text = LocalizationManager.text(&"slots.new_title")
+		mode_label.text = LocalizationManager.text(&"slots.new_mode")
+	else:
+		title_label.text = LocalizationManager.text(&"slots.continue_title")
+		mode_label.text = LocalizationManager.text(&"slots.continue_mode")
+	back_button.text = LocalizationManager.text(&"slots.back")
+	status_label.text = LocalizationManager.format_text(status_key, status_args)
+	_refresh_slots()
+
+
+func _on_language_changed(_language: StringName) -> void:
+	_apply_language()
+
+
+func _set_status(key: StringName, args: Array = []) -> void:
+	status_key = key
+	status_args = args
+	status_label.text = LocalizationManager.format_text(key, args)
+
+
 func _refresh_slots() -> void:
 	for index in range(slot_ids.size()):
 		var slot_id := slot_ids[index]
@@ -68,41 +82,43 @@ func _refresh_slots() -> void:
 		var exists := bool(summary.get("exists", false))
 		var valid := bool(summary.get("valid", true))
 		var button := slot_buttons[index]
-
 		slot_labels[index].text = _format_slot_summary(index + 1, summary)
 		if AppState.slot_selection_mode == &"new_game":
 			button.disabled = false
 			if armed_overwrite_slot == slot_id:
-				button.text = "CONFIRM OVERWRITE SLOT %d" % (index + 1)
+				button.text = LocalizationManager.format_text(&"slots.confirm_overwrite", [index + 1])
 			elif exists:
-				button.text = "Overwrite Slot %d" % (index + 1)
+				button.text = LocalizationManager.format_text(&"slots.overwrite", [index + 1])
 			else:
-				button.text = "Start New Game — Slot %d" % (index + 1)
+				button.text = LocalizationManager.format_text(&"slots.start_new", [index + 1])
 		else:
 			button.disabled = not exists or not valid
-			button.text = "Continue Slot %d" % (index + 1) if exists else "Slot %d Empty" % (index + 1)
+			button.text = (
+				LocalizationManager.format_text(&"slots.continue", [index + 1])
+				if exists
+				else LocalizationManager.format_text(&"slots.empty_button", [index + 1])
+			)
 
 
 func _format_slot_summary(display_index: int, summary: Dictionary) -> String:
 	if not bool(summary.get("exists", false)):
-		return "SLOT %d\nEMPTY" % display_index
+		return LocalizationManager.format_text(&"slots.empty_summary", [display_index])
 	if not bool(summary.get("valid", true)):
-		return "SLOT %d\nRECOVERY REQUIRED\n%s" % [
+		return LocalizationManager.format_text(&"slots.invalid_summary", [
 			display_index,
 			String(summary.get("error", "Invalid local save")),
-		]
-
+		])
 	var level_id := String(summary.get("current_level_id", "unknown"))
 	var checkpoint_id := String(summary.get("checkpoint_id", "start"))
 	var saved_at := String(summary.get("saved_at_utc", "unknown"))
 	if not saved_at.is_empty():
 		saved_at = saved_at.replace("T", " ").replace("Z", " UTC")
-	return "SLOT %d\nLEVEL: %s\nCHECKPOINT: %s\nSAVED: %s" % [
+	return LocalizationManager.format_text(&"slots.summary", [
 		display_index,
 		level_id.to_upper(),
 		checkpoint_id.to_upper(),
 		saved_at,
-	]
+	])
 
 
 func _on_slot_pressed(slot_id: StringName) -> void:
@@ -116,23 +132,18 @@ func _start_new_game(slot_id: StringName) -> void:
 	if SaveManager.has_slot(slot_id) and armed_overwrite_slot != slot_id:
 		armed_overwrite_slot = slot_id
 		overwrite_timer = OVERWRITE_CONFIRM_SECONDS
-		status_label.text = "Press the same slot again within 4 seconds to overwrite it."
+		_set_status(&"slots.press_again")
 		_refresh_slots()
 		_configure_focus()
 		_grab_slot_focus(slot_id)
 		return
-
 	armed_overwrite_slot = &""
 	overwrite_timer = 0.0
 	ProgressionManager.reset_for_new_game()
 	if not SaveManager.create_new_slot(slot_id):
-		status_label.text = "Could not create %s: %s" % [
-			String(slot_id),
-			SaveManager.get_last_error_reason(),
-		]
+		_set_status(&"slots.create_failed", [String(slot_id), SaveManager.get_last_error_reason()])
 		_refresh_slots()
 		return
-
 	SaveManager.select_slot(slot_id)
 	SceneRouter.show_empty_shell()
 
@@ -143,10 +154,7 @@ func _continue_slot(slot_id: StringName) -> void:
 		return
 	var payload := SaveManager.load_slot(slot_id)
 	if payload.is_empty():
-		status_label.text = "Could not load %s: %s" % [
-			String(slot_id),
-			SaveManager.get_last_error_reason(),
-		]
+		_set_status(&"slots.load_failed", [String(slot_id), SaveManager.get_last_error_reason()])
 		_refresh_slots()
 		_configure_focus()
 		return

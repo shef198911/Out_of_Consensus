@@ -1,0 +1,38 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://gameplay/collectibles/checkpoint_shard.gd" id="1_shard"]
+
+[sub_resource type="CircleShape2D" id="PickupShape"]
+radius = 18.0
+
+[node name="CheckpointShard" type="Area2D" groups=["checkpoint_state_object"]]
+collision_layer = 512
+collision_mask = 2
+monitoring = true
+monitorable = true
+script = ExtResource("1_shard")
+
+[node name="PickupCollision" type="CollisionShape2D" parent="."]
+shape = SubResource("PickupShape")
+
+[node name="VisualRoot" type="Node2D" parent="."]
+unique_name_in_owner = true
+
+[node name="Outer" type="Polygon2D" parent="VisualRoot"]
+polygon = PackedVector2Array(0, -15, 11, -5, 8, 11, 0, 16, -8, 11, -11, -5)
+color = Color(0.53, 1, 0.91, 0.95)
+
+[node name="Inner" type="Polygon2D" parent="VisualRoot"]
+polygon = PackedVector2Array(0, -9, 6, -3, 4, 7, 0, 10, -4, 7, -6, -3)
+color = Color(0.47, 0.33, 1, 1)
+
+[node name="StatusLabel" type="Label" parent="."]
+unique_name_in_owner = true
+offset_left = -58.0
+offset_top = -38.0
+offset_right = 58.0
+offset_bottom = -22.0
+theme_override_colors/font_color = Color(0.53, 1, 0.91, 1)
+theme_override_font_sizes/font_size = 8
+text = "+10 CHECKPOINT SHARD"
+horizontal_alignment = 1
