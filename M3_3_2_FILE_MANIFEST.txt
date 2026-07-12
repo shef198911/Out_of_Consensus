@@ -1,0 +1,8 @@
+CHANGELOG.md
+README.md
+M3_3_2_FILE_MANIFEST.txt
+M3_3_2_INSTALL_RU.md
+app/autoload/app_state.gd
+docs/MILESTONE_STATUS.md
+docs/PROGRESS.md
+ui/menus/save_slots.gd

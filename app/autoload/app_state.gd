@@ -13,13 +13,14 @@ enum GameState {
 	ERROR_RECOVERY,
 }
 
-const BUILD_VERSION := "0.3.2.1-m3-save-hotfix"
+const BUILD_VERSION := "0.3.3.2-m3-save-slots-back-hotfix"
 const CONTENT_VERSION := 1
 const WEB3_ENABLED := false
 const EXPECTED_AUTOLOAD_COUNT := 14
 
 var current_state: GameState = GameState.BOOTING
 var active_slot_id: StringName = &"slot_1"
+var slot_selection_mode: StringName = &"continue"
 var initialized_services: Array[StringName] = []
 
 

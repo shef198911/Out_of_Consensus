@@ -50,6 +50,7 @@ var save_indicator_timer: float = 0.0
 @onready var death_overlay: ColorRect = %DeathOverlay
 @onready var death_count_label: Label = %DeathCountLabel
 @onready var respawn_prompt: Label = %RespawnPrompt
+@onready var pause_menu: PauseMenu = %PauseMenu
 @onready var echo_nodes: Array[EchoNode] = [%FarEchoNode]
 @onready var targets: Array[TargetDummy] = [
 	%TargetA,
@@ -70,6 +71,9 @@ func _ready() -> void:
 	health.health_changed.connect(_on_health_changed)
 	for echo_node in echo_nodes:
 		echo_node.synchronization_requested.connect(_on_echo_node_synchronization_requested)
+	pause_menu.resume_requested.connect(_on_pause_resume_requested)
+	pause_menu.restart_checkpoint_requested.connect(_on_pause_restart_requested)
+	pause_menu.exit_to_menu_requested.connect(_on_pause_exit_to_menu_requested)
 	_on_active_device_changed(InputDeviceManager.active_device)
 	_load_or_create_checkpoint()
 
@@ -114,8 +118,43 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 			return
 
-	if Input.is_action_just_pressed("pause") or Input.is_action_just_pressed("ui_cancel"):
-		SceneRouter.show_main_menu()
+	if event.is_action_pressed("pause") or event.is_action_pressed("ui_cancel"):
+		_pause_game()
+		get_viewport().set_input_as_handled()
+
+
+
+
+func _exit_tree() -> void:
+	if get_tree() != null and get_tree().paused:
+		get_tree().paused = false
+
+
+func _pause_game() -> void:
+	if get_tree().paused or pause_menu.is_open():
+		return
+	AppState.set_state(AppState.GameState.PAUSED)
+	pause_menu.open()
+	get_tree().paused = true
+
+
+func _on_pause_resume_requested() -> void:
+	pause_menu.close_visual()
+	get_tree().paused = false
+	AppState.set_state(AppState.GameState.PLAYING)
+
+
+func _on_pause_restart_requested() -> void:
+	pause_menu.close_visual()
+	get_tree().paused = false
+	AppState.set_state(AppState.GameState.PLAYING)
+	_reload_checkpoint(false)
+
+
+func _on_pause_exit_to_menu_requested() -> void:
+	pause_menu.close_visual()
+	get_tree().paused = false
+	SceneRouter.show_main_menu()
 
 
 func _refresh_movement_debug() -> void:

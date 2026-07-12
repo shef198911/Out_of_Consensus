@@ -37,12 +37,12 @@ theme_override_constants/separation = 12
 layout_mode = 2
 theme_override_colors/font_color = Color(0.8275, 0.7843, 1, 1)
 theme_override_font_sizes/font_size = 24
-text = "M1 MOVEMENT PROTOTYPE"
+text = "M3.3 LOCAL CAMPAIGN SLOT"
 horizontal_alignment = 1
 
 [node name="Description" type="Label" parent="Center/Content"]
 layout_mode = 2
-text = "M0 foundation is complete.\nM1 adds Rin movement, jump physics and camera follow."
+text = "The selected local slot is ready.\nOpen the test room to verify checkpoint and pause behavior."
 horizontal_alignment = 1
 autowrap_mode = 2
 
@@ -57,7 +57,7 @@ horizontal_alignment = 1
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 38)
 layout_mode = 2
-text = "Open M1 Test Room"
+text = "Open M3 Test Room"
 
 [node name="MenuButton" type="Button" parent="Center/Content"]
 unique_name_in_owner = true

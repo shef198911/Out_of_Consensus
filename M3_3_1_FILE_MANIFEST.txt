@@ -1,0 +1,8 @@
+CHANGELOG.md
+README.md
+M3_3_1_INSTALL_RU.md
+app/autoload/app_state.gd
+docs/MILESTONE_STATUS.md
+docs/PROGRESS.md
+ui/menus/main_menu.gd
+ui/menus/main_menu.tscn

@@ -459,56 +459,96 @@ Status: accepted and pushed to GitHub by the owner on 2026-07-12.
 
 ## M3.2 — Echo Node checkpoint and local save
 
-### Implemented in 0.3.2-m3-checkpoint-save
+### Accepted result
 
-- [x] Added a reusable Echo Node with a 56 px interaction zone.
-- [x] Added F and gamepad-Y synchronization prompts.
-- [x] Echo Node synchronization restores HP before saving.
-- [x] Added checkpoint snapshots for ID, position, HP, weapon and magazine ammo.
-- [x] Added SaveManager checkpoint commit and retrieval APIs.
-- [x] Added SHA-256 checksum validation while keeping older schema-v1 saves compatible.
-- [x] Added temporary-file writes and `.bak` fallback recovery.
-- [x] Death now respawns at the active checkpoint.
-- [x] F9 now performs Restart Checkpoint instead of a full unsaved room reset.
-- [x] Checkpoint reload clears projectiles and restores all test targets.
-- [x] Reopening Test Room loads the saved checkpoint.
-- [x] Main-menu Continue opens the current prototype level at the saved checkpoint.
-- [x] Added checkpoint status and non-blocking save/load feedback to the HUD.
+- [x] Echo Node restores HP and saves the Relay-9 magazine snapshot.
+- [x] Death respawns Rin at the selected Echo Node.
+- [x] F9 restores the active checkpoint.
+- [x] Returning to the room and Main-menu Continue load the saved checkpoint.
+- [x] Projectiles and resettable test targets restore deterministically.
+- [x] Owner verified the corrected M3.2.1 save path.
+- [x] M3.2 and M3.2.1 were pushed in commit `2215fd7`.
+
+## M3.3 — Three save slots and pause checkpoint restart
+
+### Implemented in 0.3.3-m3-save-slots-pause
+
+- [x] Added fixed local slots `slot_1`, `slot_2` and `slot_3`.
+- [x] Added SaveManager slot enumeration, any-slot detection and slot summaries.
+- [x] Added New Game slot selection.
+- [x] Occupied New Game slots require a second press within four seconds before overwrite.
+- [x] Added Continue slot selection; empty or invalid slots cannot be opened.
+- [x] Slot cards display level, checkpoint and last save timestamp.
+- [x] Main-menu Continue activates when at least one slot exists.
+- [x] Main-menu default focus moves to Continue after a save exists.
+- [x] Added cyclic D-pad/left-stick focus and gamepad A activation.
+- [x] Added reusable pause overlay.
+- [x] Esc, Start or B/Circle opens or closes pause.
+- [x] Pause stops the gameplay tree.
+- [x] Restart Checkpoint restores the snapshot without incrementing death count.
+- [x] Exit to Main Menu always unpauses the tree before routing.
 - [x] Web3 and Unichain remain disabled.
 
-### First owner verification result
+### Owner verification required
 
-- [x] Echo Node interaction restored HP and the displayed magazine state.
-- [x] The game reported `LOCAL SAVE FAILED`.
-- [x] Death checkpoint respawn, F9 persistence, room re-entry and Continue did not work because the snapshot was never committed.
-- [ ] M3.2 remains open.
-
-### M3.2.1 save checksum hotfix implemented
-
-- [x] Root cause identified: JSON load converts numeric values to floats, invalidating the original pre-write checksum.
-- [x] Checksum input is normalized through a JSON round trip before hashing.
-- [x] Existing M3.2 checksum mismatches are accepted for migration and rewritten on the next save.
-- [x] Temporary and final file verification added.
-- [x] Direct-write fallback added after a failed atomic rename.
-
-### Owner retest required
-
-- [ ] Main menu and test room show `M3.2.1 SAVE CHECKSUM HOTFIX`.
+- [ ] Main menu and Test Room show `M3.3 SAVE SLOTS & PAUSE`.
 - [ ] No red script or scene errors appear.
-- [ ] First room entry creates and reports the start checkpoint.
-- [ ] The far Echo Node shows an F prompt on keyboard and Y prompt on gamepad.
-- [ ] Taking damage and synchronizing restores Rin to 100 HP.
-- [ ] F/Y synchronization changes the HUD checkpoint to `TEST_ROOM_ECHO_01`.
-- [ ] Firing several rounds before synchronization saves the displayed magazine count.
-- [ ] Dying after synchronization respawns Rin beside the far Echo Node.
-- [ ] Respawn restores the saved magazine count, not always a full magazine.
-- [ ] Destroyed test targets and active projectiles reset after checkpoint reload.
-- [ ] F9 restarts the active checkpoint and restores its snapshot.
-- [ ] Returning to the main menu and reopening Test Room loads the far checkpoint.
-- [ ] Main-menu Continue loads the same checkpoint.
-- [ ] Keyboard, mouse, gamepad movement, aim, fire, reload and Settings B still work.
-- [ ] M3.2.1 is committed and pushed only after all M3.2 checks pass.
+- [ ] New Game opens the three-slot screen.
+- [ ] Create Slot 1, synchronize the far Echo Node and return to the menu.
+- [ ] Create Slot 2 and leave it at the start checkpoint.
+- [ ] Continue shows different checkpoint summaries for Slot 1 and Slot 2.
+- [ ] Loading Slot 1 returns to the far Echo Node.
+- [ ] Loading Slot 2 returns to the room start.
+- [ ] Creating or using Slot 3 does not change Slots 1 or 2.
+- [ ] First press on an occupied New Game slot only arms overwrite.
+- [ ] Second press within four seconds overwrites only that slot.
+- [ ] Esc or Start opens pause and freezes Rin, projectiles and timers.
+- [ ] Resume returns to the same position and state.
+- [ ] Restart Checkpoint restores saved HP, ammo and position without adding a death.
+- [ ] Exit to Main Menu does not leave the game globally paused.
+- [ ] D-pad/left stick and A navigate slot and pause menus.
+- [ ] B/Circle closes pause and returns from the slot screen.
+- [ ] Existing movement, aim, fire, reload, Echo Node and Settings B remain working.
+- [ ] M3.3 is committed and pushed only after all checks pass.
 
-## Next planned block after M3.2 acceptance
+## Next planned block after M3.3 acceptance
 
-M3.3 implements the three-slot campaign screen and pause-menu Restart Checkpoint flow required by GDD 010-011.
+M3.4 adds deterministic checkpoint-aware state for section objects, then M4 begins the Silent Relay vertical-slice blockout.
+
+## M3.3.1 — Continue focus-chain hotfix
+
+### First M3.3 owner test
+
+- [x] Slot 1 saved at the Echo Node and loaded at the correct position.
+- [x] Slot 2 was created independently.
+- [x] Returning through Continue and selecting Slot 1 restored its own checkpoint.
+- [ ] Main-menu Continue failed navigation: after moving focus up/down, the selection skipped over Continue.
+
+### Implemented in 0.3.3.1-m3-main-menu-focus-hotfix
+
+- [x] Reordered the explicit focus array to match the VBox: New Game, Continue, Open Test Room, Settings, Quit.
+- [x] Continue is omitted only when disabled because no valid slot exists.
+- [x] Continue still receives default focus when at least one slot exists.
+- [x] Save data, slot selection, pause and gameplay logic were not changed.
+
+### Owner verification required
+
+- [ ] Enter the main menu with at least one occupied slot.
+- [ ] Confirm Continue starts focused.
+- [ ] Move down to Open Test Room and then up: focus must stop on Continue before New Game.
+- [ ] Move up/down repeatedly through the full cyclic menu: Continue must never be skipped.
+- [ ] Press A/Enter on Continue and load Slot 1 and Slot 2.
+- [ ] Verify no red errors appear.
+
+## M3.3.2 — Save-slot back-button hotfix
+
+Status: implemented; owner verification pending.
+
+- [x] M3.3.1 Continue focus navigation accepted by the owner.
+- [x] Reproduced the remaining issue: B/Circle did not leave the Continue slot screen.
+- [x] Save-slot cancel moved to early `_input` handling.
+- [x] Direct B/Circle button-index 1 fallback added.
+- [x] Slot files and checkpoint data left untouched.
+- [ ] Owner verifies B/Circle from every focus position in the slot screen.
+- [ ] M3.3 stays open until remaining Slot 3, overwrite and pause checks pass.
+

@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.3.3.2-m3-save-slots-back-hotfix — 2026-07-12
+
+- Recorded the second M3.3 owner test: Continue focus navigation now works correctly.
+- Recorded the remaining slot-screen issue: gamepad B/Circle did not return from Continue slot selection.
+- Moved save-slot cancel handling from `_unhandled_input` to early `_input` so focused slot buttons cannot consume it first.
+- Added a direct physical gamepad button-index 1 fallback for B/Circle alongside `ui_cancel`.
+- Preserved Escape, mouse Back, gamepad A, slot data, checkpoint loading and pause behavior.
+- M3.3 remains open until this hotfix and the remaining Slot 3, overwrite and pause checks are accepted.
+
+## 0.3.3-m3-save-slots-pause — 2026-07-12
+
+- Marked M3.2 and M3.2.1 as owner-accepted and pushed in commit `2215fd7`.
+- Added three independent local campaign slots: `slot_1`, `slot_2` and `slot_3`.
+- Added a save-slot screen for New Game and Continue with level, checkpoint and save-time summaries.
+- Added two-press overwrite protection for occupied slots during New Game selection.
+- Main-menu Continue is enabled when any valid local slot file exists and receives default focus after the first save.
+- Added a reusable pause menu with Resume, Restart Checkpoint and Exit to Main Menu.
+- Restart Checkpoint restores the active snapshot without adding a death.
+- Pause stops gameplay physics and resumes through Esc, Start or B/Circle.
+- Kept local saves independent from Unichain; Web3 remains disabled.
+
 ## 0.3.2.1-m3-save-checksum-hotfix — 2026-07-12
 
 - Recorded the failed first M3.2 owner test: Echo synchronization restored HP and magazine locally, but the slot reported `LOCAL SAVE FAILED` and persistent checkpoint features did not activate.

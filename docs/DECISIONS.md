@@ -166,3 +166,15 @@
 - A migrated slot is rewritten with the corrected checksum on the next successful checkpoint save.
 - JSON validity and schema version remain hard failures; checksum mismatch is a migration warning for this prototype build.
 - M3.2 is not accepted until persistence, death respawn, F9, Test Room re-entry and Continue pass on the owner machine.
+
+## M3.3 save slots and pause flow
+
+- The campaign prototype exposes exactly three independent local files: `slot_1`, `slot_2` and `slot_3`.
+- Selecting a slot changes `AppState.active_slot_id`; gameplay systems never infer a slot from screen order.
+- New Game never overwrites an occupied slot on the first press. A second press within four seconds is required.
+- Continue opens a slot-selection screen instead of silently using the previous in-memory slot.
+- Slot cards read validated save summaries and do not duplicate campaign state inside UI nodes.
+- Gameplay pause uses a reusable `PauseMenu` that processes while the SceneTree is paused.
+- Restart Checkpoint is not a death: it restores the current snapshot and does not increment the death counter.
+- Every route out of pause unpauses the SceneTree before replacing the current screen.
+- Campaign slots and checkpoint snapshots remain local. Unichain is not a save backend and stays disabled.

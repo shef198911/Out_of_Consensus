@@ -62,7 +62,7 @@ horizontal_alignment = 1
 layout_mode = 2
 theme_override_colors/font_color = Color(0.4667, 0.3294, 1, 1)
 theme_override_font_sizes/font_size = 14
-text = "M3.2.1 SAVE CHECKSUM HOTFIX"
+text = "M3.3.1 CONTINUE FOCUS HOTFIX"
 horizontal_alignment = 1
 
 [node name="Spacer" type="Control" parent="Center/Panel/Margin/Content"]

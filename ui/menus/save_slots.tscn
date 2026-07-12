@@ -1,0 +1,154 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://ui/menus/save_slots.gd" id="1_slots"]
+
+[node name="SaveSlots" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_slots")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.0196, 0.0275, 0.051, 1)
+
+[node name="AccentTop" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 5.0
+grow_horizontal = 2
+color = Color(0.4667, 0.3294, 1, 1)
+
+[node name="Center" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="Center"]
+custom_minimum_size = Vector2(560, 0)
+layout_mode = 2
+
+[node name="Margin" type="MarginContainer" parent="Center/Panel"]
+layout_mode = 2
+theme_override_constants/margin_left = 26
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 26
+theme_override_constants/margin_bottom = 20
+
+[node name="Content" type="VBoxContainer" parent="Center/Panel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="TitleLabel" type="Label" parent="Center/Panel/Margin/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.8275, 0.7843, 1, 1)
+theme_override_font_sizes/font_size = 22
+text = "SAVE SLOTS"
+horizontal_alignment = 1
+
+[node name="ModeLabel" type="Label" parent="Center/Panel/Margin/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.62, 0.66, 0.76, 1)
+theme_override_font_sizes/font_size = 10
+text = "Three independent local campaign slots."
+horizontal_alignment = 1
+
+[node name="Slots" type="HBoxContainer" parent="Center/Panel/Margin/Content"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Slot1" type="VBoxContainer" parent="Center/Panel/Margin/Content/Slots"]
+custom_minimum_size = Vector2(164, 126)
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Slot1Summary" type="Label" parent="Center/Panel/Margin/Content/Slots/Slot1"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 82)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.78, 0.81, 0.9, 1)
+theme_override_font_sizes/font_size = 9
+text = "SLOT 1\nEMPTY"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 2
+
+[node name="Slot1Button" type="Button" parent="Center/Panel/Margin/Content/Slots/Slot1"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+text = "Slot 1"
+
+[node name="Slot2" type="VBoxContainer" parent="Center/Panel/Margin/Content/Slots"]
+custom_minimum_size = Vector2(164, 126)
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Slot2Summary" type="Label" parent="Center/Panel/Margin/Content/Slots/Slot2"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 82)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.78, 0.81, 0.9, 1)
+theme_override_font_sizes/font_size = 9
+text = "SLOT 2\nEMPTY"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 2
+
+[node name="Slot2Button" type="Button" parent="Center/Panel/Margin/Content/Slots/Slot2"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+text = "Slot 2"
+
+[node name="Slot3" type="VBoxContainer" parent="Center/Panel/Margin/Content/Slots"]
+custom_minimum_size = Vector2(164, 126)
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Slot3Summary" type="Label" parent="Center/Panel/Margin/Content/Slots/Slot3"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 82)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.78, 0.81, 0.9, 1)
+theme_override_font_sizes/font_size = 9
+text = "SLOT 3\nEMPTY"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 2
+
+[node name="Slot3Button" type="Button" parent="Center/Panel/Margin/Content/Slots/Slot3"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+text = "Slot 3"
+
+[node name="StatusLabel" type="Label" parent="Center/Panel/Margin/Content"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 28)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.31, 0.91, 0.85, 1)
+theme_override_font_sizes/font_size = 9
+text = "Select a slot."
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="BackButton" type="Button" parent="Center/Panel/Margin/Content"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+text = "Back to Main Menu"

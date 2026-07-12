@@ -6,6 +6,7 @@ signal checkpoint_committed(slot_id: StringName, checkpoint_id: StringName)
 
 const SAVE_DIRECTORY := "user://saves"
 const SAVE_SCHEMA_VERSION := 1
+const SLOT_IDS := [&"slot_1", &"slot_2", &"slot_3"]
 
 var last_error_reason: String = ""
 
@@ -35,6 +36,75 @@ func has_slot(slot_id: StringName) -> bool:
 
 func get_last_error_reason() -> String:
 	return last_error_reason
+
+
+func get_slot_ids() -> Array[StringName]:
+	var result: Array[StringName] = []
+	for slot_id in SLOT_IDS:
+		result.append(slot_id)
+	return result
+
+
+func has_any_slot() -> bool:
+	for slot_id in SLOT_IDS:
+		if has_slot(slot_id):
+			return true
+	return false
+
+
+func get_slot_summary(slot_id: StringName) -> Dictionary:
+	if not has_slot(slot_id):
+		return {
+			"slot_id": String(slot_id),
+			"exists": false,
+			"valid": true,
+		}
+
+	var payload := load_slot(slot_id)
+	if payload.is_empty():
+		return {
+			"slot_id": String(slot_id),
+			"exists": true,
+			"valid": false,
+			"error": last_error_reason,
+		}
+
+	var campaign_variant = payload.get("campaign", {})
+	var campaign: Dictionary = {}
+	if campaign_variant is Dictionary:
+		campaign = campaign_variant as Dictionary
+
+	var snapshot_variant = payload.get("checkpoint_snapshot", {})
+	var snapshot: Dictionary = {}
+	if snapshot_variant is Dictionary:
+		snapshot = snapshot_variant as Dictionary
+
+	return {
+		"slot_id": String(slot_id),
+		"exists": true,
+		"valid": true,
+		"current_level_id": String(campaign.get(
+			"current_level_id",
+			snapshot.get("level_id", "level_01_silent_relay")
+		)),
+		"checkpoint_id": String(campaign.get(
+			"last_checkpoint_id",
+			snapshot.get("checkpoint_id", "start")
+		)),
+		"saved_at_utc": String(payload.get(
+			"saved_at_utc",
+			payload.get("updated_at", "")
+		)),
+		"build_version": String(payload.get("build_version", "")),
+	}
+
+
+func select_slot(slot_id: StringName) -> bool:
+	if slot_id not in SLOT_IDS:
+		last_error_reason = "Unknown save slot: %s" % String(slot_id)
+		return false
+	AppState.active_slot_id = slot_id
+	return true
 
 
 func ensure_slot(slot_id: StringName) -> bool:
