@@ -79,7 +79,7 @@ func _on_continue_pressed() -> void:
 		_configure_gamepad_focus()
 		_grab_default_focus()
 		return
-	SceneRouter.show_empty_shell()
+	SceneRouter.show_test_room()
 
 func _on_quit_pressed() -> void:
 	get_tree().quit()

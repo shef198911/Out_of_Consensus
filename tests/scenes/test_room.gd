@@ -14,6 +14,9 @@ const LOW_COVER_LAYER := 1 << 12
 const DEBUG_REFRESH_INTERVAL := 0.10
 const FALL_RECOVERY_MARGIN := 520.0
 const DEATH_PROMPT_DELAY := 1.10
+const SAVE_INDICATOR_DURATION := 1.35
+const TEST_LEVEL_ID := &"test_room_m3"
+const START_CHECKPOINT_ID := &"test_room_start"
 
 var debug_refresh_timer: float = 0.0
 var recovery_count: int = 0
@@ -21,6 +24,10 @@ var death_count: int = 0
 var awaiting_respawn: bool = false
 var death_prompt_timer: float = 0.0
 var last_damage_text: String = "NO DAMAGE"
+var current_checkpoint_id: StringName = START_CHECKPOINT_ID
+var current_checkpoint_position: Vector2 = Vector2.ZERO
+var checkpoint_snapshot: Dictionary = {}
+var save_indicator_timer: float = 0.0
 
 @onready var world_geometry: Node2D = %WorldGeometry
 @onready var projectiles: Node2D = %Projectiles
@@ -38,9 +45,12 @@ var last_damage_text: String = "NO DAMAGE"
 @onready var health_bar: ProgressBar = %HealthBar
 @onready var health_value_label: Label = %HealthValueLabel
 @onready var health_state_label: Label = %HealthStateLabel
+@onready var checkpoint_status_label: Label = %CheckpointStatusLabel
+@onready var save_indicator: Label = %SaveIndicator
 @onready var death_overlay: ColorRect = %DeathOverlay
 @onready var death_count_label: Label = %DeathCountLabel
 @onready var respawn_prompt: Label = %RespawnPrompt
+@onready var echo_nodes: Array[EchoNode] = [%FarEchoNode]
 @onready var targets: Array[TargetDummy] = [
 	%TargetA,
 	%TargetB,
@@ -58,8 +68,10 @@ func _ready() -> void:
 	player.player_damaged.connect(_on_player_damaged)
 	player.player_died.connect(_on_player_died)
 	health.health_changed.connect(_on_health_changed)
+	for echo_node in echo_nodes:
+		echo_node.synchronization_requested.connect(_on_echo_node_synchronization_requested)
 	_on_active_device_changed(InputDeviceManager.active_device)
-	_reset_test_room()
+	_load_or_create_checkpoint()
 
 
 func _process(delta: float) -> void:
@@ -70,6 +82,12 @@ func _process(delta: float) -> void:
 		_refresh_weapon_debug()
 		_refresh_target_status()
 		_refresh_health_debug()
+		_refresh_checkpoint_status()
+
+	if save_indicator_timer > 0.0:
+		save_indicator_timer = maxf(save_indicator_timer - delta, 0.0)
+		if save_indicator_timer <= 0.0:
+			save_indicator.visible = false
 
 	if awaiting_respawn:
 		death_prompt_timer = maxf(death_prompt_timer - delta, 0.0)
@@ -88,8 +106,11 @@ func _process(delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey:
 		var key_event := event as InputEventKey
-		if key_event.pressed and not key_event.echo and key_event.keycode == KEY_F9:
-			_reset_test_room()
+		var physical_code := key_event.physical_keycode
+		if physical_code == 0:
+			physical_code = key_event.keycode
+		if key_event.pressed and not key_event.echo and physical_code == KEY_F9:
+			_reload_checkpoint(false)
 			get_viewport().set_input_as_handled()
 			return
 
@@ -192,6 +213,14 @@ func _refresh_health_debug() -> void:
 	health_state_label.text = "%s | %s" % [state_text, last_damage_text]
 
 
+func _refresh_checkpoint_status() -> void:
+	checkpoint_status_label.text = "CHECKPOINT: %s\nSLOT: %s | AMMO SNAPSHOT: %02d" % [
+		String(current_checkpoint_id).to_upper(),
+		String(AppState.active_slot_id),
+		int(checkpoint_snapshot.get("magazine_ammo", weapon.magazine_ammo)),
+	]
+
+
 func _recover_player(reason: String) -> void:
 	recovery_count += 1
 	player.recover_to_last_floor()
@@ -199,19 +228,169 @@ func _recover_player(reason: String) -> void:
 	push_warning("Test-room recovery: %s" % reason)
 
 
-func _reset_test_room() -> void:
+func _load_or_create_checkpoint() -> void:
+	current_checkpoint_position = spawn_point.global_position
+	if not SaveManager.ensure_slot(AppState.active_slot_id):
+		checkpoint_snapshot = _build_checkpoint_snapshot(
+			START_CHECKPOINT_ID,
+			current_checkpoint_position
+		)
+		_apply_checkpoint_snapshot(false)
+		_show_save_indicator("LOCAL SAVE FAILED", false)
+		return
+
+	var saved_snapshot := SaveManager.get_checkpoint_snapshot(
+		AppState.active_slot_id,
+		TEST_LEVEL_ID
+	)
+	if saved_snapshot.is_empty():
+		_commit_start_checkpoint()
+		return
+
+	checkpoint_snapshot = saved_snapshot
+	current_checkpoint_id = StringName(String(
+		checkpoint_snapshot.get("checkpoint_id", String(START_CHECKPOINT_ID))
+	))
+	current_checkpoint_position = _get_snapshot_position(checkpoint_snapshot)
+	_apply_checkpoint_snapshot(false)
+	_set_active_echo_node(current_checkpoint_id)
+	_show_save_indicator("LOCAL CHECKPOINT LOADED", true)
+
+
+func _commit_start_checkpoint() -> void:
+	current_checkpoint_id = START_CHECKPOINT_ID
+	current_checkpoint_position = spawn_point.global_position
+	checkpoint_snapshot = _build_checkpoint_snapshot(
+		current_checkpoint_id,
+		current_checkpoint_position
+	)
+	_apply_checkpoint_snapshot(false)
+	if SaveManager.commit_checkpoint(
+		AppState.active_slot_id,
+		TEST_LEVEL_ID,
+		checkpoint_snapshot
+	):
+		_show_save_indicator("START CHECKPOINT SAVED", true)
+	else:
+		_show_save_indicator("LOCAL SAVE FAILED", false)
+
+
+func _on_echo_node_synchronization_requested(echo_node: EchoNode) -> void:
+	if awaiting_respawn or player.is_dead:
+		return
+
+	weapon.suppress_next_reload_input()
+	player.velocity = Vector2.ZERO
+	health.restore_full()
+	last_damage_text = "ECHO RESTORE"
+
+	var next_snapshot := _build_checkpoint_snapshot(
+		echo_node.checkpoint_id,
+		echo_node.get_respawn_position()
+	)
+	if not SaveManager.commit_checkpoint(
+		AppState.active_slot_id,
+		TEST_LEVEL_ID,
+		next_snapshot
+	):
+		_show_save_indicator("LOCAL SAVE FAILED", false)
+		_refresh_health_debug()
+		return
+
+	checkpoint_snapshot = next_snapshot
+	current_checkpoint_id = echo_node.checkpoint_id
+	current_checkpoint_position = echo_node.get_respawn_position()
+	_set_active_echo_node(current_checkpoint_id)
+	_show_save_indicator("ECHO NODE SYNCHRONIZED", true)
+	_refresh_health_debug()
+	_refresh_checkpoint_status()
+
+
+func _build_checkpoint_snapshot(
+	checkpoint_id: StringName,
+	respawn_position: Vector2
+) -> Dictionary:
+	return {
+		"checkpoint_id": String(checkpoint_id),
+		"position_x": respawn_position.x,
+		"position_y": respawn_position.y,
+		"current_health": health.current_health,
+		"maximum_health": health.maximum_health,
+		"weapon_id": String(weapon.definition.weapon_id),
+		"magazine_ammo": weapon.magazine_ammo,
+		"score_snapshot": 0,
+	}
+
+
+func _get_snapshot_position(snapshot: Dictionary) -> Vector2:
+	return Vector2(
+		float(snapshot.get("position_x", spawn_point.global_position.x)),
+		float(snapshot.get("position_y", spawn_point.global_position.y))
+	)
+
+
+func _apply_checkpoint_snapshot(is_respawn: bool) -> void:
 	awaiting_respawn = false
 	death_prompt_timer = 0.0
 	death_overlay.visible = false
 	respawn_prompt.visible = false
-	last_damage_text = "NO DAMAGE"
+	_reset_section_objects()
+
+	var respawn_position := _get_snapshot_position(checkpoint_snapshot)
+	current_checkpoint_position = respawn_position
+	if is_respawn:
+		player.respawn_at(respawn_position)
+	else:
+		player.reset_to(respawn_position)
+
+	var saved_health := float(checkpoint_snapshot.get(
+		"current_health",
+		health.maximum_health
+	))
+	health.set_health(saved_health)
+	weapon.set_magazine_ammo(int(checkpoint_snapshot.get(
+		"magazine_ammo",
+		weapon.definition.magazine_size
+	)))
+	player_camera.reset_to_target()
+	_refresh_health_debug()
+	_refresh_checkpoint_status()
+
+
+func _reload_checkpoint(is_respawn: bool) -> void:
+	if checkpoint_snapshot.is_empty():
+		checkpoint_snapshot = _build_checkpoint_snapshot(
+			START_CHECKPOINT_ID,
+			spawn_point.global_position
+		)
+		current_checkpoint_id = START_CHECKPOINT_ID
+
+	last_damage_text = "CHECKPOINT RESTORED"
+	_apply_checkpoint_snapshot(is_respawn)
+	_set_active_echo_node(current_checkpoint_id)
+	_show_save_indicator("CHECKPOINT RESTORED", true)
+
+
+func _reset_section_objects() -> void:
 	for projectile in projectiles.get_children():
 		projectile.queue_free()
 	for target in targets:
 		target.restore_now()
-	player.reset_to(spawn_point.global_position)
-	player_camera.reset_to_target()
-	_refresh_health_debug()
+
+
+func _set_active_echo_node(checkpoint_id: StringName) -> void:
+	for echo_node in echo_nodes:
+		echo_node.set_synchronized(echo_node.checkpoint_id == checkpoint_id)
+
+
+func _show_save_indicator(message: String, success: bool) -> void:
+	save_indicator.text = message
+	save_indicator.add_theme_color_override(
+		"font_color",
+		Color(0.53, 1.0, 0.91, 1.0) if success else Color(1.0, 0.42, 0.38, 1.0)
+	)
+	save_indicator.visible = true
+	save_indicator_timer = SAVE_INDICATOR_DURATION
 
 
 func _on_health_changed(_current_health: float, _maximum_health: float) -> void:
@@ -233,30 +412,22 @@ func _on_player_died(_packet: DamagePacket) -> void:
 
 
 func _respawn_player() -> void:
-	awaiting_respawn = false
-	death_prompt_timer = 0.0
-	death_overlay.visible = false
-	respawn_prompt.visible = false
-	last_damage_text = "RESPAWNED"
-	for projectile in projectiles.get_children():
-		projectile.queue_free()
-	for target in targets:
-		target.restore_now()
-	player.respawn_at(spawn_point.global_position)
-	player_camera.reset_to_target()
-	_refresh_health_debug()
+	_reload_checkpoint(true)
 
 
 func _on_active_device_changed(device_name: StringName) -> void:
+	for echo_node in echo_nodes:
+		echo_node.refresh_prompt_for_device(device_name)
+
 	if device_name == &"gamepad":
 		device_label.text = (
-			"GAMEPAD: LEFT STICK MOVE/DOWN CROUCH | A JUMP | "
-			+ "RIGHT STICK 8-WAY AIM, RELEASE STRAIGHT | RT/X FIRE | Y RELOAD"
+			"GAMEPAD: LEFT STICK MOVE/DOWN CROUCH | A JUMP | Y RELOAD/SYNC | "
+			+ "RIGHT STICK AIM | RT/X FIRE"
 		)
 	else:
 		device_label.text = (
 			"KEYBOARD/MOUSE: A/D MOVE | S/DOWN CROUCH | SPACE/W/UP JUMP | "
-			+ "MOUSE AIM | LMB/J FIRE | R RELOAD"
+			+ "F SYNC | MOUSE AIM | LMB/J FIRE | R RELOAD"
 		)
 
 

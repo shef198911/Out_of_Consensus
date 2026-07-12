@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.3.2.1-m3-save-checksum-hotfix — 2026-07-12
+
+- Recorded the failed first M3.2 owner test: Echo synchronization restored HP and magazine locally, but the slot reported `LOCAL SAVE FAILED` and persistent checkpoint features did not activate.
+- Fixed checksum instability caused by Godot JSON loading every numeric value as a float.
+- Checksum calculation now normalizes the payload through a JSON round trip before hashing.
+- Existing M3.2 schema-v1 files with the old mismatched checksum are accepted once and rewritten with the corrected checksum on the next save.
+- Added verification of the temporary and final save files plus a direct-write fallback if atomic rename fails.
+- Kept M3.2 open until Echo Node, death respawn, F9, room re-entry and Continue are retested.
+- Kept Web3 and Unichain disabled.
+
+## 0.3.2-m3-checkpoint-save — 2026-07-12
+
+- Marked M3.1 health, damage and local respawn as owner-accepted and pushed.
+- Added a reusable Echo Node interaction scene with a 56 px interaction zone and local-only synchronization prompt.
+- Added a checkpoint snapshot containing checkpoint ID, respawn position, HP, weapon ID and Relay-9 magazine ammo.
+- Added local checkpoint commit/load APIs to SaveManager.
+- Added SHA-256 checksum validation, temporary-file replacement and `.bak` fallback recovery for local slot data.
+- Death and F9 restart now restore the active checkpoint instead of always returning to the room start.
+- Checkpoint reload resets projectiles and test targets deterministically.
+- Reopening the test room and using Continue loads the last saved checkpoint.
+- Echo Node synchronization restores HP and suppresses the overlapping gamepad-Y reload input for that frame.
+- Added checkpoint HUD state and non-blocking local save feedback.
+- Kept Web3 and Unichain disabled.
+
 ## 0.3.1-m3-health-respawn — 2026-07-12
 
 - Marked M2.12.1 and the complete M2 control/combat prototype as owner-accepted and pushed.

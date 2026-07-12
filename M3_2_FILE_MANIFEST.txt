@@ -1,0 +1,16 @@
+CHANGELOG.md
+README.md
+M3_2_FILE_MANIFEST.txt
+M3_2_INSTALL_RU.md
+app/autoload/app_state.gd
+app/autoload/save_manager.gd
+docs/DECISIONS.md
+docs/MILESTONE_STATUS.md
+docs/PROGRESS.md
+gameplay/checkpoints/echo_node.gd
+gameplay/checkpoints/echo_node.tscn
+gameplay/weapons/weapon_controller.gd
+tests/scenes/test_room.gd
+tests/scenes/test_room.tscn
+ui/menus/main_menu.gd
+ui/menus/main_menu.tscn

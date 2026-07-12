@@ -1,9 +1,10 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://tests/scenes/test_room.gd" id="1_room"]
 [ext_resource type="PackedScene" path="res://gameplay/player/player.tscn" id="2_player"]
 [ext_resource type="Script" path="res://gameplay/player/camera_controller.gd" id="3_camera"]
 [ext_resource type="PackedScene" path="res://tests/scenes/target_dummy.tscn" id="4_dummy"]
+[ext_resource type="PackedScene" path="res://gameplay/checkpoints/echo_node.tscn" id="5_echo"]
 
 [node name="TestRoom" type="Node2D"]
 script = ExtResource("1_room")
@@ -41,6 +42,13 @@ position = Vector2(1430, 593)
 unique_name_in_owner = true
 position = Vector2(120, 597)
 
+
+[node name="FarEchoNode" parent="." instance=ExtResource("5_echo")]
+unique_name_in_owner = true
+position = Vector2(1320, 597)
+checkpoint_id = &"test_room_echo_01"
+display_name = "ECHO NODE 01"
+
 [node name="Player" parent="." instance=ExtResource("2_player")]
 unique_name_in_owner = true
 position = Vector2(120, 597)
@@ -68,7 +76,7 @@ offset_right = 466.0
 offset_bottom = 29.0
 theme_override_colors/font_color = Color(0.8275, 0.7843, 1, 1)
 theme_override_font_sizes/font_size = 16
-text = "M3.1 HEALTH & RESPAWN"
+text = "M3.2.1 SAVE CHECKSUM HOTFIX"
 
 [node name="Controls" type="Label" parent="UI/HeaderPanel"]
 offset_left = 10.0
@@ -77,7 +85,7 @@ offset_right = 466.0
 offset_bottom = 47.0
 theme_override_colors/font_color = Color(0.69, 0.72, 0.81, 1)
 theme_override_font_sizes/font_size = 9
-text = "Cross the red pad to test damage, invulnerability and death | F9: reset | Esc: menu"
+text = "Sync the far Echo Node, die, respawn and reopen the room | F9: restart checkpoint | Esc: menu"
 
 [node name="DeviceLabel" type="Label" parent="UI/HeaderPanel"]
 unique_name_in_owner = true
@@ -135,6 +143,45 @@ offset_bottom = 66.0
 theme_override_colors/font_color = Color(0.82, 0.84, 0.91, 1)
 theme_override_font_sizes/font_size = 8
 text = "READY | NO DAMAGE"
+
+
+[node name="CheckpointPanel" type="ColorRect" parent="UI"]
+offset_left = 182.0
+offset_top = 84.0
+offset_right = 458.0
+offset_bottom = 133.0
+color = Color(0.02, 0.026, 0.047, 0.9)
+
+[node name="CheckpointTitle" type="Label" parent="UI/CheckpointPanel"]
+offset_left = 9.0
+offset_top = 5.0
+offset_right = 267.0
+offset_bottom = 19.0
+theme_override_colors/font_color = Color(0.53, 1, 0.91, 1)
+theme_override_font_sizes/font_size = 9
+text = "RECOVERY NETWORK"
+
+[node name="CheckpointStatusLabel" type="Label" parent="UI/CheckpointPanel"]
+unique_name_in_owner = true
+offset_left = 9.0
+offset_top = 21.0
+offset_right = 267.0
+offset_bottom = 45.0
+theme_override_colors/font_color = Color(0.82, 0.84, 0.91, 1)
+theme_override_font_sizes/font_size = 8
+text = "CHECKPOINT: TEST_ROOM_START\nSLOT: slot_1 | AMMO SNAPSHOT: 12"
+
+[node name="SaveIndicator" type="Label" parent="UI"]
+unique_name_in_owner = true
+visible = false
+offset_left = 182.0
+offset_top = 137.0
+offset_right = 458.0
+offset_bottom = 155.0
+theme_override_colors/font_color = Color(0.53, 1, 0.91, 1)
+theme_override_font_sizes/font_size = 9
+text = "ECHO NODE SYNCHRONIZED"
+horizontal_alignment = 1
 
 [node name="MovementPanel" type="ColorRect" parent="UI"]
 offset_left = 500.0
@@ -243,6 +290,6 @@ offset_right = 264.0
 offset_bottom = 119.0
 theme_override_colors/font_color = Color(0.31, 0.91, 0.85, 1)
 theme_override_font_sizes/font_size = 12
-text = "PRESS JUMP / A TO RESPAWN"
+text = "PRESS JUMP / A TO RESPAWN AT CHECKPOINT"
 horizontal_alignment = 1
 

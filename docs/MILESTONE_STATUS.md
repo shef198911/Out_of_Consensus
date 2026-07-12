@@ -38,7 +38,7 @@ Status: accepted and pushed to GitHub by the owner on 2026-07-12.
 
 ## M3.1 — Health, damage and local respawn
 
-Status: implementation package prepared; owner verification pending.
+Status: accepted and pushed to GitHub by the owner on 2026-07-12.
 
 - [x] Reusable 100 HP HealthComponent.
 - [x] Expanded shared DamagePacket.
@@ -48,9 +48,35 @@ Status: implementation package prepared; owner verification pending.
 - [x] Damage flash and invulnerability feedback.
 - [x] Damage test pad and health HUD.
 - [x] Death overlay and manual Jump/A respawn.
-- [ ] Owner verification in Godot 4.7.
-- [ ] M3.1 commit and push.
+- [x] Owner verification in Godot 4.7.
+- [x] M3.1 committed and pushed by the owner.
+
+## M3.2 — Echo Node checkpoint and local save
+
+Status: first owner verification failed at local save validation; M3.2 remains open.
+
+- [x] Reusable Echo Node interaction scene.
+- [x] Checkpoint position, HP and magazine snapshot.
+- [x] Local slot checkpoint commit and load APIs.
+- [x] Death reload, F9 restart, section reset, Continue and room re-entry logic implemented.
+- [x] Owner confirmed Echo interaction restores HP and magazine.
+- [x] Owner reported `LOCAL SAVE FAILED`; persistent checkpoint features did not work.
+- [ ] Full M3.2 acceptance.
+- [ ] M3.2 commit and push.
+
+## M3.2.1 — Save checksum hotfix
+
+Status: implementation package prepared; owner retest pending.
+
+- [x] Numeric values are normalized through JSON before SHA-256 calculation.
+- [x] Old M3.2 schema-v1 checksum mismatches are accepted for one-time migration.
+- [x] Temporary and final save payloads are verified after writing.
+- [x] Direct-write fallback added when atomic rename fails.
+- [x] Web3 and Unichain remain disabled.
+- [ ] Owner verifies Echo Node synchronization without `LOCAL SAVE FAILED`.
+- [ ] Owner verifies death respawn, F9, Test Room re-entry and Continue.
+- [ ] Hotfix commit and push only after successful verification.
 
 ## Next planned block
 
-M3.2 adds Echo Node checkpoint snapshots and local save integration after M3.1 is accepted.
+M3.3 adds the three-slot campaign UI and pause-menu Restart Checkpoint flow from GDD 010-011 after M3.2 is accepted.

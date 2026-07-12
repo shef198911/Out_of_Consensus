@@ -2,28 +2,22 @@
 
 Godot 4.7 project for the 2D action-platformer **Out of Consensus**.
 
-Current milestone: **M3.1 — health, incoming damage and local respawn**.
+Current milestone: **M3.2.1 — local save checksum hotfix, owner retest pending**.
 
 ## What already works
 
-- Boot scene, main menu, settings and local test save.
+- Boot scene, main menu, settings and local save foundation.
 - 14 Autoload services.
 - Rin movement, crouch, camera and keyboard/gamepad traversal prototype.
-- Stable full-height keyboard jump on Space, W or Up.
-- Main menu, Settings and the new-game shell can be navigated with a gamepad.
-- Movement direction turns Rin immediately; normal locomotion no longer uses a backward-walking pose.
-- Keyboard direction+jump starts with a minimum horizontal launch speed instead of a stationary hop.
-- Gamepad keeps its earlier variable-height jump behavior.
-- Reduced air braking so a running jump does not stop abruptly when keyboard direction input drops.
-- Solid blocks, one-way platforms and pass-behind low cover are separate object types.
+- Stable keyboard jump on Space, W or Up and accepted gamepad jump behavior.
+- Gamepad navigation in Main Menu and Settings, including B/Circle return.
 - Mouse and assisted eight-direction gamepad aiming.
-- Adjustable right-stick aim sensitivity saved locally.
 - Relay-9 firing, 12-round magazine and reload.
-- Projectile collision and reusable test targets.
-- Movement and weapon debug panels.
-- Reusable 100 HP HealthComponent and player Hurtbox.
-- 0.75-second post-hit invulnerability and 0.16-0.28-second hit-stun.
-- Test damage pad, health HUD, death overlay and manual respawn.
+- Reusable 100 HP HealthComponent, damage, invulnerability, death and respawn.
+- Echo Node interaction with F or gamepad Y; HP and magazine restore were confirmed.
+- Checkpoint persistence code for position, HP and Relay-9 magazine ammo is implemented.
+- M3.2.1 repairs the local JSON checksum path; death, F9, room re-entry and Continue require owner retest.
+- Test targets and projectiles are configured to reset when a checkpoint is restored.
 - 640×360 internal resolution with integer scaling.
 - Windows and Web export presets.
 - Local-only mode; Web3 and Unichain are disabled.
@@ -31,11 +25,11 @@ Current milestone: **M3.1 — health, incoming damage and local respawn**.
 ## First launch
 
 Read `FIRST_START_RU.md` for the original project setup.
-Read `M3_1_INSTALL_RU.md` when applying the latest update archive.
+Read `M3_2_1_INSTALL_RU.md` when applying the latest hotfix archive.
 
 ## Verification note
 
-M2 was accepted and pushed by the owner on 2026-07-12. M3.1 requires the health/damage/respawn verification checklist.
+M3.1 was accepted and pushed by the owner on 2026-07-12. The first M3.2 test failed at save validation; M3.2.1 fixes the checksum path and requires a full checkpoint retest before M3.2 can be closed.
 
 ## Repository rule
 

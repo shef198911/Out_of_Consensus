@@ -432,41 +432,83 @@ Owner verification of M2.12 passed for menu navigation, gamepad A, settings slid
 
 ## M3.1 — Health, incoming damage and local respawn
 
+Status: accepted and pushed to GitHub by the owner on 2026-07-12.
+
 ### Implemented in 0.3.1-m3-health-respawn
 
-- [x] Marked M2.12.1 and the complete M2 build as owner-accepted and pushed.
 - [x] Added a reusable HealthComponent with 100 starting HP.
 - [x] Added healing and full-restore APIs without passive regeneration.
 - [x] Expanded DamagePacket while preserving Relay-9 and target dummy behavior.
 - [x] Added a player HurtboxComponent that follows standing and crouching collision sizes.
 - [x] Added 0.75-second invulnerability after accepted damage.
 - [x] Added deterministic 0.16/0.22/0.28-second hit-stun tiers.
-- [x] Added knockback support, a short silhouette flash and invulnerability blinking.
+- [x] Added knockback support, damage flash and invulnerability blinking.
 - [x] Disabled movement and Relay-9 combat after death.
-- [x] Added a 12 HP test damage pad with an accepted-hit interval above 0.75 seconds.
-- [x] Added a health bar, numeric HP, damage state, death count and death overlay.
-- [x] Added a 1.10-second death delay followed by Jump/A/fire respawn confirmation.
-- [x] Respawn restores HP, weapon state, targets and the test-room start position.
-- [x] Checkpoint persistence is deliberately deferred to M3.2.
+- [x] Added a 12 HP test damage pad and health HUD.
+- [x] Added a death overlay and delayed manual respawn confirmation.
+- [x] Owner confirmed the damage pad, knockback, HP, death and respawn behavior.
+- [x] M3.1 committed and pushed by the owner.
+
+### Owner verification
+
+- [x] Main menu and test room showed `M3.1 HEALTH & RESPAWN`.
+- [x] No red script or scene errors were reported.
+- [x] Damage, invulnerability, knockback, HUD and death worked.
+- [x] Respawn restored HP, Relay-9, targets and the start position.
+- [x] Existing movement, combat, menus and Settings B return remained functional.
+
+## M3.2 — Echo Node checkpoint and local save
+
+### Implemented in 0.3.2-m3-checkpoint-save
+
+- [x] Added a reusable Echo Node with a 56 px interaction zone.
+- [x] Added F and gamepad-Y synchronization prompts.
+- [x] Echo Node synchronization restores HP before saving.
+- [x] Added checkpoint snapshots for ID, position, HP, weapon and magazine ammo.
+- [x] Added SaveManager checkpoint commit and retrieval APIs.
+- [x] Added SHA-256 checksum validation while keeping older schema-v1 saves compatible.
+- [x] Added temporary-file writes and `.bak` fallback recovery.
+- [x] Death now respawns at the active checkpoint.
+- [x] F9 now performs Restart Checkpoint instead of a full unsaved room reset.
+- [x] Checkpoint reload clears projectiles and restores all test targets.
+- [x] Reopening Test Room loads the saved checkpoint.
+- [x] Main-menu Continue opens the current prototype level at the saved checkpoint.
+- [x] Added checkpoint status and non-blocking save/load feedback to the HUD.
 - [x] Web3 and Unichain remain disabled.
 
-### Owner verification required
+### First owner verification result
 
-- [ ] Main menu and test room show `M3.1 HEALTH & RESPAWN`.
+- [x] Echo Node interaction restored HP and the displayed magazine state.
+- [x] The game reported `LOCAL SAVE FAILED`.
+- [x] Death checkpoint respawn, F9 persistence, room re-entry and Continue did not work because the snapshot was never committed.
+- [ ] M3.2 remains open.
+
+### M3.2.1 save checksum hotfix implemented
+
+- [x] Root cause identified: JSON load converts numeric values to floats, invalidating the original pre-write checksum.
+- [x] Checksum input is normalized through a JSON round trip before hashing.
+- [x] Existing M3.2 checksum mismatches are accepted for migration and rewritten on the next save.
+- [x] Temporary and final file verification added.
+- [x] Direct-write fallback added after a failed atomic rename.
+
+### Owner retest required
+
+- [ ] Main menu and test room show `M3.2.1 SAVE CHECKSUM HOTFIX`.
 - [ ] No red script or scene errors appear.
-- [ ] Rin starts at 100/100 HP.
-- [ ] Crossing the red damage pad removes exactly 12 HP per accepted hit.
-- [ ] Immediate repeated contact cannot damage Rin faster than the 0.75-second protection window.
-- [ ] Rin flashes briefly and the HUD reports `INVULN` after damage.
-- [ ] The short hit-stun does not trap Rin without control.
-- [ ] Movement, crouch, jump, aim, fire and reload still work after taking damage.
-- [ ] At 0 HP the death overlay appears and movement/fire stop.
-- [ ] The respawn prompt appears after about 1.1 seconds.
-- [ ] Space/W/Up, gamepad A, Enter or fire confirmation respawns Rin.
-- [ ] Respawn restores 100 HP, Relay-9, targets and the start position.
-- [ ] Death and respawn work at least 10 times without a softlock.
-- [ ] M2 menu navigation and Settings B return still work.
+- [ ] First room entry creates and reports the start checkpoint.
+- [ ] The far Echo Node shows an F prompt on keyboard and Y prompt on gamepad.
+- [ ] Taking damage and synchronizing restores Rin to 100 HP.
+- [ ] F/Y synchronization changes the HUD checkpoint to `TEST_ROOM_ECHO_01`.
+- [ ] Firing several rounds before synchronization saves the displayed magazine count.
+- [ ] Dying after synchronization respawns Rin beside the far Echo Node.
+- [ ] Respawn restores the saved magazine count, not always a full magazine.
+- [ ] Destroyed test targets and active projectiles reset after checkpoint reload.
+- [ ] F9 restarts the active checkpoint and restores its snapshot.
+- [ ] Returning to the main menu and reopening Test Room loads the far checkpoint.
+- [ ] Main-menu Continue loads the same checkpoint.
+- [ ] Keyboard, mouse, gamepad movement, aim, fire, reload and Settings B still work.
+- [ ] M3.2.1 is committed and pushed only after all M3.2 checks pass.
 
-## Next planned block after M3.1 acceptance
+## Next planned block after M3.2 acceptance
 
-M3.2 implements Echo Node checkpoint snapshots and local save integration from GDD 010-011.
+M3.3 implements the three-slot campaign screen and pause-menu Restart Checkpoint flow required by GDD 010-011.

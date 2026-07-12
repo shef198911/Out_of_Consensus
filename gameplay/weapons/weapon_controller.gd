@@ -25,6 +25,7 @@ var mouse_aim_distance: float = 0.0
 var aim_source: StringName = &"mouse"
 var last_status: String = "READY"
 var combat_enabled: bool = true
+var suppress_reload_input_once: bool = false
 
 @onready var player: PlayerController = get_parent() as PlayerController
 @onready var aim_pivot: Node2D = %AimPivot
@@ -51,6 +52,7 @@ func _physics_process(delta: float) -> void:
 
     _update_reload(delta)
     _read_weapon_input()
+    suppress_reload_input_once = false
 
 func _update_aim(delta: float) -> void:
     if InputDeviceManager.active_device == &"gamepad":
@@ -170,7 +172,10 @@ func _update_reload(delta: float) -> void:
 
 func _read_weapon_input() -> void:
     if Input.is_action_just_pressed("reload"):
-        start_reload()
+        if suppress_reload_input_once:
+            last_status = "CHECKPOINT"
+        else:
+            start_reload()
 
     if Input.is_action_just_pressed("fire"):
         try_fire()
@@ -251,6 +256,18 @@ func set_combat_enabled(enabled: bool) -> void:
     last_status = "DISABLED"
 
 
+func suppress_next_reload_input() -> void:
+    suppress_reload_input_once = true
+
+
+func set_magazine_ammo(value: int) -> void:
+    cancel_reload()
+    magazine_ammo = clampi(value, 0, definition.magazine_size)
+    fire_cooldown = 0.0
+    last_status = "READY" if magazine_ammo > 0 else "EMPTY"
+    ammo_changed.emit(magazine_ammo, definition.magazine_size)
+
+
 func reset_weapon_state() -> void:
     magazine_ammo = definition.magazine_size
     fire_cooldown = 0.0
@@ -266,6 +283,7 @@ func reset_weapon_state() -> void:
     mouse_aim_distance = 0.0
     aim_source = &"mouse"
     combat_enabled = true
+    suppress_reload_input_once = false
     last_status = "READY"
     muzzle_flash.visible = false
     ammo_changed.emit(magazine_ammo, definition.magazine_size)

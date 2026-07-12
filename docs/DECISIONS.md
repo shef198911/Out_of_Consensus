@@ -146,3 +146,23 @@
 - The test damage pad is prototype-only geometry and is not level content.
 - Web3 and Unichain remain disabled.
 
+## M3.2 checkpoint and local save foundation
+
+- M3.1 is owner-accepted and was pushed before checkpoint work began.
+- The active checkpoint is represented by a deterministic snapshot, not by serializing the live Player node.
+- The M3.2 snapshot stores checkpoint ID, respawn position, current HP, maximum HP, equipped weapon ID and current magazine ammo.
+- Echo Node synchronization heals Rin to full before committing the snapshot.
+- Death and manual F9 restart restore the same snapshot and reset projectiles plus resettable section targets.
+- The current prototype uses the existing active `slot_1`; the full three-slot campaign UI remains a separate M3.3 task.
+- Local slot writes use a temporary file, a backup copy and SHA-256 checksum validation.
+- Old schema-version-1 saves without a checksum remain loadable and receive a checksum on the next write.
+- Checkpoint and campaign state remain entirely local. Unichain is not a save backend and remains disabled.
+
+## M3.2.1 checksum migration decision
+
+- The first M3.2 owner test proved the Echo interaction path but failed before checkpoint commit because the newly written JSON slot failed its own checksum after reload.
+- Godot JSON converts numeric values to floats when parsing, so checksum input must be normalized through the same JSON round trip before hashing.
+- Schema-v1 files created by the broken M3.2 checksum are treated as migration candidates when their JSON and schema are otherwise valid.
+- A migrated slot is rewritten with the corrected checksum on the next successful checkpoint save.
+- JSON validity and schema version remain hard failures; checksum mismatch is a migration warning for this prototype build.
+- M3.2 is not accepted until persistence, death respawn, F9, Test Room re-entry and Continue pass on the owner machine.
