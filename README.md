@@ -2,7 +2,7 @@
 
 Godot 4.7 project for the 2D action-platformer **Out of Consensus**.
 
-Current milestone: **M3.6 — 720p widescreen layout**.
+Current milestone: **M3.6.1 — Main Menu stick-focus hotfix**.
 
 ## What already works
 
@@ -33,11 +33,11 @@ Current milestone: **M3.6 — 720p widescreen layout**.
 ## First launch
 
 Read `FIRST_START_RU.md` for the original project setup.
-Read `M3_6_INSTALL_RU.md` when applying the latest update archive.
+Read `M3_6_1_INSTALL_RU.md` when applying the latest update archive.
 
 ## Verification note
 
-M3.4, M3.5 and M3.5.2 were accepted and pushed by the owner in commit `d2bf5e5`. M3.6 replaces the old 640x360 design canvas with 1280x720, opens the desktop build maximized and redistributes the temporary test HUD. M3.6 awaits owner verification in Godot 4.7.
+M3.4, M3.5 and M3.5.2 were accepted and pushed by the owner in commit `d2bf5e5`. M3.6 widescreen behavior was accepted and pushed in `fbd85c8`, followed by merge commit `3d015a4`. The owner then reported Main Menu focus occasionally bouncing from New Game back to Continue during upward left-stick navigation. M3.6.1 adds analog-stick latching and awaits owner retest.
 
 ## Repository rule
 

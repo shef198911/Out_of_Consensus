@@ -13,7 +13,7 @@ enum GameState {
 	ERROR_RECOVERY,
 }
 
-const BUILD_VERSION := "0.3.6-m3-widescreen-layout"
+const BUILD_VERSION := "0.3.6.1-m3-main-menu-stick-focus-hotfix"
 const CONTENT_VERSION := 1
 const WEB3_ENABLED := false
 const EXPECTED_AUTOLOAD_COUNT := 15

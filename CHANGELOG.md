@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.3.6.1-m3-main-menu-stick-focus-hotfix — 2026-07-12
+
+- Added one-step-per-deflection left-stick navigation in the Main Menu.
+- Added a neutral rearm delay so analog snapback cannot immediately reverse focus.
+- Kept D-pad, keyboard, mouse and button activation behavior unchanged.
+- Prevented the deferred default-focus call from overriding an already selected control.
+- Restored the M3.6 milestone section after the documentation merge conflict.
+- Recorded owner acceptance and push of the 1280x720 widescreen build.
+- Kept saves, checkpoints, localization settings and gameplay systems unchanged.
+
 ## 0.3.6-m3-widescreen-layout — 2026-07-12
 
 - Increased the project design viewport from 640x360 to 1280x720.

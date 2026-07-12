@@ -694,3 +694,36 @@ M4 begins the Silent Relay vertical-slice blockout using the accepted movement, 
 - [ ] Pause, F9, Echo, Continue and gamepad navigation remain functional.
 - [ ] No red errors appear.
 
+## M3.6 acceptance
+
+- [x] Owner confirmed the 1280x720 widescreen build works.
+- [x] Widescreen implementation pushed in commit `fbd85c8`.
+- [x] Remote documentation merged in commit `3d015a4`.
+- [x] No conflict markers remain in the repository.
+
+## M3.6.1 — Main Menu stick-focus hotfix
+
+### Owner report
+
+- [x] Main Menu initially focuses Continue when a valid save exists.
+- [x] Moving upward could focus New Game and then automatically bounce back to Continue several times.
+
+### Implemented in 0.3.6.1-m3-main-menu-stick-focus-hotfix
+
+- [x] Intercepted only the left stick vertical axis before native GUI navigation.
+- [x] Added 0.65 press and 0.30 release thresholds.
+- [x] Added one-step-per-deflection latching.
+- [x] Added a 100 ms neutral rearm delay to suppress snapback.
+- [x] Default focus no longer overrides a focus already established by user input.
+- [x] D-pad, keyboard, mouse and save/checkpoint behavior remain unchanged.
+
+### Owner verification required
+
+- [ ] Enter Main Menu with Continue available.
+- [ ] Move up once with the left stick; focus stays on New Game.
+- [ ] Release the stick and wait briefly; focus does not move by itself.
+- [ ] Repeat Continue -> New Game at least ten times without bounce.
+- [ ] Move down through every menu item and wrap around normally.
+- [ ] Verify D-pad and keyboard arrows still navigate normally.
+- [ ] Verify A/Enter activates and B/Circle behavior is unchanged.
+- [ ] Confirm no red errors appear.

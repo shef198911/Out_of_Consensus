@@ -1,6 +1,13 @@
 extends Control
 
+const LEFT_STICK_VERTICAL_AXIS := 1
+const STICK_NAV_PRESS_THRESHOLD := 0.65
+const STICK_NAV_RELEASE_THRESHOLD := 0.30
+const STICK_NAV_REARM_MS := 100
+
 var _focus_controls: Array[Control] = []
+var _stick_vertical_armed := true
+var _stick_vertical_neutral_since_ms := -1
 
 @onready var title_label: Label = $Center/Panel/Margin/Content/Title
 @onready var milestone_label: Label = $Center/Panel/Margin/Content/Milestone
@@ -26,6 +33,11 @@ func _ready() -> void:
 	_apply_language()
 	_configure_gamepad_focus()
 	call_deferred("_grab_default_focus")
+
+
+func _input(event: InputEvent) -> void:
+	if _handle_left_stick_vertical_navigation(event):
+		get_viewport().set_input_as_handled()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -86,10 +98,62 @@ func _link_vertical_focus(controls: Array[Control]) -> void:
 
 
 func _grab_default_focus() -> void:
+	var current_focus := get_viewport().gui_get_focus_owner()
+	if is_instance_valid(current_focus):
+		return
 	if not continue_button.disabled:
 		continue_button.grab_focus()
 	elif is_instance_valid(new_game_button):
 		new_game_button.grab_focus()
+
+
+func _handle_left_stick_vertical_navigation(event: InputEvent) -> bool:
+	if not event is InputEventJoypadMotion:
+		return false
+	var motion_event := event as InputEventJoypadMotion
+	if motion_event.axis != LEFT_STICK_VERTICAL_AXIS:
+		return false
+
+	var axis_value := motion_event.axis_value
+	var absolute_value := absf(axis_value)
+	var now_ms := Time.get_ticks_msec()
+
+	if absolute_value <= STICK_NAV_RELEASE_THRESHOLD:
+		if _stick_vertical_neutral_since_ms < 0:
+			_stick_vertical_neutral_since_ms = now_ms
+		return false
+
+	if not _stick_vertical_armed:
+		if (
+			_stick_vertical_neutral_since_ms >= 0
+			and now_ms - _stick_vertical_neutral_since_ms >= STICK_NAV_REARM_MS
+		):
+			_stick_vertical_armed = true
+		_stick_vertical_neutral_since_ms = -1
+
+	if absolute_value < STICK_NAV_PRESS_THRESHOLD:
+		return true
+	if not _stick_vertical_armed:
+		return true
+
+	_stick_vertical_armed = false
+	_stick_vertical_neutral_since_ms = -1
+	_move_focus_vertical(-1 if axis_value < 0.0 else 1)
+	return true
+
+
+func _move_focus_vertical(direction: int) -> void:
+	if _focus_controls.is_empty():
+		return
+	var focused := get_viewport().gui_get_focus_owner()
+	var current_index := _focus_controls.find(focused)
+	if current_index < 0:
+		_grab_default_focus()
+		return
+	var next_index := posmod(current_index + direction, _focus_controls.size())
+	var target := _focus_controls[next_index]
+	if is_instance_valid(target) and not target.disabled and target.visible:
+		target.grab_focus()
 
 
 func _on_new_game_pressed() -> void:
