@@ -1,6 +1,7 @@
 extends "res://gameplay/weapons/weapon_controller.gd"
 
 const GAMEPAD_REST_SIDE_THRESHOLD := 0.35
+const GAMEPAD_VERTICAL_READ_DEADZONE := 0.18
 const GAMEPAD_DOWN_ENTRY_THRESHOLD := 0.78
 const GAMEPAD_DOWN_LENGTH_THRESHOLD := 0.82
 const GAMEPAD_UP_30_THRESHOLD := 15.0
@@ -8,6 +9,37 @@ const GAMEPAD_UP_50_THRESHOLD := 40.0
 const GAMEPAD_UP_70_THRESHOLD := 60.0
 const GAMEPAD_UP_90_THRESHOLD := 80.0
 const GAMEPAD_DOWN_ANGLE := 30.0
+const GAMEPAD_VERTICAL_AXIS_CANDIDATES := [3, 4, 5]
+
+var stepped_axis_baselines: Dictionary = {}
+
+
+func _ready() -> void:
+	super._ready()
+	_capture_stepped_axis_baselines()
+
+
+func _capture_stepped_axis_baselines() -> void:
+	for device_id in Input.get_connected_joypads():
+		for axis_index in GAMEPAD_VERTICAL_AXIS_CANDIDATES:
+			var axis_key := "%d:%d" % [device_id, axis_index]
+			stepped_axis_baselines[axis_key] = Input.get_joy_axis(device_id, axis_index)
+
+
+func _ensure_stepped_axis_baseline(device_id: int, axis_index: int) -> void:
+	var axis_key := "%d:%d" % [device_id, axis_index]
+	if stepped_axis_baselines.has(axis_key):
+		return
+	stepped_axis_baselines[axis_key] = Input.get_joy_axis(device_id, axis_index)
+
+
+func _read_stepped_axis_delta(device_id: int, axis_index: int) -> float:
+	_ensure_stepped_axis_baseline(device_id, axis_index)
+	var axis_key := "%d:%d" % [device_id, axis_index]
+	var baseline := float(stepped_axis_baselines.get(axis_key, 0.0))
+	if absf(baseline) >= 0.75:
+		return 0.0
+	return clampf(Input.get_joy_axis(device_id, axis_index) - baseline, -1.0, 1.0)
 
 
 func _read_gamepad_aim_vector() -> Vector2:
@@ -20,9 +52,14 @@ func _read_gamepad_aim_vector() -> Vector2:
 	var strongest_vector := mapped_vector
 
 	for device_id in Input.get_connected_joypads():
-		_ensure_gamepad_axis_baseline(device_id)
 		var right_x := Input.get_joy_axis(device_id, GAMEPAD_RIGHT_X_AXIS)
-		var right_y := _read_device_vertical_aim(device_id, right_x)
+		var right_y := 0.0
+		for axis_index in GAMEPAD_VERTICAL_AXIS_CANDIDATES:
+			var candidate_y := _read_stepped_axis_delta(device_id, axis_index)
+			if axis_index == 5 and Input.is_action_pressed(&"fire"):
+				continue
+			if absf(candidate_y) > absf(right_y):
+				right_y = candidate_y
 		var device_vector := Vector2(right_x, right_y)
 		if device_vector.length_squared() > strongest_vector.length_squared():
 			strongest_vector = device_vector
@@ -61,7 +98,7 @@ func _update_gamepad_aim(_delta: float, raw_stick: Vector2) -> void:
 		gamepad_aim_mode = &"down_30"
 		return
 
-	if raw_stick.y < 0.0:
+	if raw_stick.y < -GAMEPAD_VERTICAL_READ_DEADZONE:
 		var stick_angle := rad_to_deg(atan2(-raw_stick.y, maxf(absf(raw_stick.x), 0.0001)))
 		var snapped_angle := _select_upward_step(stick_angle)
 		aim_direction = _direction_from_degrees(side, -snapped_angle)
