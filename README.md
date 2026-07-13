@@ -1,14 +1,14 @@
-# Out of Consensus — M4.5.1.3 Aim Axis Fix
+# Out of Consensus — M4.5.1.4 Aim Load Fix
 
-Current implementation step: **detect the actual right-stick vertical axis and keep stepped aiming**.
+Current implementation step: **remove the parse conflict and reuse the stable parent controller axis reader**.
 
-- The stepped positions remain 30°, 50°, 70° and 90° upward.
-- Downward aim remains one deliberate 30° position.
-- The fix now reads the real right-stick vertical axis from common controller layouts instead of relying only on the standard mapping.
-- Left-stick crouching is still excluded from weapon aiming.
-- Trigger-like axes resting at -1 or +1 are ignored.
+- Fixed the parse error caused by redeclaring `GAMEPAD_VERTICAL_AXIS_CANDIDATES` in the child script.
+- The stepped aim script no longer duplicates controller-axis constants or baseline logic from `WeaponController`.
+- Right-stick detection now uses the already tested parent controller reader.
+- The child script only applies the requested stepped positions: 30°, 50°, 70° and 90° upward, plus one deliberate 30° downward position.
+- Left-stick crouching remains excluded from the final aiming vector.
 - Mouse aiming is unchanged.
 
-Testing instructions: [`M4_5_1_3_INSTALL_RU.md`](./M4_5_1_3_INSTALL_RU.md)
+Testing instructions: [`M4_5_1_4_INSTALL_RU.md`](./M4_5_1_4_INSTALL_RU.md)
 
-M4.5.2 AI perception work remains unstarted until this aim-axis hotfix is tested and accepted.
+M4.5.2 AI perception work remains unstarted until this parse hotfix is tested and accepted.
