@@ -1,15 +1,23 @@
 # Changelog
 
+## M4.5.1.2 — Deliberate Stepped Gamepad Aim
+
+- Removed the continuous free gamepad aiming introduced in M4.5.1.1.
+- Restored point-based aiming with fixed upward positions at 30°, 50°, 70° and 90°.
+- Added a hard stop at 90° so the weapon cannot rotate beyond vertical.
+- Limited downward aiming to one 30° position.
+- Required a deliberate strong downward press on the right stick before the lower position can activate.
+- Removed the classic left-stick fallback from aiming so crouching cannot lower the weapon.
+- Preserved immediate horizontal facing and return-to-horizontal behavior when the right stick is released.
+- Preserved mouse aiming, weapon balance, movement, saves, checkpoints and enemy behavior.
+- M4.5.2 AI perception work remains unstarted.
+
 ## M4.5.1.1 — Echo Objective and Smooth Free Aim Hotfix
 
 - Corrected the pre-defeat Echo Node 1 objective so running past LATCH no longer claims that the encounter is complete.
 - Kept the post-defeat Vektor-12 pickup objective unchanged.
-- Added continuous free gamepad aiming instead of horizontal/diagonal/vertical snapping.
-- Allowed the complete upward aiming arc.
-- Limited downward gamepad aim to a 45-degree diagonal so Rin cannot fire directly into her feet.
-- Added angular smoothing controlled by the existing Controller aim sensitivity setting.
+- Added continuous free gamepad aiming as an experiment; this was rejected in testing and replaced by M4.5.1.2.
 - Kept mouse aiming, weapon balance, projectiles, movement, saves, checkpoint state and enemy behavior unchanged.
-- Kept M4.5.2 AI perception work unstarted.
 
 ## M4.5.1 — Open Relay Yard LATCH Contact
 
