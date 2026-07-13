@@ -1,4 +1,4 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://levels/level_01_silent_relay/level_01.gd" id="1_level"]
 [ext_resource type="PackedScene" path="res://gameplay/player/player.tscn" id="2_player"]
@@ -10,6 +10,7 @@
 [ext_resource type="PackedScene" path="res://gameplay/section/checkpoint_toggle.tscn" id="8_toggle"]
 [ext_resource type="PackedScene" path="res://gameplay/encounters/relay_yard_encounter.tscn" id="9_encounter"]
 [ext_resource type="PackedScene" path="res://gameplay/weapons/pickups/vektor_12_pickup.tscn" id="10_vektor_pickup"]
+[ext_resource type="PackedScene" path="res://gameplay/encounters/antenna_bridge_kite_encounter.tscn" id="11_kite_encounter"]
 
 [node name="SilentRelay" type="Node2D"]
 script = ExtResource("1_level")
@@ -30,6 +31,10 @@ unique_name_in_owner = true
 [node name="RelayYardEncounter" parent="." instance=ExtResource("9_encounter")]
 unique_name_in_owner = true
 position = Vector2(3530, 0)
+
+[node name="AntennaBridgeKiteEncounter" parent="." instance=ExtResource("11_kite_encounter")]
+unique_name_in_owner = true
+position = Vector2(4500, 0)
 
 [node name="Vektor12Pickup" parent="." instance=ExtResource("10_vektor_pickup")]
 unique_name_in_owner = true

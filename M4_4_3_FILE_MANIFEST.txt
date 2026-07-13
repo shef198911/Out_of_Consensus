@@ -1,0 +1,5 @@
+CHANGELOG.md
+M4_4_3_FILE_MANIFEST.txt
+M4_4_3_INSTALL_RU.md
+README.md
+gameplay/weapons/weapon_controller.gd

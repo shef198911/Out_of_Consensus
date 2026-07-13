@@ -13,7 +13,7 @@ enum GameState {
 	ERROR_RECOVERY,
 }
 
-const BUILD_VERSION := "0.4.3-m4-vektor-two-slots-no-reticle"
+const BUILD_VERSION := "0.4.4-m4-kite-antenna-bridge"
 const CONTENT_VERSION := 1
 const WEB3_ENABLED := false
 const EXPECTED_AUTOLOAD_COUNT := 15

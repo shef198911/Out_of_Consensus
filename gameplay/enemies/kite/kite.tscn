@@ -1,0 +1,100 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://gameplay/enemies/kite/kite.gd" id="1_kite"]
+[ext_resource type="Script" path="res://gameplay/combat/health_component.gd" id="2_health"]
+[ext_resource type="Script" path="res://gameplay/combat/hurtbox_component.gd" id="3_hurtbox"]
+
+[sub_resource type="RectangleShape2D" id="BodyShape"]
+size = Vector2(44, 30)
+
+[sub_resource type="RectangleShape2D" id="HurtboxShape"]
+size = Vector2(54, 40)
+
+[sub_resource type="StyleBoxFlat" id="HealthPanel"]
+bg_color = Color(0.025, 0.03, 0.05, 0.84)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.56, 0.36, 0.82, 0.85)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[node name="KiteScout" type="CharacterBody2D"]
+collision_layer = 4
+collision_mask = 1
+motion_mode = 1
+script = ExtResource("1_kite")
+
+[node name="VisualRoot" type="Node2D" parent="."]
+unique_name_in_owner = true
+
+[node name="LeftWing" type="Polygon2D" parent="VisualRoot"]
+polygon = PackedVector2Array(-10, -8, -36, -20, -46, -6, -25, 4, -10, 2)
+color = Color(0.28, 0.18, 0.48, 1)
+
+[node name="RightWing" type="Polygon2D" parent="VisualRoot"]
+polygon = PackedVector2Array(10, -8, 36, -20, 46, -6, 25, 4, 10, 2)
+color = Color(0.28, 0.18, 0.48, 1)
+
+[node name="BodyVisual" type="Polygon2D" parent="VisualRoot"]
+unique_name_in_owner = true
+polygon = PackedVector2Array(-22, -13, 16, -13, 28, -3, 18, 13, -18, 13, -28, -3)
+color = Color(0.22, 0.19, 0.37, 1)
+
+[node name="Sensor" type="Polygon2D" parent="VisualRoot"]
+unique_name_in_owner = true
+polygon = PackedVector2Array(-12, 2, 11, 2, 17, 8, 10, 13, -11, 13, -17, 8)
+color = Color(0.31, 0.91, 0.85, 1)
+
+[node name="TopLight" type="Polygon2D" parent="VisualRoot"]
+polygon = PackedVector2Array(-8, -13, 8, -13, 5, -20, -5, -20)
+color = Color(0.56, 0.34, 0.95, 1)
+
+[node name="Muzzle" type="Marker2D" parent="VisualRoot"]
+unique_name_in_owner = true
+position = Vector2(29, 1)
+
+[node name="AimLine" type="Line2D" parent="."]
+unique_name_in_owner = true
+visible = false
+points = PackedVector2Array(0, 0, 120, 0)
+width = 2.0
+default_color = Color(1, 0.25, 0.58, 0.85)
+z_index = 5
+
+[node name="BodyCollision" type="CollisionShape2D" parent="."]
+unique_name_in_owner = true
+shape = SubResource("BodyShape")
+
+[node name="HealthComponent" type="Node" parent="."]
+unique_name_in_owner = true
+script = ExtResource("2_health")
+maximum_health = 35.0
+invulnerability_duration = 0.0
+
+[node name="Hurtbox" type="Area2D" parent="."]
+unique_name_in_owner = true
+collision_layer = 16
+collision_mask = 0
+monitoring = true
+monitorable = true
+script = ExtResource("3_hurtbox")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox"]
+shape = SubResource("HurtboxShape")
+
+[node name="HealthLabel" type="Label" parent="."]
+unique_name_in_owner = true
+offset_left = -58.0
+offset_top = -62.0
+offset_right = 58.0
+offset_bottom = -28.0
+theme_override_styles/normal = SubResource("HealthPanel")
+theme_override_colors/font_color = Color(0.91, 0.91, 1, 1)
+theme_override_font_sizes/font_size = 9
+text = "KITE\nHP 35 / 35"
+horizontal_alignment = 1
+vertical_alignment = 1

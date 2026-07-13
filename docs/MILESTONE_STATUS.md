@@ -295,7 +295,7 @@ Status: owner-accepted and pushed on 2026-07-12; commit hash not recorded in the
 
 ## M4.2 — LATCH-01 and first locked encounter
 
-Status: implemented; owner verification pending in Godot 4.7.
+Status: owner-tested, accepted and pushed before M4.3.
 
 - [x] Added reusable LATCH-01 scene and controller.
 - [x] Set 60 HP, 34 impact threshold, 82 px/s movement, 430 px vision and 105-degree view sector.
@@ -308,17 +308,17 @@ Status: implemented; owner verification pending in Godot 4.7.
 - [x] Older checkpoint snapshots without the encounter key restore the authored incomplete state.
 - [x] Corrected the pre-existing fall recovery path so the 25 HP penalty is preserved.
 - [x] Kept melee, weak point, final art/audio and Vektor-12 outside this milestone.
-- [ ] Owner confirms both gates lock when entering the arena.
-- [ ] Owner confirms the first LATCH remains facing away and waits for the first player hit.
-- [ ] Owner confirms four Relay-9 hits disable LATCH-01.
-- [ ] Owner confirms the full burst telegraph appears and each projectile deals 10 damage when accepted by invulnerability rules.
-- [ ] Owner confirms world geometry and low cover block enemy projectiles.
-- [ ] Owner confirms gates open after victory and the score increases by 100.
-- [ ] Owner confirms fall, F9 and death before Echo Node 1 reset the enemy, gates and unsaved reward.
-- [ ] Owner confirms Echo Node 1 saves the cleared encounter through F9, death, room re-entry and Continue.
-- [ ] Owner confirms keyboard, mouse, gamepad, pause and language switching still work.
-- [ ] Owner confirms no red errors appear.
-- [ ] Commit and push only after successful verification.
+- [x] Owner confirms both gates lock when entering the arena.
+- [x] Owner confirms the first LATCH remains facing away and waits for the first player hit.
+- [x] Owner confirms four Relay-9 hits disable LATCH-01.
+- [x] Owner confirms the full burst telegraph appears and each projectile deals 10 damage when accepted by invulnerability rules.
+- [x] Owner confirms world geometry and low cover block enemy projectiles.
+- [x] Owner confirms gates open after victory and the score increases by 100.
+- [x] Owner confirms fall, F9 and death before Echo Node 1 reset the enemy, gates and unsaved reward.
+- [x] Owner confirms Echo Node 1 saves the cleared encounter through F9, death, room re-entry and Continue.
+- [x] Owner confirms keyboard, mouse, gamepad, pause and language switching still work.
+- [x] Owner confirms no red errors appear.
+- [x] Commit and push only after successful verification.
 
 ## Next planned block
 
@@ -360,7 +360,7 @@ Status: implemented; owner gamepad verification required before push.
 
 ## M4.2.1.2 - Completion A input-routing hotfix
 
-Status: implemented; owner gamepad verification required before push.
+Status: owner-tested, accepted and pushed before M4.3.
 
 - [x] Confirmed the physical A button is standardized `JOY_BUTTON_A` because the same button performs gameplay jump.
 - [x] Identified PlayerController early `_input` handling as the event-consumption conflict.
@@ -368,34 +368,57 @@ Status: implemented; owner gamepad verification required before push.
 - [x] Added `Input.is_action_just_pressed("jump")` polling as an independent fallback.
 - [x] Restored PlayerController input on checkpoint/state restoration.
 - [x] Left LATCH-01, doors, score, checkpoint schema and geometry unchanged.
-- [ ] Owner finishes Silent Relay and confirms physical gamepad A returns to Main Menu.
-- [ ] Owner confirms Start still returns to Main Menu.
-- [ ] Owner confirms gameplay jump on A still works after Continue/new level load.
-- [ ] Owner confirms no red errors appear.
+- [x] Owner finishes Silent Relay and confirms physical gamepad A returns to Main Menu.
+- [x] Owner confirms Start still returns to Main Menu.
+- [x] Owner confirms gameplay jump on A still works after Continue/new level load.
+- [x] Owner confirms no red errors appear.
 
 ## M4.3 - Vektor-12, two weapon slots and reticle removal
 
-Status: implemented; owner verification pending in Godot 4.7.
+Status: owner-tested, accepted and pushed on 2026-07-13.
 
 - [x] Mandatory Vektor-12 pickup after the first LATCH-01 encounter.
 - [x] Echo Node 1 cannot synchronize until Vektor-12 is collected.
-- [x] Two active weapon slots.
-- [x] Q/E and LB/RB weapon switching.
-- [x] 0.18-second switch lock and 0.20-second repeat guard.
-- [x] Switching cancels an active reload.
-- [x] Vektor-12: 10 damage, 2 stagger, 9 shots/second, 30 magazine, 180 reserve and 1.6-second reload.
-- [x] Vektor-12 automatic fire, spread ramp/recovery and 5% firing slowdown.
-- [x] Relay-9 restored to semiautomatic input.
+- [x] Two active weapon slots with Q/E and LB/RB switching.
+- [x] Vektor-12 automatic fire, 30/180 ammunition, reload, spread and firing slowdown.
+- [x] Relay-9 remains semiautomatic.
 - [x] Active and secondary weapon HUD.
-- [x] Per-slot persistent Vektor-12 unlock.
-- [x] Checkpoint snapshot stores both slot states and active selection.
-- [x] Older weapon snapshots remain loadable.
-- [x] Older committed post-encounter checkpoints automatically unlock Vektor-12.
-- [x] Visible reticle removed for mouse and gamepad.
-- [x] Web3 and Unichain remain disabled.
-- [ ] Owner verifies mandatory pickup and Echo Node 1 block.
-- [ ] Owner verifies both weapons, switching, reload and reserve.
-- [ ] Owner verifies death, F9, Continue and old-save compatibility.
-- [ ] Owner verifies keyboard, mouse and physical gamepad.
-- [ ] Owner confirms no red errors.
+- [x] Per-slot unlock and checkpoint weapon-state persistence.
+- [x] Older committed post-encounter checkpoints migrate correctly.
+- [x] Visible reticle removed for mouse and gamepad while aim direction remains active.
+- [x] M4.3.1 restored the accepted equal-strength double jump and fixed startup parsing.
+- [x] M4.3.2 moved the Vektor-12 drop to the actual LATCH death position.
+- [x] M4.3.3 fixed encounter and level parser errors.
+- [x] M4.3.4 added the LATCH blink, disappearance and delayed ground drop.
+- [x] M4.3.5 reduced the blink duration from 2.0 to 1.0 second.
+- [x] Owner confirmed the final M4.3.5 build works normally.
+- [x] Owner pushed the completed M4.3 stage.
 
+## M4.4 - KITE Scout and Antenna Bridge
+
+Status: implemented; owner runtime verification required before push.
+
+- [x] Added reusable KITE Scout and pulse projectile scenes.
+- [x] Set 35 HP, 20 impact threshold, 115 px/s movement and 500 px detection range.
+- [x] Added a 0.48-second visible aiming line, 9-damage bolt, 520 px/s projectile speed and 1.30-second cooldown.
+- [x] Added medium-distance movement and prevention of direct overhead hovering.
+- [x] Added a one-time 100 px retreat when health reaches 50%.
+- [x] Added a 0.35-second falling death effect with no damaging explosion.
+- [x] Added the first KITE contact to L1-C Antenna Bridge.
+- [x] Added 80 score on victory with rollback before checkpoint synchronization.
+- [x] Added deterministic reset on death, F9 and fall recovery.
+- [x] Echo Node 2 or later checkpoint snapshots preserve the completed KITE state.
+- [x] Generalized EncounterController for multiple enemy classes and optional gates.
+- [x] Existing Relay Yard LATCH encounter API and Vektor drop position remain supported.
+- [x] Added Russian and English M4.4 text.
+- [x] Web3 and Unichain remain disabled.
+- [ ] Owner confirms KITE activates on Antenna Bridge and does not attack before entering its range.
+- [ ] Owner confirms the aiming line remains visible for about 0.48 seconds.
+- [ ] Owner confirms each accepted bolt deals 9 HP and is blocked by world geometry.
+- [ ] Owner confirms Relay-9 needs two hits and Vektor-12 needs four normal hits to destroy KITE.
+- [ ] Owner confirms KITE backs away once at 50% HP and does not hover directly above Rin.
+- [ ] Owner confirms the 0.35-second falling death effect and 80-point reward.
+- [ ] Owner confirms death, F9 and fall before Echo Node 2 restore KITE and remove the unsaved reward.
+- [ ] Owner confirms Echo Node 2, Continue and checkpoint restart keep KITE cleared after saving.
+- [ ] Owner confirms the first LATCH, Vektor-12 and completion-screen gamepad A still work.
+- [ ] Owner confirms no red errors appear.

@@ -14,6 +14,13 @@ const PRIMARY_SLOT := 0
 const SECONDARY_SLOT := 1
 const WEAPON_SWITCH_LOCK := 0.18
 const WEAPON_SWITCH_COOLDOWN := 0.20
+const GAMEPAD_CLASSIC_VERTICAL_DEADZONE := 0.35
+const GAMEPAD_ALTERNATE_AXIS_DEADZONE := 0.22
+const GAMEPAD_RIGHT_X_AXIS := 2
+const GAMEPAD_RIGHT_Y_AXIS := 3
+const GAMEPAD_LEFT_Y_AXIS := 1
+const GAMEPAD_RELOAD_BUTTON := 3
+const GAMEPAD_VERTICAL_AXIS_CANDIDATES := [4, 5]
 
 @export var definition: WeaponDefinition = preload("res://data/weapons/relay_9.tres")
 @export var secondary_definition: WeaponDefinition = preload("res://data/weapons/vektor_12.tres")
@@ -39,9 +46,12 @@ var aim_source: StringName = &"mouse"
 var last_status: String = "READY"
 var combat_enabled: bool = true
 var suppress_reload_input_once: bool = false
+var reload_input_was_pressed: bool = false
 var active_slot: int = PRIMARY_SLOT
 var sustained_fire_time: float = 0.0
 var trigger_held_for_movement: bool = false
+var gamepad_axis_baselines: Dictionary = {}
+var confirmed_vertical_axis_by_device: Dictionary = {}
 
 var slot_definitions: Array[WeaponDefinition] = []
 var slot_states: Array[Dictionary] = []
@@ -56,6 +66,7 @@ var persistent_unlocked_ids: Array[StringName] = [&"relay_9"]
 
 
 func _ready() -> void:
+	_capture_gamepad_axis_baselines()
 	_initialize_slots()
 	muzzle_flash.visible = false
 	_load_active_slot(PRIMARY_SLOT, false)
@@ -285,8 +296,12 @@ func _find_slot_by_weapon_id(weapon_id: StringName) -> int:
 
 
 func _update_aim(delta: float) -> void:
-	if InputDeviceManager.active_device == &"gamepad":
-		_update_gamepad_aim(delta)
+	var gamepad_vector := _read_gamepad_aim_vector()
+	if (
+		InputDeviceManager.active_device == &"gamepad"
+		or gamepad_vector.length() > definition.gamepad_aim_deadzone
+	):
+		_update_gamepad_aim(delta, gamepad_vector)
 	else:
 		_update_mouse_aim()
 	aim_pivot.rotation = aim_direction.angle()
@@ -305,15 +320,119 @@ func _update_mouse_aim() -> void:
 		aim_input_strength = 0.0
 
 
-func _update_gamepad_aim(_delta: float) -> void:
+func _read_gamepad_aim_vector() -> Vector2:
+	var mapped_vector := Vector2(
+		Input.get_action_raw_strength("aim_right")
+			- Input.get_action_raw_strength("aim_left"),
+		Input.get_action_raw_strength("aim_down")
+			- Input.get_action_raw_strength("aim_up")
+	)
+	var strongest_vector := mapped_vector
+
+	for device_id in Input.get_connected_joypads():
+		_ensure_gamepad_axis_baseline(device_id)
+		var right_x := Input.get_joy_axis(device_id, GAMEPAD_RIGHT_X_AXIS)
+		var right_y := _read_device_vertical_aim(device_id, right_x)
+		var device_vector := Vector2(right_x, right_y)
+		if device_vector.length_squared() > strongest_vector.length_squared():
+			strongest_vector = device_vector
+
+	if strongest_vector.length() > definition.gamepad_aim_deadzone:
+		return strongest_vector.limit_length(1.0)
+
+	return _read_classic_gamepad_aim_vector()
+
+
+func _capture_gamepad_axis_baselines() -> void:
+	for device_id in Input.get_connected_joypads():
+		_ensure_gamepad_axis_baseline(device_id)
+
+
+func _ensure_gamepad_axis_baseline(device_id: int) -> void:
+	for axis_index in GAMEPAD_VERTICAL_AXIS_CANDIDATES:
+		var axis_key := "%d:%d" % [device_id, axis_index]
+		if gamepad_axis_baselines.has(axis_key):
+			continue
+		var current_value := Input.get_joy_axis(device_id, axis_index)
+		var inferred_baseline := 0.0
+		if current_value <= -0.75:
+			inferred_baseline = -1.0
+		elif current_value >= 0.75:
+			inferred_baseline = 1.0
+		gamepad_axis_baselines[axis_key] = inferred_baseline
+
+
+func _read_axis_delta(device_id: int, axis_index: int) -> float:
+	var axis_key := "%d:%d" % [device_id, axis_index]
+	var current_value := Input.get_joy_axis(device_id, axis_index)
+	var baseline := float(gamepad_axis_baselines.get(axis_key, 0.0))
+	return clampf(current_value - baseline, -1.0, 1.0)
+
+
+func _read_device_vertical_aim(device_id: int, right_x: float) -> float:
+	var standard_y := Input.get_joy_axis(device_id, GAMEPAD_RIGHT_Y_AXIS)
+	if absf(standard_y) > GAMEPAD_ALTERNATE_AXIS_DEADZONE:
+		confirmed_vertical_axis_by_device[device_id] = GAMEPAD_RIGHT_Y_AXIS
+		return standard_y
+
+	var confirmed_axis := int(
+		confirmed_vertical_axis_by_device.get(device_id, GAMEPAD_RIGHT_Y_AXIS)
+	)
+	if confirmed_axis != GAMEPAD_RIGHT_Y_AXIS:
+		var confirmed_value := _read_axis_delta(device_id, confirmed_axis)
+		if absf(confirmed_value) > GAMEPAD_ALTERNATE_AXIS_DEADZONE:
+			return confirmed_value
+
+	var strongest_value := 0.0
+	var strongest_axis := -1
+	for axis_index in GAMEPAD_VERTICAL_AXIS_CANDIDATES:
+		var candidate_value := _read_axis_delta(device_id, axis_index)
+		if absf(candidate_value) <= GAMEPAD_ALTERNATE_AXIS_DEADZONE:
+			continue
+		if (
+			(
+				candidate_value < 0.0
+				or confirmed_axis == axis_index
+				or absf(right_x) > definition.gamepad_aim_deadzone
+			)
+			and absf(candidate_value) > absf(strongest_value)
+		):
+			strongest_value = candidate_value
+			strongest_axis = axis_index
+
+	if strongest_axis >= 0:
+		confirmed_vertical_axis_by_device[device_id] = strongest_axis
+	return strongest_value
+
+
+func _read_classic_gamepad_aim_vector() -> Vector2:
+	var horizontal := (
+		Input.get_action_raw_strength("move_right")
+			- Input.get_action_raw_strength("move_left")
+	)
+	var vertical := 0.0
+	for device_id in Input.get_connected_joypads():
+		var left_y := Input.get_joy_axis(device_id, GAMEPAD_LEFT_Y_AXIS)
+		if absf(left_y) > absf(vertical):
+			vertical = left_y
+		if Input.is_joy_button_pressed(device_id, 11):
+			vertical = -1.0
+		elif Input.is_joy_button_pressed(device_id, 12):
+			vertical = 1.0
+
+	if vertical < -GAMEPAD_CLASSIC_VERTICAL_DEADZONE:
+		return Vector2(horizontal, -1.0).normalized()
+	if (
+		vertical > GAMEPAD_CLASSIC_VERTICAL_DEADZONE
+		and absf(horizontal) > definition.gamepad_aim_deadzone
+	):
+		return Vector2(horizontal, 1.0).normalized()
+	return Vector2.ZERO
+
+
+func _update_gamepad_aim(_delta: float, raw_stick: Vector2) -> void:
 	aim_source = &"gamepad"
 	mouse_aim_distance = 0.0
-	var raw_stick := Vector2(
-		Input.get_action_raw_strength("aim_right", true)
-			- Input.get_action_raw_strength("aim_left", true),
-		Input.get_action_raw_strength("aim_down", true)
-			- Input.get_action_raw_strength("aim_up", true)
-	)
 	var raw_length := minf(raw_stick.length(), 1.0)
 
 	if raw_length > definition.gamepad_aim_deadzone:
@@ -329,7 +448,7 @@ func _update_gamepad_aim(_delta: float) -> void:
 		var sensitivity := SettingsManager.get_controller_aim_sensitivity()
 		var sensitivity_alpha := clampf((sensitivity - 0.2) / 1.3, 0.0, 1.0)
 		var diagonal_entry_ratio := lerpf(0.62, 0.28, sensitivity_alpha)
-		var vertical_entry_ratio := 0.32
+		var vertical_entry_ratio := 0.42
 
 		if (
 			horizontal_amount > 0.0
@@ -420,17 +539,31 @@ func _read_weapon_input() -> void:
 	if Input.is_action_just_pressed(&"switch_weapon"):
 		switch_weapon()
 
-	if Input.is_action_just_pressed(&"reload"):
+	# Use an explicit rising edge instead of is_action_just_pressed().
+	# Some DirectInput/generic pads lose the one-frame action edge while the
+	# compatibility aim axes are polled, although the reload action remains held.
+	var reload_input_pressed: bool = _is_reload_input_pressed()
+	if reload_input_pressed and not reload_input_was_pressed:
 		if suppress_reload_input_once:
 			last_status = "CHECKPOINT"
 		else:
 			start_reload()
+	reload_input_was_pressed = reload_input_pressed
 
 	if definition.automatic_fire:
 		if Input.is_action_pressed(&"fire"):
 			try_fire()
 	elif Input.is_action_just_pressed(&"fire"):
 		try_fire()
+
+
+func _is_reload_input_pressed() -> bool:
+	if Input.is_action_pressed(&"reload"):
+		return true
+	for device_id in Input.get_connected_joypads():
+		if Input.is_joy_button_pressed(device_id, GAMEPAD_RELOAD_BUTTON):
+			return true
+	return false
 
 
 func switch_weapon() -> bool:
@@ -580,8 +713,10 @@ func cancel_reload() -> void:
 func set_combat_enabled(enabled: bool) -> void:
 	combat_enabled = enabled
 	if combat_enabled:
+		reload_input_was_pressed = _is_reload_input_pressed()
 		last_status = "READY"
 		return
+	reload_input_was_pressed = false
 	cancel_reload()
 	fire_cooldown = 0.0
 	muzzle_flash_timer = 0.0
@@ -631,6 +766,7 @@ func reset_weapon_state() -> void:
 	aim_source = &"mouse"
 	combat_enabled = true
 	suppress_reload_input_once = false
+	reload_input_was_pressed = _is_reload_input_pressed()
 	muzzle_flash.visible = false
 	_load_active_slot(PRIMARY_SLOT, false)
 	reload_state_changed.emit(false)

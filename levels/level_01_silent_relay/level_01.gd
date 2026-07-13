@@ -43,7 +43,7 @@ var current_section_key: StringName = &"silent.section_a"
 var objective_key: StringName = &"silent.objective_a"
 var completion_active: bool = false
 var completion_exit_requested: bool = false
-var pending_encounter_score_reward: int = 0
+var pending_encounter_rewards: Dictionary = {}
 var last_status_key: StringName = &"silent.status_ready"
 var weapon_notice_timer: float = 0.0
 
@@ -64,6 +64,7 @@ var section_world_labels: Dictionary = {}
 @onready var player_camera: PlayerCameraController = %PlayerCamera
 @onready var checkpoint_state_registry: CheckpointStateRegistry = %CheckpointStateRegistry
 @onready var relay_yard_encounter: EncounterController = %RelayYardEncounter
+@onready var antenna_bridge_encounter: EncounterController = %AntennaBridgeKiteEncounter
 @onready var vektor_pickup: WeaponPickup = %Vektor12Pickup
 @onready var pause_menu: PauseMenu = %PauseMenu
 @onready var title_label: Label = %TitleLabel
@@ -92,6 +93,10 @@ var section_world_labels: Dictionary = {}
 @onready var main_relay_terminal: CheckpointToggle = %MainRelayTerminal
 @onready var echo_nodes: Array[EchoNode] = [%EchoNode1, %EchoNode2, %EchoNode3]
 @onready var checkpoint_toggles: Array[CheckpointToggle] = [bridge_terminal, main_relay_terminal]
+@onready var encounters: Array[EncounterController] = [
+	relay_yard_encounter,
+	antenna_bridge_encounter,
+]
 @onready var checkpoint_shards: Array[CheckpointShard] = [
 	%Shard01,
 	%Shard02,
@@ -132,10 +137,11 @@ func _ready() -> void:
 	weapon.ammo_changed.connect(_on_weapon_ammo_changed)
 	weapon.reserve_ammo_changed.connect(_on_weapon_reserve_changed)
 	weapon.reload_state_changed.connect(_on_weapon_reload_changed)
-	relay_yard_encounter.configure(player, enemy_projectiles)
-	relay_yard_encounter.encounter_started.connect(_on_encounter_started)
-	relay_yard_encounter.encounter_completed.connect(_on_encounter_completed)
-	relay_yard_encounter.encounter_reset.connect(_on_encounter_reset)
+	for encounter: EncounterController in encounters:
+		encounter.configure(player, enemy_projectiles)
+		encounter.encounter_started.connect(_on_encounter_started)
+		encounter.encounter_completed.connect(_on_encounter_completed)
+		encounter.encounter_reset.connect(_on_encounter_reset)
 	checkpoint_state_registry.register_tree(self)
 	_apply_language()
 	_on_active_device_changed(InputDeviceManager.active_device)
@@ -345,7 +351,8 @@ func _commit_start_checkpoint() -> void:
 	)
 	_apply_checkpoint_snapshot(false)
 	if SaveManager.commit_checkpoint(AppState.active_slot_id, LEVEL_ID, checkpoint_snapshot):
-		relay_yard_encounter.mark_checkpoint_state_committed()
+		for encounter: EncounterController in encounters:
+			encounter.mark_checkpoint_state_committed()
 		_show_save_indicator(&"test.start_saved", true)
 	else:
 		_show_save_indicator(&"test.local_save_failed", false)
@@ -376,8 +383,9 @@ func _on_echo_node_synchronization_requested(echo_node: EchoNode) -> void:
 		return
 
 	checkpoint_snapshot = next_snapshot
-	pending_encounter_score_reward = 0
-	relay_yard_encounter.mark_checkpoint_state_committed()
+	pending_encounter_rewards.clear()
+	for encounter: EncounterController in encounters:
+		encounter.mark_checkpoint_state_committed()
 	current_checkpoint_id = echo_node.checkpoint_id
 	current_checkpoint_position = echo_node.get_respawn_position()
 	_set_active_echo_node(current_checkpoint_id)
@@ -425,7 +433,7 @@ func _apply_checkpoint_snapshot(is_respawn: bool) -> void:
 	player.set_process_input(true)
 	player.set_physics_process(true)
 	_reset_transient_objects()
-	pending_encounter_score_reward = 0
+	pending_encounter_rewards.clear()
 	section_score = int(checkpoint_snapshot.get("score_snapshot", 0))
 	checkpoint_state_registry.restore_snapshot(_get_saved_section_state())
 	_migrate_legacy_vektor_unlock_if_needed()
@@ -512,35 +520,57 @@ func _on_checkpoint_toggle_state_changed(
 	_refresh_hud()
 
 
-func _on_encounter_started(_encounter: EncounterController) -> void:
-	objective_key = &"silent.objective_b_fight"
-	last_status_key = &"silent.status_encounter_started"
+func _on_encounter_started(encounter: EncounterController) -> void:
+	if encounter == relay_yard_encounter:
+		objective_key = &"silent.objective_b_fight"
+		last_status_key = &"silent.status_encounter_started"
+	elif encounter == antenna_bridge_encounter:
+		if current_section_key == &"silent.section_c":
+			objective_key = &"silent.objective_c_fight"
+		last_status_key = &"silent.status_kite_started"
 	_refresh_hud()
 
 
 func _on_encounter_completed(encounter: EncounterController) -> void:
-	pending_encounter_score_reward = encounter.get_score_reward()
-	section_score += pending_encounter_score_reward
-	objective_key = (
-		&"silent.objective_b_echo"
-		if ProgressionManager.is_weapon_unlocked(VEKTOR_WEAPON_ID)
-		else &"silent.objective_b_weapon"
-	)
-	last_status_key = &"silent.status_encounter_complete"
-	_place_vektor_pickup_at_encounter_reward(encounter)
-	_refresh_vektor_pickup_state()
+	var encounter_id: String = String(encounter.get_checkpoint_state_id())
+	if not pending_encounter_rewards.has(encounter_id):
+		var reward: int = encounter.get_score_reward()
+		pending_encounter_rewards[encounter_id] = reward
+		section_score += reward
+
+	if encounter == relay_yard_encounter:
+		objective_key = (
+			&"silent.objective_b_echo"
+			if ProgressionManager.is_weapon_unlocked(VEKTOR_WEAPON_ID)
+			else &"silent.objective_b_weapon"
+		)
+		last_status_key = &"silent.status_encounter_complete"
+		_place_vektor_pickup_at_encounter_reward(encounter)
+		_refresh_vektor_pickup_state()
+	elif encounter == antenna_bridge_encounter:
+		if current_section_key == &"silent.section_c":
+			objective_key = &"silent.objective_c_clear"
+		last_status_key = &"silent.status_kite_complete"
 	_refresh_hud()
 
 
-func _on_encounter_reset(_encounter: EncounterController) -> void:
-	if pending_encounter_score_reward > 0:
-		section_score = maxi(section_score - pending_encounter_score_reward, 0)
-		pending_encounter_score_reward = 0
-	objective_key = (
-		&"silent.objective_b_cross" if bridge_terminal.is_active else &"silent.objective_b"
-	)
-	last_status_key = &"silent.status_encounter_reset"
-	_refresh_vektor_pickup_state()
+func _on_encounter_reset(encounter: EncounterController) -> void:
+	var encounter_id: String = String(encounter.get_checkpoint_state_id())
+	if pending_encounter_rewards.has(encounter_id):
+		var reward: int = int(pending_encounter_rewards.get(encounter_id, 0))
+		section_score = maxi(section_score - reward, 0)
+		pending_encounter_rewards.erase(encounter_id)
+
+	if encounter == relay_yard_encounter:
+		objective_key = (
+			&"silent.objective_b_cross" if bridge_terminal.is_active else &"silent.objective_b"
+		)
+		last_status_key = &"silent.status_encounter_reset"
+		_refresh_vektor_pickup_state()
+	elif encounter == antenna_bridge_encounter:
+		if current_section_key == &"silent.section_c":
+			objective_key = &"silent.objective_c"
+		last_status_key = &"silent.status_kite_reset"
 	_refresh_hud()
 
 
@@ -703,6 +733,11 @@ func _on_section_entered(
 		return
 	current_section_key = section_key
 	objective_key = new_objective_key
+	if section_key == &"silent.section_c":
+		if antenna_bridge_encounter.is_completed:
+			objective_key = &"silent.objective_c_clear"
+		elif antenna_bridge_encounter.is_active:
+			objective_key = &"silent.objective_c_fight"
 	last_status_key = &"silent.status_section"
 	_refresh_hud()
 

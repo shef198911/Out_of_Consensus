@@ -1,0 +1,61 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://gameplay/encounters/encounter_controller.gd" id="1_controller"]
+[ext_resource type="PackedScene" path="res://gameplay/enemies/kite/kite.tscn" id="2_kite"]
+
+[sub_resource type="RectangleShape2D" id="TriggerShape"]
+size = Vector2(110, 720)
+
+[sub_resource type="StyleBoxFlat" id="StatusPanel"]
+bg_color = Color(0.02, 0.025, 0.045, 0.84)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.56, 0.36, 0.82, 0.78)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[node name="AntennaBridgeKiteEncounter" type="Node2D" groups=["checkpoint_state_object"]]
+script = ExtResource("1_controller")
+checkpoint_state_id = &"silent_relay_encounter_02_kite"
+score_reward = 80
+lock_gates_on_start = false
+status_ready_key = &"kite_encounter.status_ready"
+status_active_key = &"kite_encounter.status_active"
+status_clear_key = &"kite_encounter.status_clear"
+
+[node name="ActivationArea" type="Area2D" parent="."]
+unique_name_in_owner = true
+position = Vector2(180, 360)
+collision_layer = 0
+collision_mask = 2
+monitoring = true
+monitorable = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ActivationArea"]
+shape = SubResource("TriggerShape")
+
+[node name="Enemies" type="Node2D" parent="."]
+unique_name_in_owner = true
+
+[node name="KiteScout" parent="Enemies" instance=ExtResource("2_kite")]
+position = Vector2(950, 360)
+horizontal_roam_half_width = 520.0
+vertical_roam_half_height = 95.0
+starts_facing_direction = -1.0
+
+[node name="StatusLabel" type="Label" parent="."]
+unique_name_in_owner = true
+offset_left = 690.0
+offset_top = 205.0
+offset_right = 1110.0
+offset_bottom = 247.0
+theme_override_styles/normal = SubResource("StatusPanel")
+theme_override_colors/font_color = Color(0.82, 0.76, 1, 1)
+theme_override_font_sizes/font_size = 10
+text = "KITE CONTACT: DORMANT"
+horizontal_alignment = 1
+vertical_alignment = 1

@@ -1,5 +1,5 @@
-# Out of Consensus - M4.3.5
+# Out of Consensus — M4.4.4 Hotfix
 
-Точечное уменьшение времени мигания LATCH-01 после уничтожения с 2 до 1 секунды.
+Apply this archive over M4.4.3 and replace the included file.
 
-См. `M4_3_5_INSTALL_RU.md`.
+The patch restores manual reload input without changing KITE, weapon balance, level geometry or gamepad aiming.

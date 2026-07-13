@@ -320,3 +320,15 @@
 - Final weapon art, animation, sound, recoil polish, ammo pickups and later weapons remain outside M4.3.
 - Web3 and Unichain remain disabled.
 
+## M4.4 KITE and reusable encounter decision
+
+- M4.4 introduces KITE alone in L1-C Antenna Bridge so flying movement and projectile readability can be verified before mixed enemy groups.
+- KITE uses the GDD greybox values: 35 HP, 20 impact threshold, 115 px/s movement, 500 px perception, 0.48-second bolt preparation, 9 damage, 520 px/s projectile speed and 1.30-second cooldown.
+- The first KITE contact is open rather than gate-locked because Antenna Bridge is a traversal section. The enemy remains checkpoint-aware and awards 80 score.
+- KITE keeps a medium horizontal distance, moves away when nearly overhead and performs one 100 px retreat at half health.
+- Its death is a 0.35-second visual fall with no damage explosion. Temporary projectiles are cleared by the existing checkpoint reset path.
+- EncounterController now discovers enemy children through the shared configure, reset, active and defeated contract. Optional gates allow the same controller to serve locked LATCH arenas and open KITE contacts.
+- Encounter checkpoint state continues to store only completion. HP, position, timers and projectiles are transient and reset to authored defaults.
+- PIN-3, KITE alarm propagation, weak-point multipliers, mixed LATCH/KITE groups and final audiovisual polish remain later milestones.
+- Web3 and Unichain remain disabled.
+

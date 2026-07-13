@@ -1,0 +1,2 @@
+gameplay/weapons/weapon_controller.gd
+5820a05e4452b86bd9ff0e5e3e3351574f71e163010143dc3543d85d6d467ef2  gameplay/weapons/weapon_controller.gd
