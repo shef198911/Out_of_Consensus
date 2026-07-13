@@ -4,6 +4,7 @@ const GAMEPAD_REST_TURN_SPEED := 7.0
 const GAMEPAD_MIN_TURN_SPEED := 4.0
 const GAMEPAD_MAX_TURN_SPEED := 11.0
 const GAMEPAD_REST_SIDE_THRESHOLD := 0.35
+const VECTOR_EPSILON_SQUARED := 0.000001
 
 
 func _update_gamepad_aim(delta: float, raw_stick: Vector2) -> void:
@@ -45,7 +46,7 @@ func _update_gamepad_aim(delta: float, raw_stick: Vector2) -> void:
 
 
 func _clamp_gamepad_downward_aim(direction: Vector2) -> Vector2:
-	if direction.is_zero_approx():
+	if direction.length_squared() <= VECTOR_EPSILON_SQUARED:
 		return gamepad_rest_direction
 
 	var normalized_direction := direction.normalized()
