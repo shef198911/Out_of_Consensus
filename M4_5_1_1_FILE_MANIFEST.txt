@@ -1,0 +1,9 @@
+CHANGELOG.md
+README.md
+M4_5_1_1_INSTALL_RU.md
+M4_5_1_1_FILE_MANIFEST.txt
+M4_5_1_1_SHA256.txt
+docs/M4_5_ADVENTURE_FOUNDATION.md
+gameplay/patches/m4_5_1_objective_fix.gd
+gameplay/player/player.tscn
+gameplay/weapons/weapon_controller_smooth_aim.gd
