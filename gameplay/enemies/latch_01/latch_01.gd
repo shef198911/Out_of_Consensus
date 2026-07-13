@@ -23,7 +23,12 @@ const STAGGER_DURATION := 0.50
 const ALERT_DELAY := 0.18
 const LOST_TARGET_DURATION := 1.40
 const AWARENESS_GRACE_DURATION := 0.45
+const NOISE_ALERT_DELAY := 0.30
+const NOISE_MEMORY_DURATION := 2.10
+const BLOCKED_NOISE_DISTANCE_FACTOR := 0.55
+const DAMAGE_DIRECTION_ESTIMATE_DISTANCE := 220.0
 const VISOR_IDLE_COLOR := Color(0.31, 0.91, 0.85, 1.0)
+const VISOR_INVESTIGATE_COLOR := Color(1.0, 0.86, 0.30, 1.0)
 const VISOR_ALERT_COLOR := Color(1.0, 0.67, 0.24, 1.0)
 const VISOR_ATTACK_COLOR := Color(1.0, 0.30, 0.22, 1.0)
 const BODY_NORMAL_COLOR := Color(0.28, 0.31, 0.39, 1.0)
@@ -39,6 +44,7 @@ const DEATH_BLINK_INTERVAL := 0.10
 @export var vision_range: float = 430.0
 @export var vision_half_angle_degrees: float = 52.5
 @export var proximity_range: float = 118.0
+@export var hearing_range: float = 560.0
 @export var burst_windup: float = 0.55
 @export var burst_interval: float = 0.13
 @export var attack_cooldown_duration: float = 1.55
@@ -53,6 +59,7 @@ var facing_direction: float = 1.0
 var combat_active: bool = false
 var is_defeated: bool = false
 var alerted: bool = false
+var investigating_noise: bool = false
 var last_seen_position: Vector2 = Vector2.ZERO
 var awareness_grace_timer: float = 0.0
 var alert_timer: float = 0.0
@@ -80,6 +87,7 @@ var death_blink_timer: float = 0.0
 
 
 func _ready() -> void:
+	add_to_group(&"combat_noise_listener")
 	home_position = global_position
 	facing_direction = 1.0 if starts_facing_direction >= 0.0 else -1.0
 	patrol_direction = facing_direction
@@ -165,6 +173,7 @@ func set_combat_active(value: bool) -> void:
 func reset_enemy() -> void:
 	is_defeated = false
 	alerted = false
+	investigating_noise = false
 	state = State.DORMANT
 	global_position = home_position
 	velocity = Vector2.ZERO
@@ -197,6 +206,8 @@ func reset_enemy() -> void:
 func suppress_as_completed() -> void:
 	is_defeated = true
 	combat_active = false
+	alerted = false
+	investigating_noise = false
 	state = State.DEAD
 	velocity = Vector2.ZERO
 	death_sequence_active = false
@@ -250,18 +261,23 @@ func _update_patrol(_delta: float) -> void:
 
 func _update_alerted_behavior(delta: float, has_target_contact: bool) -> void:
 	if has_target_contact:
+		investigating_noise = false
 		last_seen_position = target.global_position
 		lost_target_timer = LOST_TARGET_DURATION
 	else:
 		lost_target_timer = maxf(lost_target_timer - delta, 0.0)
 		if lost_target_timer <= 0.0 and state not in [State.WINDUP, State.BURST]:
 			alerted = false
+			investigating_noise = false
 			state = State.PATROL
 			return
 
 	if state == State.ALERT:
 		velocity.x = 0.0
-		_face_target()
+		if investigating_noise and not has_target_contact:
+			_face_position(last_seen_position)
+		else:
+			_face_target()
 		if alert_timer <= 0.0:
 			state = State.RECOVER
 		return
@@ -305,6 +321,7 @@ func _update_alerted_behavior(delta: float, has_target_contact: bool) -> void:
 
 func _begin_alert() -> void:
 	alerted = true
+	investigating_noise = false
 	state = State.ALERT
 	alert_timer = ALERT_DELAY
 	last_seen_position = target.global_position
@@ -359,9 +376,15 @@ func _has_valid_target() -> bool:
 
 
 func _has_line_of_sight() -> bool:
-	var from := muzzle.global_position
-	var to := target.global_position + Vector2(0.0, -8.0)
-	var query := PhysicsRayQueryParameters2D.create(from, to, (1 << 0) | (1 << 12))
+	return _has_clear_path_to_position(target.global_position + Vector2(0.0, -8.0))
+
+
+func _has_clear_path_to_position(world_position: Vector2) -> bool:
+	var query := PhysicsRayQueryParameters2D.create(
+		muzzle.global_position,
+		world_position,
+		(1 << 0) | (1 << 12)
+	)
 	query.exclude = [get_rid()]
 	query.collide_with_areas = false
 	query.collide_with_bodies = true
@@ -369,9 +392,78 @@ func _has_line_of_sight() -> bool:
 
 
 func _face_target() -> void:
-	var horizontal_delta := target.global_position.x - global_position.x
+	_face_position(target.global_position)
+
+
+func _face_position(world_position: Vector2) -> void:
+	var horizontal_delta := world_position.x - global_position.x
 	if not is_zero_approx(horizontal_delta):
 		facing_direction = signf(horizontal_delta)
+
+
+func receive_combat_noise(
+	noise_position: Vector2,
+	noise_radius: float,
+	source: Node
+) -> void:
+	if not combat_active or is_defeated or not _has_valid_target():
+		return
+	if source != target:
+		return
+
+	var effective_radius := minf(maxf(noise_radius, 0.0), hearing_range)
+	if global_position.distance_to(noise_position) > effective_radius:
+		return
+
+	var has_target_contact := _can_see_target() or _can_detect_target_by_proximity()
+	if has_target_contact:
+		if not alerted:
+			_begin_alert()
+		return
+
+	_begin_direction_investigation(_get_perceived_noise_position(noise_position))
+
+
+func _begin_direction_investigation(investigation_position: Vector2) -> void:
+	var was_alerted := alerted
+	alerted = true
+	investigating_noise = true
+	state = State.ALERT
+	alert_timer = NOISE_ALERT_DELAY
+	last_seen_position = investigation_position
+	lost_target_timer = NOISE_MEMORY_DURATION
+	velocity.x = 0.0
+	_face_position(last_seen_position)
+	if not was_alerted:
+		alert_started.emit(self)
+
+
+func _get_perceived_noise_position(noise_position: Vector2) -> Vector2:
+	if _has_clear_path_to_position(noise_position):
+		return noise_position
+
+	var to_noise := noise_position - global_position
+	if to_noise.is_zero_approx():
+		return global_position
+
+	var estimated_distance := clampf(
+		to_noise.length() * BLOCKED_NOISE_DISTANCE_FACTOR,
+		80.0,
+		hearing_range * 0.65
+	)
+	return global_position + to_noise.normalized() * estimated_distance
+
+
+func _get_damage_direction_estimate(packet: DamagePacket) -> Vector2:
+	if packet.source is Node2D:
+		var source_position := (packet.source as Node2D).global_position
+		if _has_clear_path_to_position(source_position):
+			return source_position
+
+	var source_direction := -packet.direction
+	if source_direction.is_zero_approx():
+		source_direction = Vector2(-facing_direction, 0.0)
+	return global_position + source_direction.normalized() * DAMAGE_DIRECTION_ESTIMATE_DISTANCE
 
 
 func _on_damage_received(packet: DamagePacket, _final_amount: float) -> void:
@@ -381,8 +473,17 @@ func _on_damage_received(packet: DamagePacket, _final_amount: float) -> void:
 	body_visual.color = BODY_HIT_COLOR
 	impact_amount += packet.stagger
 	impact_decay_delay = IMPACT_DECAY_DELAY
-	if not alerted:
-		_begin_alert()
+
+	var has_target_contact := _can_see_target() or _can_detect_target_by_proximity()
+	if has_target_contact:
+		if not alerted:
+			_begin_alert()
+		else:
+			investigating_noise = false
+			last_seen_position = target.global_position
+	else:
+		_begin_direction_investigation(_get_damage_direction_estimate(packet))
+
 	if impact_amount >= impact_threshold and health_component.current_health > 0.0:
 		impact_amount = 0.0
 		state = State.STAGGER
@@ -441,6 +542,8 @@ func _refresh_visuals() -> void:
 		visor.color = Color(0.20, 0.20, 0.22, 1.0)
 	elif state in [State.WINDUP, State.BURST]:
 		visor.color = VISOR_ATTACK_COLOR
+	elif investigating_noise:
+		visor.color = VISOR_INVESTIGATE_COLOR
 	elif alerted:
 		visor.color = VISOR_ALERT_COLOR
 	else:

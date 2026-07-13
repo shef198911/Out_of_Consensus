@@ -1,4 +1,4 @@
-[gd_scene load_steps=14 format=3]
+[gd_scene load_steps=17 format=3]
 
 [ext_resource type="Script" path="res://gameplay/player/player_controller.gd" id="1_controller"]
 [ext_resource type="Resource" path="res://gameplay/player/player_config.tres" id="2_config"]
@@ -9,6 +9,8 @@
 [ext_resource type="Script" path="res://gameplay/combat/health_component.gd" id="6_health"]
 [ext_resource type="Script" path="res://gameplay/combat/hurtbox_component.gd" id="7_hurtbox"]
 [ext_resource type="Script" path="res://gameplay/patches/m4_5_1_objective_fix.gd" id="8_objective_fix"]
+[ext_resource type="Script" path="res://gameplay/ai/player_noise_emitter.gd" id="9_noise_emitter"]
+[ext_resource type="Script" path="res://gameplay/combat/enemy_contact_receiver.gd" id="10_contact_receiver"]
 
 [sub_resource type="CapsuleShape2D" id="PlayerStandingShape"]
 radius = 11.0
@@ -24,9 +26,13 @@ size = Vector2(18, 16)
 [sub_resource type="RectangleShape2D" id="CoverDetectorShape"]
 size = Vector2(18, 28)
 
+[sub_resource type="CapsuleShape2D" id="EnemyContactShape"]
+radius = 14.0
+height = 52.0
+
 [node name="Player" type="CharacterBody2D"]
 collision_layer = 2
-collision_mask = 2049
+collision_mask = 2053
 floor_snap_length = 6.0
 floor_stop_on_slope = true
 script = ExtResource("1_controller")
@@ -125,8 +131,21 @@ monitorable = false
 position = Vector2(0, 9)
 shape = SubResource("CoverDetectorShape")
 
+[node name="EnemyContactReceiver" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 4
+monitoring = true
+monitorable = false
+script = ExtResource("10_contact_receiver")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="EnemyContactReceiver"]
+shape = SubResource("EnemyContactShape")
+
 [node name="M451ObjectiveFix" type="Node" parent="."]
 script = ExtResource("8_objective_fix")
+
+[node name="PlayerNoiseEmitter" type="Node" parent="."]
+script = ExtResource("9_noise_emitter")
 
 [node name="CameraAnchor" type="Marker2D" parent="."]
 position = Vector2(0, -22)
