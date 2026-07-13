@@ -22,7 +22,7 @@ const IMPACT_DECAY_RATE := 20.0
 const STAGGER_DURATION := 0.50
 const ALERT_DELAY := 0.18
 const LOST_TARGET_DURATION := 1.40
-const AWARENESS_GRACE_DURATION := 1.10
+const AWARENESS_GRACE_DURATION := 0.45
 const VISOR_IDLE_COLOR := Color(0.31, 0.91, 0.85, 1.0)
 const VISOR_ALERT_COLOR := Color(1.0, 0.67, 0.24, 1.0)
 const VISOR_ATTACK_COLOR := Color(1.0, 0.30, 0.22, 1.0)
@@ -38,11 +38,11 @@ const DEATH_BLINK_INTERVAL := 0.10
 @export var patrol_half_width: float = 125.0
 @export var vision_range: float = 430.0
 @export var vision_half_angle_degrees: float = 52.5
+@export var proximity_range: float = 118.0
 @export var burst_windup: float = 0.55
 @export var burst_interval: float = 0.13
 @export var attack_cooldown_duration: float = 1.55
 @export var starts_facing_direction: float = 1.0
-@export var waits_for_first_hit: bool = false
 
 var state: State = State.DORMANT
 var target: PlayerController
@@ -53,7 +53,6 @@ var facing_direction: float = 1.0
 var combat_active: bool = false
 var is_defeated: bool = false
 var alerted: bool = false
-var first_hit_received: bool = false
 var last_seen_position: Vector2 = Vector2.ZERO
 var awareness_grace_timer: float = 0.0
 var alert_timer: float = 0.0
@@ -115,16 +114,14 @@ func _physics_process(delta: float) -> void:
 		return
 
 	var can_see_target := _can_see_target()
-	if (
-		awareness_grace_timer <= 0.0
-		and not alerted
-		and can_see_target
-		and (not waits_for_first_hit or first_hit_received)
-	):
+	var can_detect_by_proximity := _can_detect_target_by_proximity()
+	var has_target_contact := can_see_target or can_detect_by_proximity
+
+	if awareness_grace_timer <= 0.0 and not alerted and has_target_contact:
 		_begin_alert()
 
 	if alerted:
-		_update_alerted_behavior(delta, can_see_target)
+		_update_alerted_behavior(delta, has_target_contact)
 	else:
 		_update_patrol(delta)
 
@@ -168,7 +165,6 @@ func set_combat_active(value: bool) -> void:
 func reset_enemy() -> void:
 	is_defeated = false
 	alerted = false
-	first_hit_received = false
 	state = State.DORMANT
 	global_position = home_position
 	velocity = Vector2.ZERO
@@ -242,10 +238,6 @@ func _apply_gravity(delta: float) -> void:
 
 func _update_patrol(_delta: float) -> void:
 	state = State.PATROL
-	if waits_for_first_hit and not first_hit_received:
-		velocity.x = 0.0
-		facing_direction = 1.0 if starts_facing_direction >= 0.0 else -1.0
-		return
 	var left_limit := home_position.x - patrol_half_width
 	var right_limit := home_position.x + patrol_half_width
 	if global_position.x <= left_limit:
@@ -256,8 +248,8 @@ func _update_patrol(_delta: float) -> void:
 	velocity.x = patrol_direction * patrol_speed
 
 
-func _update_alerted_behavior(delta: float, can_see_target: bool) -> void:
-	if can_see_target:
+func _update_alerted_behavior(delta: float, has_target_contact: bool) -> void:
+	if has_target_contact:
 		last_seen_position = target.global_position
 		lost_target_timer = LOST_TARGET_DURATION
 	else:
@@ -296,7 +288,7 @@ func _update_alerted_behavior(delta: float, can_see_target: bool) -> void:
 		return
 
 	var distance_to_target := global_position.distance_to(target.global_position)
-	if can_see_target and distance_to_target <= vision_range and attack_cooldown <= 0.0:
+	if has_target_contact and distance_to_target <= vision_range and attack_cooldown <= 0.0:
 		_begin_windup()
 		return
 
@@ -307,7 +299,7 @@ func _update_alerted_behavior(delta: float, can_see_target: bool) -> void:
 		velocity.x = facing_direction * patrol_speed
 	else:
 		velocity.x = 0.0
-		if can_see_target:
+		if has_target_contact:
 			_face_target()
 
 
@@ -342,18 +334,28 @@ func _fire_projectile() -> void:
 
 
 func _can_see_target() -> bool:
-	if target == null or not is_instance_valid(target) or target.is_dead:
+	if not _has_valid_target():
 		return false
 	var to_target := target.global_position - global_position
 	if to_target.length() > vision_range:
 		return false
-	if absf(to_target.x) <= 58.0:
-		return _has_line_of_sight()
 	var forward := Vector2(facing_direction, 0.0)
 	var minimum_dot := cos(deg_to_rad(vision_half_angle_degrees))
 	if forward.dot(to_target.normalized()) < minimum_dot:
 		return false
 	return _has_line_of_sight()
+
+
+func _can_detect_target_by_proximity() -> bool:
+	if not _has_valid_target():
+		return false
+	if global_position.distance_to(target.global_position) > proximity_range:
+		return false
+	return _has_line_of_sight()
+
+
+func _has_valid_target() -> bool:
+	return target != null and is_instance_valid(target) and not target.is_dead
 
 
 func _has_line_of_sight() -> bool:
@@ -375,7 +377,6 @@ func _face_target() -> void:
 func _on_damage_received(packet: DamagePacket, _final_amount: float) -> void:
 	if is_defeated:
 		return
-	first_hit_received = true
 	damage_flash_timer = 0.10
 	body_visual.color = BODY_HIT_COLOR
 	impact_amount += packet.stagger
