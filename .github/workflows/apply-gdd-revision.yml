@@ -5,10 +5,15 @@ on:
     paths:
       - '.github/workflows/apply-gdd-revision.yml'
       - 'tools/apply_gdd_revision.py'
+      - 'tools/gdd_revision_trigger.txt'
   workflow_dispatch:
 
 permissions:
   contents: write
+
+concurrency:
+  group: apply-gdd-revision
+  cancel-in-progress: false
 
 jobs:
   update-gdd:
