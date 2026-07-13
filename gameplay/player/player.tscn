@@ -1,13 +1,14 @@
-[gd_scene load_steps=13 format=3]
+[gd_scene load_steps=14 format=3]
 
 [ext_resource type="Script" path="res://gameplay/player/player_controller.gd" id="1_controller"]
 [ext_resource type="Resource" path="res://gameplay/player/player_config.tres" id="2_config"]
-[ext_resource type="Script" path="res://gameplay/weapons/weapon_controller.gd" id="3_weapon_controller"]
+[ext_resource type="Script" path="res://gameplay/weapons/weapon_controller_smooth_aim.gd" id="3_weapon_controller"]
 [ext_resource type="Resource" path="res://data/weapons/relay_9.tres" id="4_relay_definition"]
 [ext_resource type="Resource" path="res://data/weapons/vektor_12.tres" id="4b_vektor_definition"]
 [ext_resource type="PackedScene" path="res://gameplay/weapons/relay_projectile.tscn" id="5_projectile"]
 [ext_resource type="Script" path="res://gameplay/combat/health_component.gd" id="6_health"]
 [ext_resource type="Script" path="res://gameplay/combat/hurtbox_component.gd" id="7_hurtbox"]
+[ext_resource type="Script" path="res://gameplay/patches/m4_5_1_objective_fix.gd" id="8_objective_fix"]
 
 [sub_resource type="CapsuleShape2D" id="PlayerStandingShape"]
 radius = 11.0
@@ -123,6 +124,9 @@ monitorable = false
 [node name="Collision" type="CollisionShape2D" parent="CoverDetector"]
 position = Vector2(0, 9)
 shape = SubResource("CoverDetectorShape")
+
+[node name="M451ObjectiveFix" type="Node" parent="."]
+script = ExtResource("8_objective_fix")
 
 [node name="CameraAnchor" type="Marker2D" parent="."]
 position = Vector2(0, -22)
