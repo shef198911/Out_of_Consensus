@@ -2,21 +2,14 @@ name: Apply GDD revision
 
 on:
   pull_request:
-    paths:
-      - 'tools/gdd_revision_trigger.txt'
-      - 'tools/apply_gdd_revision.py'
+    types: [opened, synchronize, reopened]
   workflow_dispatch:
 
 permissions:
   contents: write
 
-concurrency:
-  group: apply-gdd-revision-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: false
-
 jobs:
   update-gdd:
-    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     steps:
       - name: Checkout pull request branch
