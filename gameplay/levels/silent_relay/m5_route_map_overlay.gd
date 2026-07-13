@@ -13,7 +13,7 @@ var route_text_label: Label
 var validation_label: Label
 var hint_label: Label
 var auto_hide_timer: float = AUTO_HIDE_SECONDS
-var board_visible: bool = true
+var board_visible: bool = false
 
 
 func _ready() -> void:
@@ -21,6 +21,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_build_ui()
 	_refresh_text()
+	_set_board_visible(false)
 	if not LocalizationManager.language_changed.is_connected(_on_language_changed):
 		LocalizationManager.language_changed.connect(_on_language_changed)
 	set_process_input(true)
@@ -162,7 +163,7 @@ func _refresh_text() -> void:
 	var russian := LocalizationManager.get_language() == &"ru"
 
 	if russian:
-		title_label.text = "M5.0.1.2 - СХЕМА SILENT RELAY ЗАФИКСИРОВАНА"
+		title_label.text = "M5.0.2.4 - ЧИСТЫЙ GREYBOX SILENT RELAY"
 		subtitle_label.text = (
 			"22-26 экранов • 18-24 минуты • 3 Echo Node • "
 			+ "4 синхронизатора • обычные бои не запирают маршрут"
@@ -184,7 +185,7 @@ func _refresh_text() -> void:
 		)
 		hint_label.text = "M или View/Back - показать схему M5.0.1.2"
 	else:
-		title_label.text = "M5.0.1.2 - SILENT RELAY ROUTE LOCKED"
+		title_label.text = "M5.0.2.4 - CLEAN SILENT RELAY GREYBOX"
 		subtitle_label.text = (
 			"22-26 screens • 18-24 minutes • 3 Echo Nodes • "
 			+ "4 synchronizers • ordinary combat never locks the route"

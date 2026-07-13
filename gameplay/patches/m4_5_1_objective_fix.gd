@@ -9,8 +9,18 @@ const LEDGE_TEST_COURSE_SCENE := preload(
 const M5_ROUTE_MAP_OVERLAY := preload(
 	"res://gameplay/levels/silent_relay/m5_route_map_overlay.gd"
 )
+const M5_FULL_BLOCKOUT_SCENE := preload(
+	"res://gameplay/levels/silent_relay/m5_full_blockout.tscn"
+)
+const M5_BLOCKOUT_HUD := preload(
+	"res://gameplay/levels/silent_relay/m5_blockout_hud.gd"
+)
+const M5_BLOCKOUT_SESSION := preload(
+	"res://gameplay/levels/silent_relay/m5_blockout_session.gd"
+)
 
 var level: Node
+var player: PlayerController
 var relay_yard_encounter: EncounterController
 var objective_label: Label
 var title_label: Label
@@ -19,14 +29,14 @@ var test_ledge_label: Label
 
 
 func _ready() -> void:
+	player = get_parent() as PlayerController
 	level = get_parent().get_parent()
 	if level == null:
 		set_process(false)
 		return
 
-	call_deferred("_install_silent_relay_test_ladder")
-	call_deferred("_install_silent_relay_ledge_course")
 	call_deferred("_install_m5_route_map")
+	call_deferred("_install_m5_full_blockout")
 
 	relay_yard_encounter = level.get_node_or_null("RelayYardEncounter") as EncounterController
 	objective_label = level.get_node_or_null("UI/TopPanel/ObjectiveLabel") as Label
@@ -144,6 +154,94 @@ func _install_m5_route_map() -> void:
 	level.add_child(overlay)
 
 
+func _install_m5_full_blockout() -> void:
+	await get_tree().process_frame
+
+	if level == null or not is_instance_valid(level):
+		return
+	if level.name != "SilentRelay":
+		return
+	if player == null or not is_instance_valid(player):
+		return
+
+	_isolate_legacy_blockout()
+
+	var blockout := level.get_node_or_null(
+		"M502FullBlockout"
+	) as SilentRelayM502Blockout
+	if blockout == null:
+		blockout = M5_FULL_BLOCKOUT_SCENE.instantiate() as SilentRelayM502Blockout
+		if blockout == null:
+			return
+		blockout.name = "M502FullBlockout"
+		blockout.position = Vector2(-42000.0, 0.0)
+		level.add_child(blockout)
+
+	if level.get_node_or_null("M5021BlockoutHud") == null:
+		var blockout_hud := M5_BLOCKOUT_HUD.new()
+		blockout_hud.name = "M5021BlockoutHud"
+		level.add_child(blockout_hud)
+
+	await get_tree().process_frame
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+
+	var session := level.get_node_or_null(
+		"M5022BlockoutSession"
+	) as SilentRelayM502Session
+	if session == null:
+		session = M5_BLOCKOUT_SESSION.new() as SilentRelayM502Session
+		if session == null:
+			return
+		session.name = "M5022BlockoutSession"
+		session.configure(level, player, blockout)
+		level.add_child(session)
+	else:
+		session.configure(level, player, blockout)
+
+
+func _isolate_legacy_blockout() -> void:
+	if level == null:
+		return
+
+	var old_world := level.get_node_or_null("WorldGeometry") as CanvasItem
+	if old_world != null:
+		old_world.visible = false
+		old_world.process_mode = Node.PROCESS_MODE_DISABLED
+
+	var old_top_panel := level.get_node_or_null("UI/TopPanel") as CanvasItem
+	if old_top_panel != null:
+		old_top_panel.visible = false
+
+
+func _expand_camera_limits(route_bounds: Rect2) -> void:
+	if level == null:
+		return
+
+	var cameras := level.find_children("*", "Camera2D", true, false)
+	for camera_node in cameras:
+		var camera := camera_node as Camera2D
+		if camera == null:
+			continue
+
+		camera.limit_left = mini(
+			camera.limit_left,
+			floori(route_bounds.position.x - 300.0)
+		)
+		camera.limit_right = maxi(
+			camera.limit_right,
+			ceili(route_bounds.end.x + 300.0)
+		)
+		camera.limit_top = mini(
+			camera.limit_top,
+			floori(route_bounds.position.y - 300.0)
+		)
+		camera.limit_bottom = maxi(
+			camera.limit_bottom,
+			ceili(route_bounds.end.y + 300.0)
+		)
+
+
 func _on_language_changed(_language: StringName) -> void:
 	_refresh_patch_title()
 	_refresh_test_ladder_label()
@@ -155,9 +253,9 @@ func _refresh_patch_title() -> void:
 		return
 
 	var desired_title := (
-		"M5.0.1.2 SILENT RELAY - ГЕЙМПАД ДЛЯ СХЕМЫ"
+		"M5.0.2.4 SILENT RELAY - ВХОД С ПРОМЕЖУТОЧНОЙ ПЛАТФОРМЫ"
 		if LocalizationManager.get_language() == &"ru"
-		else "M5.0.1.2 SILENT RELAY - GAMEPAD ROUTE BOARD"
+		else "M5.0.2.4 SILENT RELAY - MID-LADDER ENTRY"
 	)
 	if title_label.text != desired_title:
 		title_label.text = desired_title

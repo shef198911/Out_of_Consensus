@@ -1,31 +1,33 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://cpupdq8ewg8jw"]
 
-[ext_resource type="Script" path="res://app/boot/boot.gd" id="1_boot"]
+[ext_resource type="Script" uid="uid://cyx4dodlkjtvq" path="res://app/boot/boot.gd" id="1_boot"]
 
-[node name="AppRoot" type="Node"]
+[node name="AppRoot" type="Node" unique_id=2131798619]
 script = ExtResource("1_boot")
 
-[node name="TransitionLayer" type="CanvasLayer" parent="."]
+[node name="TransitionLayer" type="CanvasLayer" parent="." unique_id=1843753677]
 layer = 90
 
-[node name="CurrentScreenContainer" type="Control" parent="."]
+[node name="CurrentScreenContainer" type="Control" parent="." unique_id=1328154838]
 unique_name_in_owner = true
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+offset_left = 4.0
+offset_right = 4.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="GlobalOverlay" type="CanvasLayer" parent="."]
+[node name="GlobalOverlay" type="CanvasLayer" parent="." unique_id=2015364671]
 layer = 95
 
-[node name="DebugOverlay" type="CanvasLayer" parent="."]
+[node name="DebugOverlay" type="CanvasLayer" parent="." unique_id=1225172113]
 unique_name_in_owner = true
 layer = 100
 
-[node name="Panel" type="PanelContainer" parent="DebugOverlay"]
-layout_mode = 1
+[node name="Panel" type="PanelContainer" parent="DebugOverlay" unique_id=2067210362]
+anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
 offset_left = -188.0
@@ -34,14 +36,14 @@ offset_right = -10.0
 offset_bottom = 74.0
 grow_horizontal = 0
 
-[node name="Margin" type="MarginContainer" parent="DebugOverlay/Panel"]
+[node name="Margin" type="MarginContainer" parent="DebugOverlay/Panel" unique_id=26519791]
 layout_mode = 2
 theme_override_constants/margin_left = 8
 theme_override_constants/margin_top = 6
 theme_override_constants/margin_right = 8
 theme_override_constants/margin_bottom = 6
 
-[node name="DebugLabel" type="Label" parent="DebugOverlay/Panel/Margin"]
+[node name="DebugLabel" type="Label" parent="DebugOverlay/Panel/Margin" unique_id=1101159089]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 10

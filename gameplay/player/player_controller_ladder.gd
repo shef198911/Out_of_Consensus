@@ -1,11 +1,19 @@
 extends "res://gameplay/player/player_controller.gd"
 
 const LADDER_ENTRY_DEADZONE := 0.34
-const LADDER_ENTRY_HORIZONTAL_RANGE := 70.0
+const LADDER_ENTRY_HORIZONTAL_RANGE := 88.0
 const LADDER_ENTRY_VERTICAL_PADDING := 96.0
-const LADDER_REENTRY_LOCK := 0.18
-const LADDER_SIDE_EXIT_THRESHOLD := 0.62
-const LADDER_SIDE_EXIT_WINDOW := 22.0
+const LADDER_END_ENTRY_ZONE := 46.0
+const LADDER_REENTRY_LOCK := 0.34
+const LADDER_SIDE_EXIT_THRESHOLD := 0.52
+const LADDER_END_EXIT_WINDOW := 24.0
+const LADDER_WORLD_MASK := (1 << 0) | (1 << 11)
+const LADDER_PLAYER_HALF_HEIGHT := 24.0
+const LADDER_SIDE_EXIT_VERTICAL_TOLERANCE := 31.0
+const LADDER_SIDE_EXIT_PROBE_UP := 36.0
+const LADDER_SIDE_EXIT_PROBE_DOWN := 40.0
+const LADDER_SIDE_EXIT_PROBE_DISTANCES := [30.0, 44.0, 58.0]
+const LADDER_EXIT_SURFACE_OFFSET := 1.5
 
 @export var ladder_climb_speed: float = 138.0
 @export var ladder_side_jump_speed: float = 175.0
@@ -16,6 +24,7 @@ var ladder_active: bool = false
 var active_ladder: LadderArea
 var ladder_reentry_timer: float = 0.0
 var ladder_saved_z_index: int = 0
+var ladder_requires_vertical_neutral: bool = false
 
 
 func _input(event: InputEvent) -> void:
@@ -29,29 +38,42 @@ func _input(event: InputEvent) -> void:
 func _physics_process(delta: float) -> void:
 	ladder_reentry_timer = maxf(ladder_reentry_timer - delta, 0.0)
 
+	var vertical_axis := _read_ladder_vertical_axis()
+	if (
+		ladder_requires_vertical_neutral
+		and absf(vertical_axis) < LADDER_ENTRY_DEADZONE
+	):
+		ladder_requires_vertical_neutral = false
+
 	if ladder_active:
 		_update_ladder_motion(delta)
 		return
 
-	if not is_dead and hitstun_timer <= 0.0 and ladder_reentry_timer <= 0.0:
-		var vertical_axis := _read_ladder_vertical_axis()
-		if absf(vertical_axis) >= LADDER_ENTRY_DEADZONE:
-			var candidate := _find_nearby_ladder()
-			if candidate != null and _can_enter_ladder(candidate, vertical_axis):
-				_enter_ladder(candidate)
-				_update_ladder_motion(delta)
-				return
+	if (
+		not is_dead
+		and hitstun_timer <= 0.0
+		and ladder_reentry_timer <= 0.0
+		and not ladder_requires_vertical_neutral
+		and absf(vertical_axis) >= LADDER_ENTRY_DEADZONE
+	):
+		var candidate := _find_nearby_ladder()
+		if candidate != null and _can_enter_ladder(candidate, vertical_axis):
+			_enter_ladder(candidate)
+			_update_ladder_motion(delta)
+			return
 
 	super._physics_process(delta)
 
 
 func reset_to(world_position: Vector2) -> void:
 	_force_leave_ladder()
+	ladder_requires_vertical_neutral = true
 	super.reset_to(world_position)
 
 
 func recover_to_last_floor() -> void:
 	_force_leave_ladder()
+	ladder_requires_vertical_neutral = true
 	super.recover_to_last_floor()
 
 
@@ -59,6 +81,7 @@ func _enter_ladder(ladder: LadderArea) -> void:
 	active_ladder = ladder
 	ladder_active = true
 	ladder_reentry_timer = 0.0
+	ladder_requires_vertical_neutral = false
 
 	if is_crouching:
 		_set_crouching(false, true)
@@ -102,18 +125,27 @@ func _update_ladder_motion(delta: float) -> void:
 
 	var top_y := active_ladder.get_top_exit_y()
 	var bottom_y := active_ladder.get_bottom_exit_y()
-	var near_top := global_position.y <= top_y + LADDER_SIDE_EXIT_WINDOW
-	var near_bottom := global_position.y >= bottom_y - LADDER_SIDE_EXIT_WINDOW
+	var near_top := global_position.y <= top_y + LADDER_END_EXIT_WINDOW
+	var near_bottom := global_position.y >= bottom_y - LADDER_END_EXIT_WINDOW
 
-	if absf(horizontal_axis) >= LADDER_SIDE_EXIT_THRESHOLD and (near_top or near_bottom):
-		global_position.y = top_y if near_top else bottom_y
-		_leave_ladder(false)
-		velocity.x = signf(horizontal_axis) * config.max_run_speed * 0.72
-		facing_direction = signf(horizontal_axis)
-		camera_look_direction = facing_direction
-		visual_root.scale.x = facing_direction * absf(visual_root.scale.x)
-		last_floor_position = global_position
-		return
+	if absf(horizontal_axis) >= LADDER_SIDE_EXIT_THRESHOLD:
+		var side_direction := signf(horizontal_axis)
+		var side_exit := _find_side_platform_exit(side_direction)
+		if not side_exit.is_empty():
+			var exit_position: Vector2 = side_exit.get(
+				"position",
+				global_position
+			)
+			_exit_ladder_to_side(exit_position, side_direction)
+			return
+
+		if near_top or near_bottom:
+			var end_y := top_y if near_top else bottom_y
+			_exit_ladder_to_side(
+				_resolve_floor_exit_position(end_y),
+				side_direction
+			)
+			return
 
 	var next_y := global_position.y
 	if absf(vertical_axis) >= LADDER_ENTRY_DEADZONE:
@@ -134,11 +166,150 @@ func _update_ladder_motion(delta: float) -> void:
 
 
 func _exit_ladder_to_platform(exit_y: float) -> void:
-	global_position.x = active_ladder.get_center_x()
-	global_position.y = exit_y
+	var exit_position := _resolve_floor_exit_position(exit_y)
+	global_position = exit_position
 	_leave_ladder(false)
 	velocity = Vector2.ZERO
-	last_floor_position = global_position
+	last_floor_position = exit_position
+
+
+func _exit_ladder_to_side(
+	exit_position: Vector2,
+	horizontal_direction: float
+) -> void:
+	var direction := signf(horizontal_direction)
+	if is_zero_approx(direction):
+		direction = facing_direction
+	if is_zero_approx(direction):
+		direction = 1.0
+
+	global_position = exit_position
+	_leave_ladder(false)
+	velocity = Vector2(
+		direction * config.max_run_speed * 0.66,
+		0.0
+	)
+	facing_direction = direction
+	camera_look_direction = direction
+	visual_root.scale.x = direction * absf(visual_root.scale.x)
+	last_floor_position = exit_position
+
+
+func _find_side_platform_exit(direction: float) -> Dictionary:
+	if active_ladder == null or is_zero_approx(direction):
+		return {}
+
+	var foot_y := global_position.y + LADDER_PLAYER_HALF_HEIGHT
+	var space_state := get_world_2d().direct_space_state
+
+	for probe_distance in LADDER_SIDE_EXIT_PROBE_DISTANCES:
+		var probe_x := (
+			active_ladder.get_center_x()
+			+ direction * float(probe_distance)
+		)
+		var ray_start := Vector2(
+			probe_x,
+			foot_y - LADDER_SIDE_EXIT_PROBE_UP
+		)
+		var ray_end := Vector2(
+			probe_x,
+			foot_y + LADDER_SIDE_EXIT_PROBE_DOWN
+		)
+		var query := PhysicsRayQueryParameters2D.create(
+			ray_start,
+			ray_end,
+			LADDER_WORLD_MASK
+		)
+		query.exclude = [get_rid()]
+		query.collide_with_areas = false
+		query.collide_with_bodies = true
+
+		var hit := space_state.intersect_ray(query)
+		if hit.is_empty():
+			continue
+
+		var hit_position: Vector2 = hit.get("position", ray_end)
+		if (
+			absf(hit_position.y - foot_y)
+			> LADDER_SIDE_EXIT_VERTICAL_TOLERANCE
+		):
+			continue
+
+		var support_body := hit.get("collider") as CollisionObject2D
+		var exit_position := Vector2(
+			probe_x,
+			hit_position.y
+			- LADDER_PLAYER_HALF_HEIGHT
+			- LADDER_EXIT_SURFACE_OFFSET
+		)
+
+		if not _is_ladder_exit_position_clear(
+			exit_position,
+			support_body
+		):
+			continue
+
+		return {
+			"position": exit_position,
+			"support": support_body,
+		}
+
+	return {}
+
+
+func _resolve_floor_exit_position(exit_y: float) -> Vector2:
+	if active_ladder == null:
+		return Vector2(global_position.x, exit_y)
+
+	var probe_x := active_ladder.get_center_x()
+	var expected_foot_y := exit_y + LADDER_PLAYER_HALF_HEIGHT
+	var ray_start := Vector2(probe_x, expected_foot_y - 30.0)
+	var ray_end := Vector2(probe_x, expected_foot_y + 48.0)
+	var query := PhysicsRayQueryParameters2D.create(
+		ray_start,
+		ray_end,
+		LADDER_WORLD_MASK
+	)
+	query.exclude = [get_rid()]
+	query.collide_with_areas = false
+	query.collide_with_bodies = true
+
+	var hit := get_world_2d().direct_space_state.intersect_ray(query)
+	if hit.is_empty():
+		return Vector2(probe_x, exit_y)
+
+	var hit_position: Vector2 = hit.get("position", ray_end)
+	return Vector2(
+		probe_x,
+		hit_position.y
+		- LADDER_PLAYER_HALF_HEIGHT
+		- LADDER_EXIT_SURFACE_OFFSET
+	)
+
+
+func _is_ladder_exit_position_clear(
+	exit_position: Vector2,
+	support_body: CollisionObject2D
+) -> bool:
+	if standing_shape == null:
+		return true
+
+	var query := PhysicsShapeQueryParameters2D.new()
+	query.shape = standing_shape
+	query.transform = Transform2D(0.0, exit_position)
+	query.collision_mask = LADDER_WORLD_MASK
+	query.collide_with_bodies = true
+	query.collide_with_areas = false
+
+	var excludes: Array[RID] = [get_rid()]
+	if support_body != null:
+		excludes.append(support_body.get_rid())
+	query.exclude = excludes
+
+	return get_world_2d().direct_space_state.intersect_shape(
+		query,
+		8
+	).is_empty()
 
 
 func _jump_from_ladder(horizontal_axis: float) -> void:
@@ -179,6 +350,7 @@ func _leave_ladder(preserve_velocity: bool) -> void:
 	ladder_active = false
 	active_ladder = null
 	ladder_reentry_timer = LADDER_REENTRY_LOCK
+	ladder_requires_vertical_neutral = true
 	_clear_ladder_conflicting_input()
 
 	velocity = saved_velocity if preserve_velocity else Vector2.ZERO
@@ -198,12 +370,20 @@ func _find_nearby_ladder() -> LadderArea:
 			continue
 
 		var ladder := node as LadderArea
-		var horizontal_distance := absf(global_position.x - ladder.get_center_x())
+		var horizontal_distance := absf(
+			global_position.x - ladder.get_center_x()
+		)
 		if horizontal_distance > LADDER_ENTRY_HORIZONTAL_RANGE:
 			continue
 
-		var top_limit := ladder.get_top_exit_y() - LADDER_ENTRY_VERTICAL_PADDING
-		var bottom_limit := ladder.get_bottom_world_y() + LADDER_ENTRY_VERTICAL_PADDING
+		var top_limit := (
+			ladder.get_top_exit_y()
+			- LADDER_ENTRY_VERTICAL_PADDING
+		)
+		var bottom_limit := (
+			ladder.get_bottom_world_y()
+			+ LADDER_ENTRY_VERTICAL_PADDING
+		)
 		if global_position.y < top_limit or global_position.y > bottom_limit:
 			continue
 
@@ -215,14 +395,26 @@ func _find_nearby_ladder() -> LadderArea:
 
 
 func _can_enter_ladder(ladder: LadderArea, vertical_axis: float) -> bool:
+	if absf(vertical_axis) < LADDER_ENTRY_DEADZONE:
+		return false
+
 	var top_y := ladder.get_top_exit_y()
 	var bottom_y := ladder.get_bottom_exit_y()
-	var middle_y := (top_y + bottom_y) * 0.5
+	var distance_to_top := absf(global_position.y - top_y)
+	var distance_to_bottom := absf(global_position.y - bottom_y)
+	var near_top_end := distance_to_top <= LADDER_END_ENTRY_ZONE
+	var near_bottom_end := distance_to_bottom <= LADDER_END_ENTRY_ZONE
 
-	if global_position.y >= middle_y:
+	# At the real ends, preserve natural one-way entry:
+	# down from the top platform, up from the bottom floor.
+	if near_top_end and not near_bottom_end:
+		return vertical_axis > LADDER_ENTRY_DEADZONE
+	if near_bottom_end and not near_top_end:
 		return vertical_axis < -LADDER_ENTRY_DEADZONE
 
-	return vertical_axis > LADDER_ENTRY_DEADZONE
+	# A platform crossing the middle of a long ladder is a two-way entry.
+	# Up starts climbing upward, down starts descending immediately.
+	return true
 
 
 func _read_ladder_vertical_axis() -> float:
@@ -237,16 +429,29 @@ func _read_ladder_vertical_axis() -> float:
 
 	var strongest_axis := 0.0
 	for device_id in Input.get_connected_joypads():
-		var device_axis := Input.get_joy_axis(device_id, JOY_AXIS_LEFT_Y)
-		if Input.is_joy_button_pressed(device_id, JOY_BUTTON_DPAD_UP):
+		var device_axis := Input.get_joy_axis(
+			device_id,
+			JOY_AXIS_LEFT_Y
+		)
+		if Input.is_joy_button_pressed(
+			device_id,
+			JOY_BUTTON_DPAD_UP
+		):
 			device_axis = -1.0
-		elif Input.is_joy_button_pressed(device_id, JOY_BUTTON_DPAD_DOWN):
+		elif Input.is_joy_button_pressed(
+			device_id,
+			JOY_BUTTON_DPAD_DOWN
+		):
 			device_axis = 1.0
 
 		if absf(device_axis) > absf(strongest_axis):
 			strongest_axis = device_axis
 
-	return strongest_axis if absf(strongest_axis) >= LADDER_ENTRY_DEADZONE else 0.0
+	return (
+		strongest_axis
+		if absf(strongest_axis) >= LADDER_ENTRY_DEADZONE
+		else 0.0
+	)
 
 
 func _should_consume_ladder_input(event: InputEvent) -> bool:
@@ -256,7 +461,13 @@ func _should_consume_ladder_input(event: InputEvent) -> bool:
 			var code := key_event.physical_keycode
 			if code == 0:
 				code = key_event.keycode
-			return code in [KEY_W, KEY_S, KEY_UP, KEY_DOWN, KEY_SPACE]
+			return code in [
+				KEY_W,
+				KEY_S,
+				KEY_UP,
+				KEY_DOWN,
+				KEY_SPACE,
+			]
 
 		if event is InputEventJoypadButton:
 			var button_event := event as InputEventJoypadButton
@@ -267,7 +478,10 @@ func _should_consume_ladder_input(event: InputEvent) -> bool:
 			]
 
 		if event is InputEventJoypadMotion:
-			return (event as InputEventJoypadMotion).axis == JOY_AXIS_LEFT_Y
+			return (
+				(event as InputEventJoypadMotion).axis
+				== JOY_AXIS_LEFT_Y
+			)
 
 		return false
 
@@ -278,7 +492,19 @@ func _should_consume_ladder_input(event: InputEvent) -> bool:
 			code = key_event.keycode
 		if code not in [KEY_W, KEY_S, KEY_UP, KEY_DOWN]:
 			return false
-		return _find_nearby_ladder() != null
+		if ladder_requires_vertical_neutral:
+			return false
+
+		var candidate := _find_nearby_ladder()
+		if candidate == null:
+			return false
+
+		var requested_axis := (
+			-1.0
+			if code in [KEY_W, KEY_UP]
+			else 1.0
+		)
+		return _can_enter_ladder(candidate, requested_axis)
 
 	return false
 
