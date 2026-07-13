@@ -1,28 +1,29 @@
 name: Apply GDD revision
 
 on:
-  push:
+  pull_request:
     paths:
-      - '.github/workflows/apply-gdd-revision.yml'
-      - 'tools/apply_gdd_revision.py'
       - 'tools/gdd_revision_trigger.txt'
+      - 'tools/apply_gdd_revision.py'
   workflow_dispatch:
 
 permissions:
   contents: write
 
 concurrency:
-  group: apply-gdd-revision
+  group: apply-gdd-revision-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: false
 
 jobs:
   update-gdd:
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
+      - name: Checkout pull request branch
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          ref: ${{ github.head_ref }}
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -35,7 +36,7 @@ jobs:
       - name: Apply revision to GDD documents
         run: python tools/apply_gdd_revision.py
 
-      - name: Commit updated documents
+      - name: Commit updated documents to pull request branch
         shell: bash
         run: |
           git config user.name "github-actions[bot]"
@@ -46,4 +47,4 @@ jobs:
             exit 0
           fi
           git commit -m "docs: apply movement and action-adventure GDD revision"
-          git push
+          git push origin "HEAD:${GITHUB_HEAD_REF}"
