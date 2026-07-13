@@ -14,8 +14,7 @@ const GAMEPAD_VERTICAL_AXIS_CANDIDATES := [3, 4, 5]
 var stepped_axis_baselines: Dictionary = {}
 
 
-func _ready() -> void:
-	super._ready()
+func _enter_tree() -> void:
 	_capture_stepped_axis_baselines()
 
 
@@ -30,7 +29,13 @@ func _ensure_stepped_axis_baseline(device_id: int, axis_index: int) -> void:
 	var axis_key := "%d:%d" % [device_id, axis_index]
 	if stepped_axis_baselines.has(axis_key):
 		return
-	stepped_axis_baselines[axis_key] = Input.get_joy_axis(device_id, axis_index)
+	var current_value := Input.get_joy_axis(device_id, axis_index)
+	var inferred_baseline := 0.0
+	if current_value <= -0.75:
+		inferred_baseline = -1.0
+	elif current_value >= 0.75:
+		inferred_baseline = 1.0
+	stepped_axis_baselines[axis_key] = inferred_baseline
 
 
 func _read_stepped_axis_delta(device_id: int, axis_index: int) -> float:
