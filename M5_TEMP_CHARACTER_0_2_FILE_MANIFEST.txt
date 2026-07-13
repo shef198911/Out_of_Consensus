@@ -1,0 +1,5 @@
+M5_TEMP_CHARACTER_0_2_INSTALL_RU.md
+M5_TEMP_CHARACTER_0_2_FILE_MANIFEST.txt
+M5_TEMP_CHARACTER_0_2_SHA256.txt
+gameplay/levels/silent_relay/m5_blockout_session.gd
+gameplay/player/temp_city_character/temp_city_character_visual.gd

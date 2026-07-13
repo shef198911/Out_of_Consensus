@@ -1,4 +1,4 @@
-[gd_scene load_steps=17 format=3]
+[gd_scene load_steps=18 format=3]
 
 [ext_resource type="Script" path="res://gameplay/player/player_controller_adventure.gd" id="1_controller"]
 [ext_resource type="Resource" path="res://gameplay/player/player_config.tres" id="2_config"]
@@ -11,6 +11,7 @@
 [ext_resource type="Script" path="res://gameplay/patches/m4_5_1_objective_fix.gd" id="8_objective_fix"]
 [ext_resource type="Script" path="res://gameplay/ai/player_noise_emitter.gd" id="9_noise_emitter"]
 [ext_resource type="Script" path="res://gameplay/combat/enemy_contact_receiver.gd" id="10_contact_receiver"]
+[ext_resource type="Script" path="res://gameplay/player/temp_city_character/temp_city_character_visual.gd" id="11_temp_visual"]
 
 [sub_resource type="CapsuleShape2D" id="PlayerStandingShape"]
 radius = 11.0
@@ -58,6 +59,9 @@ color = Color(0.941, 0.949, 1, 1)
 points = PackedVector2Array(-9, 23, 9, 23)
 width = 2.0
 default_color = Color(0.09, 0.11, 0.18, 1)
+
+[node name="TempCityCharacterVisual" type="Node2D" parent="VisualRoot"]
+script = ExtResource("11_temp_visual")
 
 [node name="WeaponController" type="Node2D" parent="."]
 unique_name_in_owner = true

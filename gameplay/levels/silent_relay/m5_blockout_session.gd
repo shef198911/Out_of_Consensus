@@ -210,6 +210,8 @@ func _hide_legacy_content() -> void:
 
 	var allowed_names: Array[StringName] = [
 		&"UI",
+		&"Projectiles",
+		&"EnemyProjectiles",
 		&"M501RouteMapOverlay",
 		&"M502FullBlockout",
 		&"M5021BlockoutHud",
@@ -235,6 +237,16 @@ func _hide_legacy_content() -> void:
 	var old_top_panel := level.get_node_or_null("UI/TopPanel") as CanvasItem
 	if old_top_panel != null:
 		old_top_panel.visible = false
+
+	# These containers belong to the combat runtime, not to the hidden legacy
+	# geometry. Player shots are spawned into Projectiles, so hiding or disabling
+	# this Node2D makes firing consume ammo without any visible/moving projectile.
+	for container_name in [&"Projectiles", &"EnemyProjectiles"]:
+		var projectile_container := level.get_node_or_null(String(container_name)) as CanvasItem
+		if projectile_container == null:
+			continue
+		projectile_container.visible = true
+		projectile_container.process_mode = Node.PROCESS_MODE_INHERIT
 
 	for camera_node in level.find_children("*", "Camera2D", true, false):
 		var camera := camera_node as Camera2D
