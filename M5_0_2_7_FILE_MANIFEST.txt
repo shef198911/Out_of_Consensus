@@ -1,0 +1,6 @@
+M5_0_2_7_INSTALL_RU.md
+M5_0_2_7_FILE_MANIFEST.txt
+M5_0_2_7_SHA256.txt
+docs/M5_0_SILENT_RELAY_BLOCKOUT.md
+gameplay/levels/silent_relay/m5_blockout_hud.gd
+gameplay/levels/silent_relay/m5_blockout_session.gd

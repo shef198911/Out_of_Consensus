@@ -52,8 +52,8 @@ func _refresh_text() -> void:
 		return
 
 	label.text = (
-		"M5.0.2.4 ЧИСТЫЙ GREYBOX\nROUTE CAMERA ACTIVE • Landing Pad → Central Lock • M/View: схема"
+		"M5.0.2.7 ЧИСТЫЙ GREYBOX\nLADDER CLEARANCE FIX ACTIVE • M/View: схема"
 		if LocalizationManager.get_language() == &"ru"
 		else
-		"M5.0.2.4 CLEAN GREYBOX\nROUTE CAMERA ACTIVE • Landing Pad → Central Lock • M/View: map"
+		"M5.0.2.7 CLEAN GREYBOX\nLADDER CLEARANCE FIX ACTIVE • M/View: map"
 	)

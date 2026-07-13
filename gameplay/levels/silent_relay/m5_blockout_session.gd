@@ -4,6 +4,9 @@ extends Node
 const CAMERA_NODE_NAME := "M5022RouteCamera"
 const ROUTE_MARGIN := 220.0
 const FALL_RESET_MARGIN := 180.0
+const LADDER_ENTRY_INTENT_DEADZONE := 0.62
+const LADDER_ENTRY_HORIZONTAL_LIMIT := 0.42
+const RELAY_CORE_CLEAR_X := 500.0
 
 var level: Node
 var player: PlayerController
@@ -12,6 +15,8 @@ var route_camera: Camera2D
 var route_bounds: Rect2
 var spawn_position: Vector2
 var configured: bool = false
+var legacy_level_process_was_enabled: bool = false
+var route_ladders: Array[Node] = []
 
 
 func configure(
@@ -24,19 +29,40 @@ func configure(
 	blockout = p_blockout
 	route_bounds = blockout.get_route_bounds()
 	spawn_position = blockout.get_spawn_position()
+	legacy_level_process_was_enabled = level.is_processing()
 	configured = true
+
+	if is_node_ready():
+		_disable_legacy_level_process()
+		_capture_route_ladders()
+		_apply_relay_chamber_clearance()
 
 
 func _ready() -> void:
-	process_physics_priority = 1000
+	# Run before the player so the ladder group is gated before the
+	# controller searches for an entry candidate on this physics frame.
+	process_physics_priority = -1000
 
 	if not configured:
 		set_physics_process(false)
 		return
 
+	_disable_legacy_level_process()
 	_hide_legacy_content()
+	_capture_route_ladders()
+	_apply_relay_chamber_clearance()
+	_update_ladder_entry_gate()
 	_install_route_camera()
 	_restore_route_spawn()
+
+
+func _exit_tree() -> void:
+	if level == null or not is_instance_valid(level):
+		return
+
+	_restore_route_ladder_groups()
+	level.set_process(legacy_level_process_was_enabled)
+	level.remove_meta(&"m5_blockout_active")
 
 
 func _physics_process(_delta: float) -> void:
@@ -51,7 +77,9 @@ func _physics_process(_delta: float) -> void:
 	):
 		return
 
+	_disable_legacy_level_process()
 	_hide_legacy_content()
+	_update_ladder_entry_gate()
 	_ensure_route_camera_current()
 
 	var allowed_bounds := route_bounds.grow(ROUTE_MARGIN)
@@ -62,6 +90,118 @@ func _physics_process(_delta: float) -> void:
 		or player_position.y > route_bounds.end.y + FALL_RESET_MARGIN
 	):
 		_restore_route_spawn()
+
+
+func _capture_route_ladders() -> void:
+	if blockout == null or not is_instance_valid(blockout):
+		return
+
+	route_ladders.clear()
+	for node in get_tree().get_nodes_in_group(&"ladder_area"):
+		if node == null or not is_instance_valid(node):
+			continue
+		if blockout.is_ancestor_of(node):
+			route_ladders.append(node)
+
+
+func _restore_route_ladder_groups() -> void:
+	for ladder in route_ladders:
+		if ladder == null or not is_instance_valid(ladder):
+			continue
+		if not ladder.is_in_group(&"ladder_area"):
+			ladder.add_to_group(&"ladder_area")
+
+
+func _update_ladder_entry_gate() -> void:
+	if player == null or not is_instance_valid(player):
+		return
+	if route_ladders.is_empty():
+		_capture_route_ladders()
+
+	var ladder_active := bool(player.get("ladder_active"))
+	var vertical_axis := _read_ladder_entry_vertical_axis()
+	var horizontal_axis := Input.get_axis(&"move_left", &"move_right")
+	var deliberate_entry := (
+		absf(vertical_axis) >= LADDER_ENTRY_INTENT_DEADZONE
+		and absf(horizontal_axis) <= LADDER_ENTRY_HORIZONTAL_LIMIT
+	)
+	var ladders_enabled := ladder_active or deliberate_entry
+
+	for ladder in route_ladders:
+		if ladder == null or not is_instance_valid(ladder):
+			continue
+		if ladders_enabled:
+			if not ladder.is_in_group(&"ladder_area"):
+				ladder.add_to_group(&"ladder_area")
+		else:
+			if ladder.is_in_group(&"ladder_area"):
+				ladder.remove_from_group(&"ladder_area")
+
+
+func _read_ladder_entry_vertical_axis() -> float:
+	var keyboard_axis := 0.0
+	if Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP):
+		keyboard_axis -= 1.0
+	if Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN):
+		keyboard_axis += 1.0
+
+	if not is_zero_approx(keyboard_axis):
+		return clampf(keyboard_axis, -1.0, 1.0)
+
+	var strongest_axis := 0.0
+	for device_id in Input.get_connected_joypads():
+		var device_axis := Input.get_joy_axis(
+			device_id,
+			JOY_AXIS_LEFT_Y
+		)
+		if Input.is_joy_button_pressed(
+			device_id,
+			JOY_BUTTON_DPAD_UP
+		):
+			device_axis = -1.0
+		elif Input.is_joy_button_pressed(
+			device_id,
+			JOY_BUTTON_DPAD_DOWN
+		):
+			device_axis = 1.0
+
+		if absf(device_axis) > absf(strongest_axis):
+			strongest_axis = device_axis
+
+	return strongest_axis
+
+
+func _apply_relay_chamber_clearance() -> void:
+	if blockout == null or not is_instance_valid(blockout):
+		return
+
+	# The original pedestal occupied the exact landing point of the central
+	# ladder. Move the pedestal and its marker to the right, keeping the
+	# ladder landing on the chamber floor completely clear.
+	var pedestal := blockout.get_node_or_null("RelayCorePedestal") as Node2D
+	if pedestal != null:
+		pedestal.position.x = RELAY_CORE_CLEAR_X
+
+	var relay_core := blockout.get_node_or_null("RelayCore") as Node2D
+	if relay_core != null:
+		relay_core.position.x = RELAY_CORE_CLEAR_X
+
+	var relay_core_label := blockout.get_node_or_null("RelayCoreLabel") as Label
+	if relay_core_label != null:
+		relay_core_label.position.x = RELAY_CORE_CLEAR_X - 260.0
+
+
+func _disable_legacy_level_process() -> void:
+	if level == null or not is_instance_valid(level):
+		return
+
+	# The original Silent Relay uses WORLD_SIZE.y = 720 and treats y > 1140
+	# as a fall. M5 extends safely down to the Relay Chamber at y ~= 1600.
+	# Disable only the old level node's _process loop while this isolated
+	# greybox session is active. Child nodes, input and the M5 session keep
+	# processing normally.
+	level.set_meta(&"m5_blockout_active", true)
+	level.set_process(false)
 
 
 func _hide_legacy_content() -> void:
