@@ -1,0 +1,44 @@
+name: Apply GDD revision
+
+on:
+  push:
+    paths:
+      - '.github/workflows/apply-gdd-revision.yml'
+      - 'tools/apply_gdd_revision.py'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-gdd:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install DOCX dependency
+        run: python -m pip install --disable-pip-version-check python-docx==1.1.2
+
+      - name: Apply revision to GDD documents
+        run: python tools/apply_gdd_revision.py
+
+      - name: Commit updated documents
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/gdd/*.docx
+          if git diff --cached --quiet; then
+            echo "No GDD changes to commit"
+            exit 0
+          fi
+          git commit -m "docs: apply movement and action-adventure GDD revision"
+          git push
