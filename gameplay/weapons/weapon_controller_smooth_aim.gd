@@ -33,6 +33,65 @@ func _read_gamepad_aim_vector() -> Vector2:
 	return Vector2.ZERO
 
 
+func _read_device_vertical_aim(device_id: int, right_x: float) -> float:
+	var standard_y := Input.get_joy_axis(device_id, GAMEPAD_RIGHT_Y_AXIS)
+	if absf(standard_y) > GAMEPAD_ALTERNATE_AXIS_DEADZONE:
+		confirmed_vertical_axis_by_device[device_id] = GAMEPAD_RIGHT_Y_AXIS
+		return standard_y
+
+	var confirmed_axis := int(
+		confirmed_vertical_axis_by_device.get(device_id, GAMEPAD_RIGHT_Y_AXIS)
+	)
+
+	# Fire is mapped to a joypad motion axis on generic/DirectInput pads.
+	# A trigger press must never be retained as vertical aim input.
+	if (
+		confirmed_axis != GAMEPAD_RIGHT_Y_AXIS
+		and _is_axis_bound_to_fire(confirmed_axis)
+	):
+		confirmed_vertical_axis_by_device[device_id] = GAMEPAD_RIGHT_Y_AXIS
+		confirmed_axis = GAMEPAD_RIGHT_Y_AXIS
+
+	if confirmed_axis != GAMEPAD_RIGHT_Y_AXIS:
+		var confirmed_value := _read_axis_delta(device_id, confirmed_axis)
+		if absf(confirmed_value) > GAMEPAD_ALTERNATE_AXIS_DEADZONE:
+			return confirmed_value
+
+	var strongest_value := 0.0
+	var strongest_axis := -1
+	for axis_index in GAMEPAD_VERTICAL_AXIS_CANDIDATES:
+		if _is_axis_bound_to_fire(axis_index):
+			continue
+
+		var candidate_value := _read_axis_delta(device_id, axis_index)
+		if absf(candidate_value) <= GAMEPAD_ALTERNATE_AXIS_DEADZONE:
+			continue
+		if (
+			(
+				candidate_value < 0.0
+				or confirmed_axis == axis_index
+				or absf(right_x) > definition.gamepad_aim_deadzone
+			)
+			and absf(candidate_value) > absf(strongest_value)
+		):
+			strongest_value = candidate_value
+			strongest_axis = axis_index
+
+	if strongest_axis >= 0:
+		confirmed_vertical_axis_by_device[device_id] = strongest_axis
+	return strongest_value
+
+
+func _is_axis_bound_to_fire(axis_index: int) -> bool:
+	for input_event in InputMap.action_get_events(&"fire"):
+		if not (input_event is InputEventJoypadMotion):
+			continue
+		var motion_event := input_event as InputEventJoypadMotion
+		if motion_event.axis == axis_index:
+			return true
+	return false
+
+
 func _update_gamepad_aim(_delta: float, raw_stick: Vector2) -> void:
 	aim_source = &"gamepad"
 	mouse_aim_distance = 0.0

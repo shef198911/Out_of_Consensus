@@ -136,9 +136,9 @@ func _refresh_patch_title() -> void:
 		return
 
 	var desired_title := (
-		"M4.5.4.1 SILENT RELAY — ПРЫЖОК ИЗ ВИСЕНИЯ"
+		"M4.5.5.1 SILENT RELAY - ФИКС ОСИ ОГНЯ И ПРИЦЕЛА"
 		if LocalizationManager.get_language() == &"ru"
-		else "M4.5.4.1 SILENT RELAY — LEDGE DIRECTIONAL JUMP"
+		else "M4.5.5.1 SILENT RELAY - FIRE AXIS AIM FIX"
 	)
 	if title_label.text != desired_title:
 		title_label.text = desired_title
@@ -149,10 +149,10 @@ func _refresh_test_ladder_label() -> void:
 		return
 
 	test_ladder_label.text = (
-		"M4.5.3.2 ЛЕСТНИЦА\nВстаньте рядом и удерживайте W/↑ для подъёма"
+		"ЛЕСТНИЦА\nW/↑ - вверх • S/↓ - вниз • Space/A - отпрыгнуть"
 		if LocalizationManager.get_language() == &"ru"
 		else
-		"M4.5.3.2 LADDER\nStand nearby and hold W/↑ to climb"
+		"LADDER\nW/↑ - climb • S/↓ - descend • Space/A - jump off"
 	)
 
 
@@ -161,10 +161,10 @@ func _refresh_test_ledge_label() -> void:
 		return
 
 	test_ledge_label.text = (
-		"M4.5.4.1 КРАЯ\nW/↑ — наверх • направление + Space/A — прыжок • S/↓ — отпустить"
+		"КРАЯ\nW/↑ - наверх • направление + Space/A - прыжок • S/↓ - отпустить"
 		if LocalizationManager.get_language() == &"ru"
 		else
-		"M4.5.4.1 LEDGES\nW/↑ — pull up • direction + Space/A — jump • S/↓ — drop"
+		"LEDGES\nW/↑ - pull up • direction + Space/A - jump • S/↓ - drop"
 	)
 
 
