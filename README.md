@@ -12,4 +12,4 @@ Testing instructions: [`M4_5_1_INSTALL_RU.md`](./M4_5_1_INSTALL_RU.md)
 
 Ordered Adventure Foundation plan: [`docs/M4_5_ADVENTURE_FOUNDATION.md`](./docs/M4_5_ADVENTURE_FOUNDATION.md)
 
-M4.5.1 is implemented but is **not accepted as complete** until the owner tests it in Godot 4.7 and confirms the result.
+M4.5.1 is implemented in the repository but is **not accepted as complete** until the owner tests it in Godot 4.7 and confirms the result.
