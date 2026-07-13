@@ -22,11 +22,12 @@ func _ready() -> void:
 		set_process(false)
 		return
 
-	_refresh_patch_title()
 	LocalizationManager.language_changed.connect(_on_language_changed)
 
 
 func _process(_delta: float) -> void:
+	_refresh_patch_title()
+
 	if relay_yard_encounter.is_completed:
 		return
 	if ProgressionManager.is_weapon_unlocked(VEKTOR_WEAPON_ID):
@@ -44,10 +45,13 @@ func _on_language_changed(_language: StringName) -> void:
 func _refresh_patch_title() -> void:
 	if title_label == null:
 		return
-	if LocalizationManager.get_language() == &"ru":
-		title_label.text = "M4.5.1.1 SILENT RELAY — ОТКРЫТАЯ ВСТРЕЧА И СВОБОДНЫЙ ПРИЦЕЛ"
-	else:
-		title_label.text = "M4.5.1.1 SILENT RELAY — OPEN CONTACT AND FREE AIM"
+	var desired_title := (
+		"M4.5.1.1 SILENT RELAY — ОТКРЫТАЯ ВСТРЕЧА И СВОБОДНЫЙ ПРИЦЕЛ"
+		if LocalizationManager.get_language() == &"ru"
+		else "M4.5.1.1 SILENT RELAY — OPEN CONTACT AND FREE AIM"
+	)
+	if title_label.text != desired_title:
+		title_label.text = desired_title
 
 
 func _get_pre_defeat_objective_text() -> String:
