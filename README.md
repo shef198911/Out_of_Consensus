@@ -1,19 +1,14 @@
-# Out of Consensus — M4.5.1.2 Stepped Aim Correction
+# Out of Consensus — M4.5.1.3 Aim Axis Fix
 
-Current implementation step: **deliberate stepped gamepad aiming**.
+Current implementation step: **detect the actual right-stick vertical axis and keep stepped aiming**.
 
-- The open Relay Yard route, corrected Echo Node objective, LATCH defeat, Vektor-12 drop and checkpoint behavior are confirmed working.
-- Free continuous gamepad aiming has been removed.
-- Upward aim now snaps to fixed positions: 30°, 50°, 70° and 90°.
-- 90° is the hard upper limit; the weapon cannot rotate beyond vertical.
-- Downward aim has one limited 30° position.
-- The downward position requires a deliberate strong press on the right stick.
-- Left-stick crouching no longer participates in weapon aiming.
-- Releasing the right stick returns the weapon to the current horizontal facing direction.
+- The stepped positions remain 30°, 50°, 70° and 90° upward.
+- Downward aim remains one deliberate 30° position.
+- The fix now reads the real right-stick vertical axis from common controller layouts instead of relying only on the standard mapping.
+- Left-stick crouching is still excluded from weapon aiming.
+- Trigger-like axes resting at -1 or +1 are ignored.
 - Mouse aiming is unchanged.
 
-Testing instructions: [`M4_5_1_2_INSTALL_RU.md`](./M4_5_1_2_INSTALL_RU.md)
+Testing instructions: [`M4_5_1_3_INSTALL_RU.md`](./M4_5_1_3_INSTALL_RU.md)
 
-Ordered Adventure Foundation plan: [`docs/M4_5_ADVENTURE_FOUNDATION.md`](./docs/M4_5_ADVENTURE_FOUNDATION.md)
-
-M4.5.2 AI perception work remains unstarted until this stepped aiming correction is tested and accepted.
+M4.5.2 AI perception work remains unstarted until this aim-axis hotfix is tested and accepted.
