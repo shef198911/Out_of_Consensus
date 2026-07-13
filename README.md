@@ -1,5 +1,15 @@
-# Out of Consensus — M4.4.4 Hotfix
+# Out of Consensus — M4.5.1 Adventure Foundation
 
-Apply this archive over M4.4.3 and replace the included file.
+Current implementation step: **open Relay Yard LATCH contact**.
 
-The patch restores manual reload input without changing KITE, weapon balance, level geometry or gamepad aiming.
+- Ordinary encounters are open by default.
+- Relay Yard no longer creates collision gates around Rin.
+- The route remains traversable before, during and after the LATCH contact.
+- LATCH checkpoint reset, score reward and Vektor-12 drop remain unchanged.
+- The first-hit tutorial behavior remains temporarily unchanged and will be replaced during M4.5.2 AI perception work.
+
+Testing instructions: [`M4_5_1_INSTALL_RU.md`](./M4_5_1_INSTALL_RU.md)
+
+Ordered Adventure Foundation plan: [`docs/M4_5_ADVENTURE_FOUNDATION.md`](./docs/M4_5_ADVENTURE_FOUNDATION.md)
+
+M4.5.1 is implemented but is **not accepted as complete** until the owner tests it in Godot 4.7 and confirms the result.

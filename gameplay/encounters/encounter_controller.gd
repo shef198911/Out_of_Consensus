@@ -8,7 +8,8 @@ signal encounter_reset(encounter: EncounterController)
 @export var checkpoint_state_id: StringName = &"encounter"
 @export var starts_completed: bool = false
 @export var score_reward: int = 100
-@export var lock_gates_on_start: bool = true
+@export var lock_gates_on_start: bool = false
+@export var emit_started_signal: bool = true
 @export var status_ready_key: StringName = &"encounter.status_ready"
 @export var status_active_key: StringName = &"encounter.status_locked"
 @export var status_clear_key: StringName = &"encounter.status_clear"
@@ -122,7 +123,8 @@ func _on_activation_body_entered(body: Node2D) -> void:
 		if enemy.has_method(&"set_combat_active"):
 			enemy.call(&"set_combat_active", true)
 	_set_status(status_active_key)
-	encounter_started.emit(self)
+	if emit_started_signal:
+		encounter_started.emit(self)
 
 
 func _on_enemy_defeated(defeated_enemy: Node) -> void:
