@@ -1,0 +1,11 @@
+M4_5_4_INSTALL_RU.md
+M4_5_4_FILE_MANIFEST.txt
+M4_5_4_SHA256.txt
+docs/M4_5_ADVENTURE_FOUNDATION.md
+gameplay/patches/m4_5_1_objective_fix.gd
+gameplay/player/player.tscn
+gameplay/player/player_controller_adventure.gd
+gameplay/traversal/ledge_anchor.gd
+gameplay/traversal/ledge_anchor.tscn
+gameplay/traversal/ledge_test_course.gd
+gameplay/traversal/ledge_test_course.tscn

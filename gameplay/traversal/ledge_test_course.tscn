@@ -1,0 +1,114 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://gameplay/traversal/ledge_test_course.gd" id="1_course"]
+[ext_resource type="PackedScene" path="res://gameplay/traversal/ledge_anchor.tscn" id="2_anchor"]
+
+[sub_resource type="RectangleShape2D" id="StaticBlockShape"]
+size = Vector2(180, 160)
+
+[sub_resource type="RectangleShape2D" id="MovingPlatformShape"]
+size = Vector2(140, 24)
+
+[sub_resource type="StyleBoxFlat" id="StaticLabelPanel"]
+bg_color = Color(0.035, 0.06, 0.09, 0.88)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.40, 0.92, 0.86, 0.82)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_left = 4
+corner_radius_bottom_right = 4
+
+[sub_resource type="StyleBoxFlat" id="MovingLabelPanel"]
+bg_color = Color(0.055, 0.04, 0.10, 0.88)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.61, 0.43, 1, 0.84)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_left = 4
+corner_radius_bottom_right = 4
+
+[node name="M454LedgeCourse" type="Node2D"]
+script = ExtResource("1_course")
+
+[node name="StaticBlock" type="StaticBody2D" parent="."]
+position = Vector2(0, 80)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="StaticBlock"]
+shape = SubResource("StaticBlockShape")
+
+[node name="Visual" type="Polygon2D" parent="StaticBlock"]
+polygon = PackedVector2Array(-90, -80, 90, -80, 90, 80, -90, 80)
+color = Color(0.12, 0.21, 0.29, 1)
+
+[node name="TopEdge" type="Line2D" parent="StaticBlock"]
+points = PackedVector2Array(-90, -80, 90, -80)
+width = 4.0
+default_color = Color(0.43, 0.98, 0.88, 1)
+
+[node name="LeftLedge" parent="StaticBlock" instance=ExtResource("2_anchor")]
+position = Vector2(-90, -80)
+hang_side = -1
+
+[node name="RightLedge" parent="StaticBlock" instance=ExtResource("2_anchor")]
+position = Vector2(90, -80)
+hang_side = 1
+
+[node name="StaticLabel" type="Label" parent="."]
+offset_left = -95.0
+offset_top = -43.0
+offset_right = 95.0
+offset_bottom = -13.0
+theme_override_styles/normal = SubResource("StaticLabelPanel")
+theme_override_colors/font_color = Color(0.68, 1, 0.94, 1)
+theme_override_font_sizes/font_size = 10
+text = "STATIC LEDGE"
+horizontal_alignment = 1
+vertical_alignment = 1
+z_index = 5
+
+[node name="MovingPlatform" type="AnimatableBody2D" parent="."]
+position = Vector2(330, -36)
+collision_layer = 1
+collision_mask = 0
+sync_to_physics = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="MovingPlatform"]
+shape = SubResource("MovingPlatformShape")
+
+[node name="Visual" type="Polygon2D" parent="MovingPlatform"]
+polygon = PackedVector2Array(-70, -12, 70, -12, 70, 12, -70, 12)
+color = Color(0.25, 0.19, 0.42, 1)
+
+[node name="TopEdge" type="Line2D" parent="MovingPlatform"]
+points = PackedVector2Array(-70, -12, 70, -12)
+width = 4.0
+default_color = Color(0.64, 0.43, 1, 1)
+
+[node name="LeftLedge" parent="MovingPlatform" instance=ExtResource("2_anchor")]
+position = Vector2(-70, -12)
+hang_side = -1
+
+[node name="RightLedge" parent="MovingPlatform" instance=ExtResource("2_anchor")]
+position = Vector2(70, -12)
+hang_side = 1
+
+[node name="MovingLabel" type="Label" parent="MovingPlatform"]
+offset_left = -76.0
+offset_top = -49.0
+offset_right = 76.0
+offset_bottom = -21.0
+theme_override_styles/normal = SubResource("MovingLabelPanel")
+theme_override_colors/font_color = Color(0.82, 0.72, 1, 1)
+theme_override_font_sizes/font_size = 9
+text = "MOVING LEDGE"
+horizontal_alignment = 1
+vertical_alignment = 1
+z_index = 5
