@@ -1,0 +1,8 @@
+M4_5_3_2_INSTALL_RU.md
+M4_5_3_2_FILE_MANIFEST.txt
+M4_5_3_2_SHA256.txt
+docs/M4_5_ADVENTURE_FOUNDATION.md
+gameplay/patches/m4_5_1_objective_fix.gd
+gameplay/player/player.tscn
+gameplay/player/player_controller_ladder.gd
+gameplay/traversal/ladder_area.tscn

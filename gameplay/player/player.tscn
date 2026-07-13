@@ -1,6 +1,6 @@
 [gd_scene load_steps=17 format=3]
 
-[ext_resource type="Script" path="res://gameplay/player/player_controller.gd" id="1_controller"]
+[ext_resource type="Script" path="res://gameplay/player/player_controller_ladder.gd" id="1_controller"]
 [ext_resource type="Resource" path="res://gameplay/player/player_config.tres" id="2_config"]
 [ext_resource type="Script" path="res://gameplay/weapons/weapon_controller_smooth_aim.gd" id="3_weapon_controller"]
 [ext_resource type="Resource" path="res://data/weapons/relay_9.tres" id="4_relay_definition"]
