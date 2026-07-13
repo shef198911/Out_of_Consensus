@@ -1,0 +1,7 @@
+CHANGELOG.md
+README.md
+M4_5_1_INSTALL_RU.md
+M4_5_1_FILE_MANIFEST.txt
+docs/M4_5_ADVENTURE_FOUNDATION.md
+gameplay/encounters/encounter_controller.gd
+gameplay/encounters/relay_yard_encounter.tscn
