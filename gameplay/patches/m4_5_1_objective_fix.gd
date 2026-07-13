@@ -46,9 +46,9 @@ func _refresh_patch_title() -> void:
 	if title_label == null:
 		return
 	var desired_title := (
-		"M4.5.2.2.2 SILENT RELAY — КОНТАКТНЫЙ УРОН ВРАГОВ"
+		"M4.5.2.3.2 SILENT RELAY — СТРОГОЕ СКРЫТИЕ В УКРЫТИИ"
 		if LocalizationManager.get_language() == &"ru"
-		else "M4.5.2.2.2 SILENT RELAY — ENEMY CONTACT DAMAGE"
+		else "M4.5.2.3.2 SILENT RELAY — STRICT LOW COVER CONCEALMENT"
 	)
 	if title_label.text != desired_title:
 		title_label.text = desired_title

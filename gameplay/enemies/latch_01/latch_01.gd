@@ -7,10 +7,13 @@ signal alert_started(enemy: Latch01)
 enum State {
 	DORMANT,
 	PATROL,
+	SUSPICIOUS,
 	ALERT,
+	COMBAT,
 	WINDUP,
 	BURST,
-	RECOVER,
+	SEARCH,
+	RETURN,
 	STAGGER,
 	DEAD,
 }
@@ -25,6 +28,18 @@ const LOST_TARGET_DURATION := 1.40
 const AWARENESS_GRACE_DURATION := 0.45
 const NOISE_ALERT_DELAY := 0.30
 const NOISE_MEMORY_DURATION := 2.10
+const SEARCH_DURATION := 3.60
+const SEARCH_TURN_INTERVAL := 0.70
+const SEARCH_HALF_WIDTH := 90.0
+const INVESTIGATION_REACHED_DISTANCE := 24.0
+const RETURN_REACHED_DISTANCE := 18.0
+const LOW_COVER_LAYER := 1 << 12
+const LOW_COVER_SAMPLE_OFFSETS: Array[Vector2] = [
+	Vector2(-8.0, 8.0),
+	Vector2(0.0, 8.0),
+	Vector2(8.0, 8.0),
+	Vector2(0.0, 18.0),
+]
 const BLOCKED_NOISE_DISTANCE_FACTOR := 0.55
 const DAMAGE_DIRECTION_ESTIMATE_DISTANCE := 220.0
 const VISOR_IDLE_COLOR := Color(0.31, 0.91, 0.85, 1.0)
@@ -61,14 +76,19 @@ var is_defeated: bool = false
 var alerted: bool = false
 var investigating_noise: bool = false
 var last_seen_position: Vector2 = Vector2.ZERO
+var search_anchor_position: Vector2 = Vector2.ZERO
+var search_direction: float = 1.0
 var awareness_grace_timer: float = 0.0
 var alert_timer: float = 0.0
 var lost_target_timer: float = 0.0
+var search_timer: float = 0.0
+var search_turn_timer: float = 0.0
 var windup_timer: float = 0.0
 var burst_timer: float = 0.0
 var burst_shots_remaining: int = 0
 var attack_cooldown: float = 0.0
 var stagger_timer: float = 0.0
+var stagger_resume_state: int = State.PATROL
 var impact_amount: float = 0.0
 var impact_decay_delay: float = 0.0
 var damage_flash_timer: float = 0.0
@@ -89,8 +109,11 @@ var death_blink_timer: float = 0.0
 func _ready() -> void:
 	add_to_group(&"combat_noise_listener")
 	home_position = global_position
+	last_seen_position = home_position
+	search_anchor_position = home_position
 	facing_direction = 1.0 if starts_facing_direction >= 0.0 else -1.0
 	patrol_direction = facing_direction
+	search_direction = facing_direction
 	health_component.maximum_health = maximum_health
 	health_component.restore_full()
 	health_component.damage_received.connect(_on_damage_received)
@@ -108,30 +131,51 @@ func _physics_process(delta: float) -> void:
 	_update_timers(delta)
 	_apply_gravity(delta)
 
-	if state == State.STAGGER:
-		velocity.x = move_toward(velocity.x, 0.0, patrol_speed * 8.0 * delta)
+	if not _has_valid_target():
+		_update_without_valid_target(delta)
 		move_and_slide()
-		if stagger_timer <= 0.0:
-			state = State.ALERT if alerted else State.PATROL
 		_refresh_visuals()
-		return
-
-	if target == null or not is_instance_valid(target) or target.is_dead:
-		velocity.x = 0.0
-		move_and_slide()
 		return
 
 	var can_see_target := _can_see_target()
 	var can_detect_by_proximity := _can_detect_target_by_proximity()
 	var has_target_contact := can_see_target or can_detect_by_proximity
 
-	if awareness_grace_timer <= 0.0 and not alerted and has_target_contact:
-		_begin_alert()
+	if has_target_contact:
+		_remember_target_position()
+		if (
+			awareness_grace_timer <= 0.0
+			and state not in [
+				State.ALERT,
+				State.COMBAT,
+				State.WINDUP,
+				State.BURST,
+				State.STAGGER,
+			]
+		):
+			_begin_alert()
 
-	if alerted:
-		_update_alerted_behavior(delta, has_target_contact)
-	else:
-		_update_patrol(delta)
+	match state:
+		State.PATROL:
+			_update_patrol()
+		State.SUSPICIOUS:
+			_update_suspicious(delta)
+		State.ALERT:
+			_update_alert(delta, has_target_contact)
+		State.COMBAT:
+			_update_combat(delta, has_target_contact)
+		State.WINDUP:
+			_update_windup(has_target_contact)
+		State.BURST:
+			_update_burst(has_target_contact)
+		State.SEARCH:
+			_update_search(delta)
+		State.RETURN:
+			_update_return()
+		State.STAGGER:
+			_update_stagger(delta)
+		State.DORMANT, State.DEAD:
+			velocity.x = 0.0
 
 	move_and_slide()
 	_refresh_visuals()
@@ -157,16 +201,21 @@ func set_combat_active(value: bool) -> void:
 	combat_active = value and not is_defeated
 	body_collision.set_deferred("disabled", not combat_active)
 	hurtbox.set_hurtbox_enabled(combat_active)
+
 	if combat_active:
 		visible = true
+		alerted = false
+		investigating_noise = false
 		state = State.PATROL
 		awareness_grace_timer = AWARENESS_GRACE_DURATION
 		patrol_direction = 1.0 if starts_facing_direction >= 0.0 else -1.0
 		facing_direction = patrol_direction
+		search_direction = patrol_direction
 	else:
 		velocity = Vector2.ZERO
 		if not is_defeated:
 			state = State.DORMANT
+
 	_refresh_visuals()
 
 
@@ -179,15 +228,20 @@ func reset_enemy() -> void:
 	velocity = Vector2.ZERO
 	patrol_direction = 1.0 if starts_facing_direction >= 0.0 else -1.0
 	facing_direction = patrol_direction
+	search_direction = patrol_direction
 	last_seen_position = home_position
+	search_anchor_position = home_position
 	awareness_grace_timer = 0.0
 	alert_timer = 0.0
 	lost_target_timer = 0.0
+	search_timer = 0.0
+	search_turn_timer = 0.0
 	windup_timer = 0.0
 	burst_timer = 0.0
 	burst_shots_remaining = 0
 	attack_cooldown = 0.0
 	stagger_timer = 0.0
+	stagger_resume_state = State.PATROL
 	impact_amount = 0.0
 	impact_decay_delay = 0.0
 	damage_flash_timer = 0.0
@@ -247,88 +301,222 @@ func _apply_gravity(delta: float) -> void:
 		velocity.y = minf(velocity.y + GRAVITY * delta, 900.0)
 
 
-func _update_patrol(_delta: float) -> void:
-	state = State.PATROL
+func _update_without_valid_target(delta: float) -> void:
+	if state in [
+		State.SUSPICIOUS,
+		State.ALERT,
+		State.COMBAT,
+		State.WINDUP,
+		State.BURST,
+		State.SEARCH,
+	]:
+		_begin_return()
+
+	if state == State.RETURN:
+		_update_return()
+	elif state == State.STAGGER:
+		_update_stagger(delta)
+	else:
+		velocity.x = 0.0
+
+
+func _update_patrol() -> void:
+	if is_on_wall():
+		patrol_direction *= -1.0
+
 	var left_limit := home_position.x - patrol_half_width
 	var right_limit := home_position.x + patrol_half_width
+
 	if global_position.x <= left_limit:
 		patrol_direction = 1.0
 	elif global_position.x >= right_limit:
 		patrol_direction = -1.0
+
 	facing_direction = patrol_direction
 	velocity.x = patrol_direction * patrol_speed
 
 
-func _update_alerted_behavior(delta: float, has_target_contact: bool) -> void:
+func _update_suspicious(delta: float) -> void:
+	investigating_noise = true
+	lost_target_timer = maxf(lost_target_timer - delta, 0.0)
+
+	if alert_timer > 0.0:
+		velocity.x = 0.0
+		_face_position(last_seen_position)
+		return
+
+	var investigation_delta := last_seen_position.x - global_position.x
+	if (
+		absf(investigation_delta) <= INVESTIGATION_REACHED_DISTANCE
+		or lost_target_timer <= 0.0
+	):
+		_begin_search(last_seen_position)
+		return
+
+	_face_position(last_seen_position)
+	velocity.x = facing_direction * patrol_speed * 0.78
+
+
+func _update_alert(delta: float, has_target_contact: bool) -> void:
+	velocity.x = 0.0
+
 	if has_target_contact:
-		investigating_noise = false
-		last_seen_position = target.global_position
+		_remember_target_position()
+		lost_target_timer = LOST_TARGET_DURATION
+		_face_target()
+	else:
+		lost_target_timer = maxf(lost_target_timer - delta, 0.0)
+		_face_position(last_seen_position)
+
+	if alert_timer > 0.0:
+		return
+
+	if has_target_contact:
+		_begin_combat()
+	else:
+		_begin_search(last_seen_position)
+
+
+func _update_combat(delta: float, has_target_contact: bool) -> void:
+	investigating_noise = false
+
+	if has_target_contact:
+		_remember_target_position()
 		lost_target_timer = LOST_TARGET_DURATION
 	else:
 		lost_target_timer = maxf(lost_target_timer - delta, 0.0)
-		if lost_target_timer <= 0.0 and state not in [State.WINDUP, State.BURST]:
-			alerted = false
-			investigating_noise = false
-			state = State.PATROL
+		if lost_target_timer <= 0.0:
+			_begin_search(last_seen_position)
 			return
 
-	if state == State.ALERT:
-		velocity.x = 0.0
-		if investigating_noise and not has_target_contact:
-			_face_position(last_seen_position)
-		else:
-			_face_target()
-		if alert_timer <= 0.0:
-			state = State.RECOVER
-		return
-
-	if state == State.WINDUP:
+	if has_target_contact:
 		velocity.x = 0.0
 		_face_target()
-		if windup_timer <= 0.0:
-			state = State.BURST
-			burst_shots_remaining = 3
-			burst_timer = 0.0
+		if attack_cooldown <= 0.0:
+			_begin_windup()
 		return
 
-	if state == State.BURST:
-		velocity.x = 0.0
-		_face_target()
-		if burst_shots_remaining > 0 and burst_timer <= 0.0:
-			_fire_projectile()
-			burst_shots_remaining -= 1
-			burst_timer = burst_interval
-		if burst_shots_remaining <= 0 and burst_timer <= 0.0:
-			state = State.RECOVER
-			attack_cooldown = attack_cooldown_duration
-		return
-
-	var distance_to_target := global_position.distance_to(target.global_position)
-	if has_target_contact and distance_to_target <= vision_range and attack_cooldown <= 0.0:
-		_begin_windup()
-		return
-
-	state = State.RECOVER
 	var seek_delta := last_seen_position.x - global_position.x
-	if absf(seek_delta) > 28.0:
-		facing_direction = signf(seek_delta)
+	if absf(seek_delta) > INVESTIGATION_REACHED_DISTANCE:
+		_face_position(last_seen_position)
 		velocity.x = facing_direction * patrol_speed
 	else:
 		velocity.x = 0.0
-		if has_target_contact:
-			_face_target()
+		_face_position(last_seen_position)
+
+
+func _update_windup(has_target_contact: bool) -> void:
+	velocity.x = 0.0
+
+	if has_target_contact:
+		_remember_target_position()
+
+	_face_position(_get_attack_aim_position(has_target_contact))
+
+	if windup_timer <= 0.0:
+		state = State.BURST
+		burst_shots_remaining = 3
+		burst_timer = 0.0
+
+
+func _update_burst(has_target_contact: bool) -> void:
+	velocity.x = 0.0
+
+	if has_target_contact:
+		_remember_target_position()
+
+	var aim_position := _get_attack_aim_position(has_target_contact)
+	_face_position(aim_position)
+
+	if burst_shots_remaining > 0 and burst_timer <= 0.0:
+		_fire_projectile_at(aim_position)
+		burst_shots_remaining -= 1
+		burst_timer = burst_interval
+
+	if burst_shots_remaining <= 0 and burst_timer <= 0.0:
+		state = State.COMBAT
+		attack_cooldown = attack_cooldown_duration
+
+
+func _update_search(delta: float) -> void:
+	investigating_noise = true
+	search_timer = maxf(search_timer - delta, 0.0)
+
+	if search_timer <= 0.0:
+		_begin_return()
+		return
+
+	var anchor_delta := search_anchor_position.x - global_position.x
+	if absf(anchor_delta) > INVESTIGATION_REACHED_DISTANCE:
+		_face_position(search_anchor_position)
+		velocity.x = facing_direction * patrol_speed * 0.72
+		return
+
+	search_turn_timer = maxf(search_turn_timer - delta, 0.0)
+	if search_turn_timer <= 0.0 or is_on_wall():
+		search_direction *= -1.0
+		search_turn_timer = SEARCH_TURN_INTERVAL
+
+	var left_limit := search_anchor_position.x - SEARCH_HALF_WIDTH
+	var right_limit := search_anchor_position.x + SEARCH_HALF_WIDTH
+
+	if global_position.x <= left_limit:
+		search_direction = 1.0
+	elif global_position.x >= right_limit:
+		search_direction = -1.0
+
+	facing_direction = search_direction
+	velocity.x = search_direction * patrol_speed * 0.55
+
+
+func _update_return() -> void:
+	investigating_noise = false
+	var home_delta := home_position.x - global_position.x
+
+	if absf(home_delta) <= RETURN_REACHED_DISTANCE:
+		global_position.x = home_position.x
+		_finish_return_to_patrol()
+		return
+
+	_face_position(home_position)
+	velocity.x = facing_direction * patrol_speed * 0.85
+
+
+func _update_stagger(_delta: float) -> void:
+	velocity.x = move_toward(velocity.x, 0.0, patrol_speed * 0.16)
+
+	if stagger_timer > 0.0:
+		return
+
+	state = stagger_resume_state as State
+
+	if state == State.ALERT and alert_timer <= 0.0:
+		alert_timer = ALERT_DELAY
+	elif state == State.WINDUP or state == State.BURST:
+		state = State.COMBAT
 
 
 func _begin_alert() -> void:
+	var was_alerted := alerted
 	alerted = true
 	investigating_noise = false
 	state = State.ALERT
 	alert_timer = ALERT_DELAY
-	last_seen_position = target.global_position
 	lost_target_timer = LOST_TARGET_DURATION
 	velocity.x = 0.0
+	_remember_target_position()
 	_face_target()
-	alert_started.emit(self)
+
+	if not was_alerted:
+		alert_started.emit(self)
+
+
+func _begin_combat() -> void:
+	alerted = true
+	investigating_noise = false
+	state = State.COMBAT
+	lost_target_timer = LOST_TARGET_DURATION
+	velocity.x = 0.0
 
 
 func _begin_windup() -> void:
@@ -338,37 +526,124 @@ func _begin_windup() -> void:
 	_face_target()
 
 
-func _fire_projectile() -> void:
+func _begin_suspicious(investigation_position: Vector2) -> void:
+	var was_alerted := alerted
+	alerted = true
+	investigating_noise = true
+	state = State.SUSPICIOUS
+	alert_timer = NOISE_ALERT_DELAY
+	last_seen_position = investigation_position
+	lost_target_timer = NOISE_MEMORY_DURATION
+	velocity.x = 0.0
+	_face_position(last_seen_position)
+
+	if not was_alerted:
+		alert_started.emit(self)
+
+
+func _begin_search(anchor_position: Vector2) -> void:
+	alerted = true
+	investigating_noise = true
+	state = State.SEARCH
+	search_anchor_position = anchor_position
+	search_timer = SEARCH_DURATION
+	search_turn_timer = 0.0
+	search_direction = facing_direction if not is_zero_approx(facing_direction) else 1.0
+	velocity.x = 0.0
+
+
+func _begin_return() -> void:
+	alerted = true
+	investigating_noise = false
+	state = State.RETURN
+	velocity.x = 0.0
+
+
+func _finish_return_to_patrol() -> void:
+	alerted = false
+	investigating_noise = false
+	state = State.PATROL
+	last_seen_position = home_position
+	search_anchor_position = home_position
+	lost_target_timer = 0.0
+	search_timer = 0.0
+	search_turn_timer = 0.0
+	patrol_direction = 1.0 if starts_facing_direction >= 0.0 else -1.0
+	facing_direction = patrol_direction
+	velocity.x = patrol_direction * patrol_speed
+
+
+func _remember_target_position() -> void:
+	if not _has_valid_target():
+		return
+	last_seen_position = target.global_position
+
+
+func _get_attack_aim_position(has_target_contact: bool) -> Vector2:
+	if has_target_contact and _has_valid_target():
+		return target.global_position + Vector2(0.0, -8.0)
+	return last_seen_position + Vector2(0.0, -8.0)
+
+
+func _fire_projectile_at(world_position: Vector2) -> void:
 	if projectile_container == null or not is_instance_valid(projectile_container):
 		return
+
 	var projectile := PROJECTILE_SCENE.instantiate() as LatchProjectile
 	if projectile == null:
 		return
+
 	projectile_container.add_child(projectile)
 	projectile.global_position = muzzle.global_position
-	var target_position := target.global_position + Vector2(0.0, -8.0)
-	projectile.setup((target_position - muzzle.global_position).normalized(), self)
+	projectile.setup((world_position - muzzle.global_position).normalized(), self)
 
 
 func _can_see_target() -> bool:
 	if not _has_valid_target():
 		return false
+	if _is_target_concealed_by_low_cover():
+		return false
+
 	var to_target := target.global_position - global_position
 	if to_target.length() > vision_range:
 		return false
+
 	var forward := Vector2(facing_direction, 0.0)
 	var minimum_dot := cos(deg_to_rad(vision_half_angle_degrees))
 	if forward.dot(to_target.normalized()) < minimum_dot:
 		return false
+
 	return _has_line_of_sight()
 
 
 func _can_detect_target_by_proximity() -> bool:
 	if not _has_valid_target():
 		return false
+	if _is_target_concealed_by_low_cover():
+		return false
 	if global_position.distance_to(target.global_position) > proximity_range:
 		return false
 	return _has_line_of_sight()
+
+
+func _is_target_concealed_by_low_cover() -> bool:
+	if not _has_valid_target() or not target.is_crouching:
+		return false
+
+	if target.is_in_low_cover():
+		return true
+
+	var point_query := PhysicsPointQueryParameters2D.new()
+	point_query.collision_mask = LOW_COVER_LAYER
+	point_query.collide_with_bodies = true
+	point_query.collide_with_areas = false
+
+	for sample_offset in LOW_COVER_SAMPLE_OFFSETS:
+		point_query.position = target.global_position + sample_offset
+		if not get_world_2d().direct_space_state.intersect_point(point_query, 4).is_empty():
+			return true
+
+	return false
 
 
 func _has_valid_target() -> bool:
@@ -392,7 +667,8 @@ func _has_clear_path_to_position(world_position: Vector2) -> bool:
 
 
 func _face_target() -> void:
-	_face_position(target.global_position)
+	if _has_valid_target():
+		_face_position(target.global_position)
 
 
 func _face_position(world_position: Vector2) -> void:
@@ -417,25 +693,20 @@ func receive_combat_noise(
 
 	var has_target_contact := _can_see_target() or _can_detect_target_by_proximity()
 	if has_target_contact:
-		if not alerted:
+		if state not in [
+			State.ALERT,
+			State.COMBAT,
+			State.WINDUP,
+			State.BURST,
+			State.STAGGER,
+		]:
 			_begin_alert()
 		return
 
-	_begin_direction_investigation(_get_perceived_noise_position(noise_position))
+	if state in [State.WINDUP, State.BURST, State.STAGGER]:
+		return
 
-
-func _begin_direction_investigation(investigation_position: Vector2) -> void:
-	var was_alerted := alerted
-	alerted = true
-	investigating_noise = true
-	state = State.ALERT
-	alert_timer = NOISE_ALERT_DELAY
-	last_seen_position = investigation_position
-	lost_target_timer = NOISE_MEMORY_DURATION
-	velocity.x = 0.0
-	_face_position(last_seen_position)
-	if not was_alerted:
-		alert_started.emit(self)
+	_begin_suspicious(_get_perceived_noise_position(noise_position))
 
 
 func _get_perceived_noise_position(noise_position: Vector2) -> Vector2:
@@ -463,12 +734,22 @@ func _get_damage_direction_estimate(packet: DamagePacket) -> Vector2:
 	var source_direction := -packet.direction
 	if source_direction.is_zero_approx():
 		source_direction = Vector2(-facing_direction, 0.0)
+
 	return global_position + source_direction.normalized() * DAMAGE_DIRECTION_ESTIMATE_DISTANCE
+
+
+func _get_stagger_resume_state() -> int:
+	if state in [State.WINDUP, State.BURST]:
+		return State.COMBAT
+	if state in [State.DORMANT, State.DEAD]:
+		return State.PATROL
+	return state
 
 
 func _on_damage_received(packet: DamagePacket, _final_amount: float) -> void:
 	if is_defeated:
 		return
+
 	damage_flash_timer = 0.10
 	body_visual.color = BODY_HIT_COLOR
 	impact_amount += packet.stagger
@@ -476,21 +757,31 @@ func _on_damage_received(packet: DamagePacket, _final_amount: float) -> void:
 
 	var has_target_contact := _can_see_target() or _can_detect_target_by_proximity()
 	if has_target_contact:
-		if not alerted:
+		_remember_target_position()
+		if state not in [
+			State.ALERT,
+			State.COMBAT,
+			State.WINDUP,
+			State.BURST,
+			State.STAGGER,
+		]:
 			_begin_alert()
 		else:
+			alerted = true
 			investigating_noise = false
-			last_seen_position = target.global_position
+			lost_target_timer = LOST_TARGET_DURATION
 	else:
-		_begin_direction_investigation(_get_damage_direction_estimate(packet))
+		_begin_suspicious(_get_damage_direction_estimate(packet))
 
 	if impact_amount >= impact_threshold and health_component.current_health > 0.0:
 		impact_amount = 0.0
+		stagger_resume_state = _get_stagger_resume_state()
 		state = State.STAGGER
 		stagger_timer = STAGGER_DURATION
 		windup_timer = 0.0
 		burst_shots_remaining = 0
 		velocity.x = 0.0
+
 	_refresh_health_label()
 
 
@@ -501,9 +792,11 @@ func _on_health_changed(_current_health: float, _maximum_health_value: float) ->
 func _on_died(_packet: DamagePacket) -> void:
 	if is_defeated:
 		return
+
 	is_defeated = true
 	combat_active = false
 	alerted = false
+	investigating_noise = false
 	state = State.DEAD
 	velocity = Vector2.ZERO
 	body_collision.set_deferred("disabled", true)
@@ -537,22 +830,28 @@ func _update_death_sequence(delta: float) -> void:
 func _refresh_visuals() -> void:
 	if not is_node_ready():
 		return
+
 	visual_root.scale.x = facing_direction
-	if state == State.DEAD:
-		visor.color = Color(0.20, 0.20, 0.22, 1.0)
-	elif state in [State.WINDUP, State.BURST]:
-		visor.color = VISOR_ATTACK_COLOR
-	elif investigating_noise:
-		visor.color = VISOR_INVESTIGATE_COLOR
-	elif alerted:
-		visor.color = VISOR_ALERT_COLOR
-	else:
-		visor.color = VISOR_IDLE_COLOR
+
+	match state:
+		State.DEAD:
+			visor.color = Color(0.20, 0.20, 0.22, 1.0)
+		State.WINDUP, State.BURST, State.COMBAT:
+			visor.color = VISOR_ATTACK_COLOR
+		State.ALERT:
+			visor.color = VISOR_ALERT_COLOR
+		State.SUSPICIOUS, State.SEARCH:
+			visor.color = VISOR_INVESTIGATE_COLOR
+		State.STAGGER:
+			visor.color = VISOR_ALERT_COLOR if alerted else VISOR_IDLE_COLOR
+		_:
+			visor.color = VISOR_IDLE_COLOR
 
 
 func _refresh_health_label() -> void:
 	if not is_node_ready():
 		return
+
 	if is_defeated:
 		health_label.text = "LATCH-01\nDISABLED"
 	else:
