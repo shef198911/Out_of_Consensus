@@ -1,7 +1,8 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=6 format=3]
 
-[ext_resource type="Script" path="res://gameplay/encounters/encounter_controller.gd" id="1_controller"]
+[ext_resource type="Script" path="res://gameplay/encounters/antenna_bridge_group_alert_controller.gd" id="1_controller"]
 [ext_resource type="PackedScene" path="res://gameplay/enemies/kite/kite.tscn" id="2_kite"]
+[ext_resource type="PackedScene" path="res://gameplay/enemies/latch_01/latch_01.tscn" id="3_latch"]
 
 [sub_resource type="RectangleShape2D" id="TriggerShape"]
 size = Vector2(110, 720)
@@ -21,7 +22,7 @@ corner_radius_bottom_left = 4
 [node name="AntennaBridgeKiteEncounter" type="Node2D" groups=["checkpoint_state_object"]]
 script = ExtResource("1_controller")
 checkpoint_state_id = &"silent_relay_encounter_02_kite"
-score_reward = 80
+score_reward = 180
 lock_gates_on_start = false
 status_ready_key = &"kite_encounter.status_ready"
 status_active_key = &"kite_encounter.status_active"
@@ -41,11 +42,17 @@ shape = SubResource("TriggerShape")
 [node name="Enemies" type="Node2D" parent="."]
 unique_name_in_owner = true
 
+[node name="LatchSupport" parent="Enemies" instance=ExtResource("3_latch")]
+position = Vector2(1940, 591)
+patrol_half_width = 55.0
+starts_facing_direction = 1.0
+
 [node name="KiteScout" parent="Enemies" instance=ExtResource("2_kite")]
-position = Vector2(950, 360)
-horizontal_roam_half_width = 520.0
+position = Vector2(1650, 360)
+horizontal_roam_half_width = 330.0
 vertical_roam_half_height = 95.0
 starts_facing_direction = -1.0
+alarm_enabled = true
 
 [node name="StatusLabel" type="Label" parent="."]
 unique_name_in_owner = true
@@ -56,6 +63,6 @@ offset_bottom = 247.0
 theme_override_styles/normal = SubResource("StatusPanel")
 theme_override_colors/font_color = Color(0.82, 0.76, 1, 1)
 theme_override_font_sizes/font_size = 10
-text = "KITE CONTACT: DORMANT"
+text = "KITE + LATCH CONTACT: DORMANT"
 horizontal_alignment = 1
 vertical_alignment = 1

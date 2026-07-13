@@ -1,0 +1,10 @@
+M4_5_2_4_INSTALL_RU.md
+M4_5_2_4_FILE_MANIFEST.txt
+M4_5_2_4_SHA256.txt
+docs/M4_5_ADVENTURE_FOUNDATION.md
+gameplay/encounters/antenna_bridge_kite_encounter.tscn
+gameplay/enemies/kite/kite.tscn
+gameplay/enemies/kite/kite_perception_group_alert.gd
+gameplay/enemies/latch_01/latch_01.tscn
+gameplay/enemies/latch_01/latch_01_group_alert.gd
+gameplay/patches/m4_5_1_objective_fix.gd
