@@ -1,15 +1,22 @@
 # Changelog
 
+## M4.5.1.4 — Aim Script Parse Fix
+
+- Fixed the Godot parse error caused by redeclaring `GAMEPAD_VERTICAL_AXIS_CANDIDATES` in `weapon_controller_smooth_aim.gd`.
+- Removed duplicate controller-axis constants, baselines and detection code from the child script.
+- Reused the stable parent `WeaponController` right-stick axis reader.
+- Kept only the stepped aiming override in the child script.
+- Preserved upward positions at 30°, 50°, 70° and 90°.
+- Preserved the hard 90° upper limit and deliberate 30° downward position.
+- Preserved the exclusion of left-stick crouching from the final aim vector.
+- Preserved mouse aiming and all previously confirmed gameplay systems.
+- M4.5.2 AI perception work remains unstarted.
+
 ## M4.5.1.3 — Right-Stick Vertical Axis Fix
 
-- Fixed a controller compatibility regression where stepped aiming did not react vertically.
-- Added detection across the common right-stick vertical axes 3, 4 and 5.
-- Captured per-device resting baselines before gameplay begins.
-- Ignored trigger-like axes that rest near -1 or +1.
-- Kept left-stick crouching completely outside the aiming calculation.
-- Preserved upward steps at 30°, 50°, 70° and 90°.
-- Preserved the deliberate 30° downward position and hard 90° upper stop.
-- Preserved mouse aiming and all previously confirmed gameplay systems.
+- Attempted controller compatibility handling across common vertical axes.
+- This child implementation duplicated a parent-class member and failed to parse.
+- Replaced by M4.5.1.4.
 
 ## M4.5.1.2 — Deliberate Stepped Gamepad Aim
 
