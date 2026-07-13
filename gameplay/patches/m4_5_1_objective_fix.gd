@@ -6,6 +6,9 @@ const LADDER_AREA_SCENE := preload("res://gameplay/traversal/ladder_area.tscn")
 const LEDGE_TEST_COURSE_SCENE := preload(
 	"res://gameplay/traversal/ledge_test_course.tscn"
 )
+const M5_ROUTE_MAP_OVERLAY := preload(
+	"res://gameplay/levels/silent_relay/m5_route_map_overlay.gd"
+)
 
 var level: Node
 var relay_yard_encounter: EncounterController
@@ -23,6 +26,7 @@ func _ready() -> void:
 
 	call_deferred("_install_silent_relay_test_ladder")
 	call_deferred("_install_silent_relay_ledge_course")
+	call_deferred("_install_m5_route_map")
 
 	relay_yard_encounter = level.get_node_or_null("RelayYardEncounter") as EncounterController
 	objective_label = level.get_node_or_null("UI/TopPanel/ObjectiveLabel") as Label
@@ -125,6 +129,21 @@ func _install_silent_relay_ledge_course():
 	_refresh_test_ledge_label()
 
 
+func _install_m5_route_map() -> void:
+	await get_tree().process_frame
+
+	if level == null or not is_instance_valid(level):
+		return
+	if level.name != "SilentRelay":
+		return
+	if level.get_node_or_null("M501RouteMapOverlay") != null:
+		return
+
+	var overlay := M5_ROUTE_MAP_OVERLAY.new()
+	overlay.name = "M501RouteMapOverlay"
+	level.add_child(overlay)
+
+
 func _on_language_changed(_language: StringName) -> void:
 	_refresh_patch_title()
 	_refresh_test_ladder_label()
@@ -136,9 +155,9 @@ func _refresh_patch_title() -> void:
 		return
 
 	var desired_title := (
-		"M4.5.5.1 SILENT RELAY - ФИКС ОСИ ОГНЯ И ПРИЦЕЛА"
+		"M5.0.1.2 SILENT RELAY - ГЕЙМПАД ДЛЯ СХЕМЫ"
 		if LocalizationManager.get_language() == &"ru"
-		else "M4.5.5.1 SILENT RELAY - FIRE AXIS AIM FIX"
+		else "M5.0.1.2 SILENT RELAY - GAMEPAD ROUTE BOARD"
 	)
 	if title_label.text != desired_title:
 		title_label.text = desired_title
