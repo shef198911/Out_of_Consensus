@@ -132,6 +132,7 @@ func _refresh_text() -> void:
 	var stage_two_open := false
 	var relay_open := false
 	var save_feedback := ""
+	var checkpoint_id := "START"
 	var active_enemies := 0
 	var encounter_name := "NONE"
 	var enemy_feedback := ""
@@ -152,6 +153,9 @@ func _refresh_text() -> void:
 		stage_two_open = bool(level.get_meta(&"m5_stage_two_open", false))
 		relay_open = bool(level.get_meta(&"m5_relay_open", false))
 		save_feedback = String(level.get_meta(&"m5_save_feedback", ""))
+		checkpoint_id = String(level.get_meta(&"m5_checkpoint_id", "START"))
+		if checkpoint_id.is_empty():
+			checkpoint_id = "START"
 		active_enemies = int(level.get_meta(&"m5_enemy_active_count", 0))
 		encounter_name = String(level.get_meta(&"m5_enemy_encounter", "NONE"))
 		enemy_feedback = String(level.get_meta(&"m5_enemy_feedback", ""))
@@ -196,10 +200,11 @@ func _refresh_text() -> void:
 		objective = "4/4 COMPLETE • RELAY CHAMBER OPEN"
 
 	var access_line := (
-		"STAGE 2: %s • RELAY: %s"
+		"STAGE 2: %s • RELAY: %s • CHECKPOINT: %s"
 		% [
 			"OPEN" if stage_two_open else "LOCKED 2/4",
 			"OPEN" if relay_open else "LOCKED 4/4",
+			checkpoint_id,
 		]
 	)
 	var exploration_line := (
@@ -224,10 +229,11 @@ func _refresh_text() -> void:
 		else:
 			objective = "4/4 ГОТОВО • RELAY CHAMBER ОТКРЫТ"
 		access_line = (
-			"ЭТАП 2: %s • RELAY: %s"
+			"ЭТАП 2: %s • RELAY: %s • СОХРАНЕНИЕ: %s"
 			% [
 				"ОТКРЫТ" if stage_two_open else "ЗАКРЫТ 2/4",
 				"ОТКРЫТ" if relay_open else "ЗАКРЫТ 4/4",
+				checkpoint_id,
 			]
 		)
 		exploration_line = (
@@ -248,7 +254,7 @@ func _refresh_text() -> void:
 		aim_line = aim_line.replace("AIM:", "ПРИЦЕЛ:")
 
 	label.text = (
-		"M5.0.5.5 • SYNC %d/4 • ACTIVE HOSTILES %d/4\n%s\n%s • CONTACT: %s\n%s • %s\n%s\n%s"
+		"M5.0.5.6 • SYNC %d/4 • ACTIVE HOSTILES %d/4\n%s\n%s • CONTACT: %s\n%s • %s\n%s\n%s"
 		% [
 			count,
 			active_enemies,

@@ -6,6 +6,15 @@ const RELAY_REQUIRED := 4
 const INTERACTION_DISTANCE := 112.0
 const LOCKED_HINT_DISTANCE := 190.0
 const WORLD_LAYER := 1
+const CHECKPOINT_DISTANCE := 96.0
+
+# Safe standing positions beside each SYNC.
+const CHECKPOINT_POSITIONS := {
+	&"A": Vector2(-3920.0, 199.0),
+	&"B": Vector2(-3920.0, 1036.0),
+	&"C": Vector2(3920.0, 199.0),
+	&"D": Vector2(3920.0, 1036.0),
+}
 
 const COLOR_AVAILABLE := Color(0.37, 0.92, 0.87, 1.0)
 const COLOR_INNER := Color(0.60, 0.42, 1.0, 1.0)
@@ -31,6 +40,9 @@ var initialized := false
 var active_syncs: Dictionary = {}
 var sync_markers: Dictionary = {}
 var sync_prompt_labels: Dictionary = {}
+var checkpoint_nodes: Dictionary = {}
+var active_checkpoint_id: StringName = &""
+var checkpoint_contact_id: StringName = &""
 var central_counter: Label
 var stage_two_gate: StaticBody2D
 var relay_gate: StaticBody2D
@@ -74,6 +86,7 @@ func _physics_process(delta: float) -> void:
 	_set_relay_ladder_enabled(_get_sync_count() >= RELAY_REQUIRED)
 	nearby_sync_id = _find_nearby_sync()
 	_refresh_sync_prompts()
+	_update_checkpoint_contact()
 
 	if nearby_sync_id.is_empty():
 		return
@@ -100,6 +113,7 @@ func _initialize() -> void:
 
 	initialized = true
 	_capture_route_nodes()
+	_build_sync_checkpoints()
 	_build_access_gates()
 	_load_progress()
 	_apply_complete_state()
@@ -144,6 +158,177 @@ func _create_sync_prompt(marker: Node2D, sync_id: StringName) -> Label:
 	label.add_theme_color_override("font_color", COLOR_AVAILABLE)
 	marker.add_child(label)
 	return label
+
+
+func _build_sync_checkpoints() -> void:
+	for sync_id in SYNC_IDS:
+		var position_variant = CHECKPOINT_POSITIONS.get(sync_id)
+		if not (position_variant is Vector2):
+			continue
+
+		var checkpoint := Node2D.new()
+		checkpoint.name = "M5056Checkpoint%s" % String(sync_id)
+		checkpoint.position = position_variant as Vector2
+		checkpoint.z_index = 8
+		blockout.add_child(checkpoint)
+
+		var frame := Line2D.new()
+		frame.name = "Frame"
+		frame.points = PackedVector2Array([
+			Vector2(-18.0, -28.0),
+			Vector2(18.0, -28.0),
+			Vector2(18.0, 18.0),
+			Vector2(-18.0, 18.0),
+			Vector2(-18.0, -28.0),
+		])
+		frame.width = 2.0
+		frame.default_color = COLOR_DIM
+		checkpoint.add_child(frame)
+
+		var core := Polygon2D.new()
+		core.name = "Core"
+		core.polygon = PackedVector2Array([
+			Vector2(0.0, -18.0),
+			Vector2(11.0, -5.0),
+			Vector2(6.0, 10.0),
+			Vector2(-6.0, 10.0),
+			Vector2(-11.0, -5.0),
+		])
+		core.color = COLOR_DIM
+		checkpoint.add_child(core)
+
+		var label := Label.new()
+		label.name = "Label"
+		label.position = Vector2(-90.0, -58.0)
+		label.size = Vector2(180.0, 26.0)
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		label.text = "SAVE %s" % String(sync_id)
+		label.z_index = 12
+		label.add_theme_font_size_override("font_size", 10)
+		label.add_theme_color_override("font_color", COLOR_DIM)
+		checkpoint.add_child(label)
+
+		checkpoint_nodes[sync_id] = checkpoint
+
+
+func _update_checkpoint_contact() -> void:
+	var nearby_checkpoint := _find_nearby_checkpoint()
+	if nearby_checkpoint.is_empty():
+		checkpoint_contact_id = &""
+		return
+	if nearby_checkpoint == checkpoint_contact_id:
+		return
+
+	checkpoint_contact_id = nearby_checkpoint
+	_activate_checkpoint(nearby_checkpoint, true)
+
+
+func _find_nearby_checkpoint() -> StringName:
+	var best_id: StringName = &""
+	var best_distance := INF
+
+	for sync_id in SYNC_IDS:
+		if not active_syncs.has(sync_id):
+			continue
+		var checkpoint := checkpoint_nodes.get(sync_id) as Node2D
+		if checkpoint == null or not is_instance_valid(checkpoint):
+			continue
+		var distance := player.global_position.distance_to(
+			checkpoint.global_position
+		)
+		if distance <= CHECKPOINT_DISTANCE and distance < best_distance:
+			best_distance = distance
+			best_id = sync_id
+
+	return best_id
+
+
+func _activate_checkpoint(
+	sync_id: StringName, show_feedback: bool
+) -> bool:
+	if sync_id not in SYNC_IDS or not active_syncs.has(sync_id):
+		return false
+
+	var previous_checkpoint := active_checkpoint_id
+	active_checkpoint_id = sync_id
+	if not _save_progress():
+		active_checkpoint_id = previous_checkpoint
+		_publish_checkpoint_meta()
+		save_feedback_text = "CHECKPOINT SAVE FAILED"
+		save_feedback_timer = 3.0
+		_apply_complete_state()
+		return false
+
+	_apply_checkpoint_to_player(sync_id)
+	if show_feedback:
+		save_feedback_text = (
+			"CHECKPOINT %s SAVED • HP RESTORED" % String(sync_id)
+		)
+		save_feedback_timer = 2.4
+	_apply_complete_state()
+	return true
+
+
+func _apply_checkpoint_to_player(sync_id: StringName) -> void:
+	var position_variant = CHECKPOINT_POSITIONS.get(sync_id)
+	if not (position_variant is Vector2):
+		return
+
+	var checkpoint_global := blockout.to_global(position_variant as Vector2)
+	player.set("last_floor_position", checkpoint_global)
+	if player.has_method(&"heal"):
+		player.call(&"heal", 99999.0)
+
+
+func _apply_checkpoint_visual(sync_id: StringName) -> void:
+	var checkpoint := checkpoint_nodes.get(sync_id) as Node2D
+	if checkpoint == null or not is_instance_valid(checkpoint):
+		return
+
+	var unlocked := active_syncs.has(sync_id)
+	var selected := active_checkpoint_id == sync_id
+	var color := (
+		COLOR_ACTIVE
+		if selected
+		else (COLOR_AVAILABLE if unlocked else COLOR_DIM)
+	)
+
+	var frame := checkpoint.get_node_or_null("Frame") as Line2D
+	if frame != null:
+		frame.default_color = color
+	var core := checkpoint.get_node_or_null("Core") as Polygon2D
+	if core != null:
+		core.color = color
+	var label := checkpoint.get_node_or_null("Label") as Label
+	if label != null:
+		label.text = (
+			"SAVE %s • ACTIVE" % String(sync_id)
+			if selected
+			else (
+				"SAVE %s" % String(sync_id)
+				if unlocked
+				else "SAVE %s • LOCKED" % String(sync_id)
+			)
+		)
+		label.add_theme_color_override("font_color", color)
+
+
+func _publish_checkpoint_meta() -> void:
+	if level == null:
+		return
+	level.set_meta(&"m5_checkpoint_id", String(active_checkpoint_id))
+	if active_checkpoint_id.is_empty():
+		if level.has_meta(&"m5_checkpoint_global_position"):
+			level.remove_meta(&"m5_checkpoint_global_position")
+		return
+
+	var position_variant = CHECKPOINT_POSITIONS.get(active_checkpoint_id)
+	if position_variant is Vector2:
+		level.set_meta(
+			&"m5_checkpoint_global_position",
+			blockout.to_global(position_variant as Vector2)
+		)
 
 
 func _build_access_gates() -> void:
@@ -256,16 +441,22 @@ func _attempt_activate(sync_id: StringName) -> void:
 	if sync_id in [&"C", &"D"] and _get_sync_count() < STAGE_TWO_REQUIRED:
 		return
 
+	var previous_checkpoint := active_checkpoint_id
 	active_syncs[sync_id] = true
+	active_checkpoint_id = sync_id
 	if not _save_progress():
 		active_syncs.erase(sync_id)
+		active_checkpoint_id = previous_checkpoint
 		save_feedback_text = "SAVE FAILED"
 		save_feedback_timer = 3.0
 		_apply_complete_state()
 		return
 
-	save_feedback_text = "SYNC %s SAVED" % String(sync_id)
-	save_feedback_timer = 2.2
+	_apply_checkpoint_to_player(sync_id)
+	save_feedback_text = (
+		"SYNC %s + CHECKPOINT SAVED • HP RESTORED" % String(sync_id)
+	)
+	save_feedback_timer = 2.6
 	_apply_complete_state()
 
 
@@ -293,6 +484,15 @@ func _load_progress() -> void:
 		if sync_id in SYNC_IDS:
 			active_syncs[sync_id] = true
 
+	var saved_checkpoint := StringName(String(state.get("checkpoint_id", "")))
+	if saved_checkpoint in SYNC_IDS and active_syncs.has(saved_checkpoint):
+		active_checkpoint_id = saved_checkpoint
+	else:
+		active_checkpoint_id = &""
+		for sync_id in SYNC_IDS:
+			if active_syncs.has(sync_id):
+				active_checkpoint_id = sync_id
+
 
 func _save_progress() -> bool:
 	var slot_id := AppState.active_slot_id
@@ -308,8 +508,9 @@ func _save_progress() -> bool:
 			serialized_ids.append(String(sync_id))
 
 	payload[SAVE_KEY] = {
-		"version": 1,
+		"version": 2,
 		"sync_ids": serialized_ids,
+		"checkpoint_id": String(active_checkpoint_id),
 		"sync_count": serialized_ids.size(),
 		"stage_two_open": serialized_ids.size() >= STAGE_TWO_REQUIRED,
 		"relay_chamber_open": serialized_ids.size() >= RELAY_REQUIRED,
@@ -321,6 +522,8 @@ func _save_progress() -> bool:
 func _apply_complete_state() -> void:
 	for sync_id in SYNC_IDS:
 		_apply_sync_visual(sync_id)
+		_apply_checkpoint_visual(sync_id)
+	_publish_checkpoint_meta()
 	_apply_access_state()
 	_refresh_sync_prompts()
 	_publish_hud_state()
@@ -467,6 +670,7 @@ func _publish_hud_state() -> void:
 	level.set_meta(&"m5_stage_two_open", count >= STAGE_TWO_REQUIRED)
 	level.set_meta(&"m5_relay_open", count >= RELAY_REQUIRED)
 	level.set_meta(&"m5_save_feedback", save_feedback_text)
+	level.set_meta(&"m5_checkpoint_id", String(active_checkpoint_id))
 
 
 func _get_sync_count() -> int:

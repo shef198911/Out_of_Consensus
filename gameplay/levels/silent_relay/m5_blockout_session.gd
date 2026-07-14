@@ -11,6 +11,13 @@ const LEGACY_LAYER_META := &"m5044_legacy_collision_layer"
 const LEGACY_MASK_META := &"m5044_legacy_collision_mask"
 const LEGACY_MONITORING_META := &"m5044_legacy_monitoring"
 const LEGACY_MONITORABLE_META := &"m5044_legacy_monitorable"
+const OBJECTIVE_SAVE_KEY := "m5_silent_relay"
+const SAVED_CHECKPOINT_POSITIONS := {
+	&"A": Vector2(-3920.0, 199.0),
+	&"B": Vector2(-3920.0, 1036.0),
+	&"C": Vector2(3920.0, 199.0),
+	&"D": Vector2(3920.0, 1036.0),
+}
 
 var level: Node
 var player: PlayerController
@@ -370,6 +377,30 @@ func _ensure_route_camera_current() -> void:
 		route_camera.make_current()
 
 
+func _resolve_route_spawn_position() -> Vector2:
+	if level != null and level.has_meta(&"m5_checkpoint_global_position"):
+		var meta_position = level.get_meta(&"m5_checkpoint_global_position")
+		if meta_position is Vector2:
+			return meta_position as Vector2
+
+	var slot_id := AppState.active_slot_id
+	if SaveManager.ensure_slot(slot_id):
+		var payload := SaveManager.load_slot(slot_id)
+		var state_variant = payload.get(OBJECTIVE_SAVE_KEY, {})
+		if state_variant is Dictionary:
+			var state := state_variant as Dictionary
+			var checkpoint_id := StringName(
+				String(state.get("checkpoint_id", ""))
+			)
+			var local_position = SAVED_CHECKPOINT_POSITIONS.get(
+				checkpoint_id
+			)
+			if local_position is Vector2:
+				return blockout.to_global(local_position as Vector2)
+
+	return spawn_position
+
+
 func _restore_route_spawn() -> void:
 	if player == null or not is_instance_valid(player):
 		return
@@ -379,9 +410,10 @@ func _restore_route_spawn() -> void:
 	if player.has_method(&"_force_leave_ladder"):
 		player.call(&"_force_leave_ladder")
 
-	player.global_position = spawn_position
+	var resolved_spawn := _resolve_route_spawn_position()
+	player.global_position = resolved_spawn
 	player.velocity = Vector2.ZERO
-	player.last_floor_position = spawn_position
+	player.last_floor_position = resolved_spawn
 
 	if player.has_method(&"reset_motion_state"):
 		player.call(&"reset_motion_state")

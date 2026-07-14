@@ -1,4 +1,5 @@
 extends Node
+# gdlint: disable=max-returns
 
 const LATCH_SCENE := preload("res://gameplay/enemies/latch_01/latch_01.tscn")
 const KITE_SCENE := preload("res://gameplay/enemies/kite/kite.tscn")
@@ -495,6 +496,22 @@ func _get_death_prompt_text() -> String:
 	return "SPACE / A / FIRE: RESPAWN   •   ESC / B: MAIN MENU"
 
 
+func _get_checkpoint_respawn_position() -> Vector2:
+	if level != null and level.has_meta(&"m5_checkpoint_global_position"):
+		var checkpoint_variant = level.get_meta(
+			&"m5_checkpoint_global_position"
+		)
+		if checkpoint_variant is Vector2:
+			return checkpoint_variant as Vector2
+
+	if blockout != null and blockout.has_method(&"get_spawn_position"):
+		var spawn_variant = blockout.call(&"get_spawn_position")
+		if spawn_variant is Vector2:
+			return spawn_variant as Vector2
+
+	return player.global_position
+
+
 func _respawn_from_death() -> void:
 	if player == null or not is_instance_valid(player):
 		return
@@ -517,11 +534,7 @@ func _respawn_from_death() -> void:
 			enemy_2d.call(&"reset_enemy")
 		_set_enemy_runtime_active(enemy_2d, false)
 
-	var spawn_position := player.global_position
-	if blockout != null and blockout.has_method(&"get_spawn_position"):
-		var spawn_variant = blockout.call(&"get_spawn_position")
-		if spawn_variant is Vector2:
-			spawn_position = spawn_variant as Vector2
+	var spawn_position := _get_checkpoint_respawn_position()
 
 	if player.has_method(&"respawn_at"):
 		player.call(&"respawn_at", spawn_position)
