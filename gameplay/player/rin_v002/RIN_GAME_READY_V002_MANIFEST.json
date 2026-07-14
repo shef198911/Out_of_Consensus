@@ -1,0 +1,1052 @@
+{
+  "name": "Rin game-ready unified v002",
+  "created_local": "2026-07-15T00:52:39",
+  "root": "G:\\Out_of_Consensus_Art_Lab\\godot_staging\\rin_game_ready_v002",
+  "integration_entry": "00_unified_96",
+  "animations": [
+    {
+      "id": "animations.aiming.relay9.aim_down_diag",
+      "folder": "animations/aiming/relay9/aim_down_diag",
+      "frame_count": 1,
+      "frame_size": [
+        96,
+        96
+      ],
+      "bottom_range": [
+        91,
+        91
+      ],
+      "center_x_range": [
+        47.5,
+        47.5
+      ]
+    },
+    {
+      "id": "animations.aiming.relay9.aim_forward_0",
+      "folder": "animations/aiming/relay9/aim_forward_0",
+      "frame_count": 1,
+      "frame_size": [
+        96,
+        96
+      ],
+      "bottom_range": [
+        91,
+        91
+      ],
+      "center_x_range": [
+        47.5,
+        47.5
+      ]
+    },
+    {
+      "id": "animations.aiming.relay9.aim_up_30",
+      "folder": "animations/aiming/relay9/aim_up_30",
+      "frame_count": 1,
+      "frame_size": [
+        96,
+        96
+      ],
+      "bottom_range": [
+        91,
+        91
+      ],
+      "center_x_range": [
+        48.0,
+        48.0
+      ]
+    },
+    {
+      "id": "animations.aiming.relay9.aim_up_50",
+      "folder": "animations/aiming/relay9/aim_up_50",
+      "frame_count": 1,
+      "frame_size": [
+        96,
+        96
+      ],
+      "bottom_range": [
+        91,
+        91
+      ],
+      "center_x_range": [
+        48.5,
+        48.5
+      ]
+    },
+    {
+      "id": "animations.aiming.relay9.aim_up_70",
+      "folder": "animations/aiming/relay9/aim_up_70",
+      "frame_count": 1,
+      "frame_size": [
+        96,
+        96
+      ],
+      "bottom_range": [
+        91,
+        91
+      ],
+      "center_x_range": [
+        48.0,
+        48.0
+      ]
+    },
+    {
+      "id": "animations.aiming.relay9.aim_up_90",
+      "folder": "animations/aiming/relay9/aim_up_90",
+      "frame_count": 1,
+      "frame_size": [
+        96,
+        96
+      ],
+      "bottom_range": [
+        91,
+        91
+      ],
+      "center_x_range": [
+        48.5,
+        48.5
+      ]
+    },
+    {
+      "id": "animations.aiming.vektor12.aim_down_diag",
+      "folder": "animations/aiming/vektor12/aim_down_diag",
+      "frame_count": 1,
+      "frame_size": [
+        96,
+        96
+      ],
+      "bottom_range": [
+        91,
+        91
+      ],
+      "center_x_range": [
+        47.5,
+        47.5
+      ]
+    },
+    {
+      "id": "animations.aiming.vektor12.aim_forward_0",
+      "folder": "animations/aiming/vektor12/aim_forward_0",
+      "frame_count": 1,
+      "frame_size": [
+        96,
+        96
+      ],
+      "bottom_range": [
+        91,
+        91
+      ],
+      "center_x_range": [
+        47.5,
+        47.5
+      ]
+    },
+    {
+      "id": "animations.aiming.vektor12.aim_up_30",
+      "folder": "animations/aiming/vektor12/aim_up_30",
+      "frame_count": 1,
+      "frame_size": [
+        96,
+        96
+      ],
+      "bottom_range": [
+        91,
+        91
+      ],
+      "center_x_range": [
+        48.5,
+        48.5
+      ]
+    },
+    {
+      "id": "animations.aiming.vektor12.aim_up_50",
+      "folder": "animations/aiming/vektor12/aim_up_50",
+      "frame_count": 1,
+      "frame_size": [
+        96,
+        96
+      ],
+      "bottom_range": [
+        91,
+        91
+      ],
+      "center_x_range": [
+        48.5,
+        48.5
+      ]
+    },
+    {
+      "id": "animations.aiming.vektor12.aim_up_70",
+      "folder": "animations/aiming/vektor12/aim_up_70",
+      "frame_count": 1,
+      "frame_size": [
+        96,
+        96
+      ],
+      "bottom_range": [
+        91,
+        91
+      ],
+      "center_x_range": [
+        47.5,
+        47.5
+      ]
+    },
+    {
+      "id": "animations.aiming.vektor12.aim_up_90",
+      "folder": "animations/aiming/vektor12/aim_up_90",
+      "frame_count": 1,
+      "frame_size": [
+        96,
+        96
+      ],
+      "bottom_range": [
+        91,
+        91
+      ],
+      "center_x_range": [
+        48.5,
+        48.5
+      ]
+    },
+    {
+      "id": "animations.base.crouch_enter",
+      "folder": "animations/base/crouch_enter",
+      "frame_count": 3,
+      "frame_size": [
+        96,
+        96
+      ],
+      "bottom_range": [
+        91,
+        91
+      ],
+      "center_x_range": [
+        47.5,
+        48.0
+      ]
+    },
+    {
+      "id": "animations.base.crouch_exit",
+      "folder": "animations/base/crouch_exit",
+      "frame_count": 3,
+      "frame_size": [
+        96,
+        96
+      ],
+      "bottom_range": [
+        91,
+        91
+      ],
+      "center_x_range": [
+        47.5,
+        48.0
+      ]
+    },
+    {
+      "id": "animations.base.crouch_idle",
+      "folder": "animations/base/crouch_idle",
+      "frame_count": 6,
+      "frame_size": [
+        96,
+        96
+      ],
+      "bottom_range": [
+        91,
+        91
+      ],
+      "center_x_range": [
+        48.0,
+        48.0
+      ]
+    },
+    {
+      "id": "animations.base.fall_loop",
+      "folder": "animations/base/fall_loop",
+      "frame_count": 4,
+      "frame_size": [
+        96,
+        96
+      ],
+      "bottom_range": [
+        91,
+        91
+      ],
+      "center_x_range": [
+        48.0,
+        48.0
+      ]
+    },
+    {
+      "id": "animations.base.idle",
+      "folder": "animations/base/idle",
+      "frame_count": 6,
+      "frame_size": [
+        96,
+        96
+      ],
+      "bottom_range": [
+        90,
+        91
+      ],
+      "center_x_range": [
+        48.0,
+        48.0
+      ]
+    },
+    {
+      "id": "animations.base.jump_rise",
+      "folder": "animations/base/jump_rise",
+      "frame_count": 3,
+      "frame_size": [
+        96,
+        96
+      ],
+      "bottom_range": [
+        91,
+        91
+      ],
+      "center_x_range": [
+        48.0,
+        48.0
+      ]
+    },
+    {
+      "id": "animations.base.jump_start",
+      "folder": "animations/base/jump_start",
+      "frame_count": 3,
+      "frame_size": [
+        96,
+        96
+      ],
+      "bottom_range": [
+        91,
+        91
+      ],
+      "center_x_range": [
+        47.5,
+        48.0
+      ]
+    },
+    {
+      "id": "animations.base.land",
+      "folder": "animations/base/land",
+      "frame_count": 3,
+      "frame_size": [
+        96,
+        96
+      ],
+      "bottom_range": [
+        91,
+        91
+      ],
+      "center_x_range": [
+        47.5,
+        48.0
+      ]
+    },
+    {
+      "id": "animations.base.run",
+      "folder": "animations/base/run",
+      "frame_count": 8,
+      "frame_size": [
+        96,
+        96
+      ],
+      "bottom_range": [
+        91,
+        91
+      ],
+      "center_x_range": [
+        48.0,
+        48.0
+      ]
+    },
+    {
+      "id": "animations.combat.body.death",
+      "folder": "animations/combat/body/death",
+      "frame_count": 4,
+      "frame_size": [
+        96,
+        96
+      ],
+      "bottom_range": [
+        91,
+        91
+      ],
+      "center_x_range": [
+        48.0,
+        48.0
+      ]
+    },
+    {
+      "id": "animations.combat.body.death_idle",
+      "folder": "animations/combat/body/death_idle",
+      "frame_count": 1,
+      "frame_size": [
+        96,
+        96
+      ],
+      "bottom_range": [
+        91,
+        91
+      ],
+      "center_x_range": [
+        48.0,
+        48.0
+      ]
+    },
+    {
+      "id": "animations.combat.body.hurt_heavy",
+      "folder": "animations/combat/body/hurt_heavy",
+      "frame_count": 1,
+      "frame_size": [
+        96,
+        96
+      ],
+      "bottom_range": [
+        91,
+        91
+      ],
+      "center_x_range": [
+        48.5,
+        48.5
+      ]
+    },
+    {
+      "id": "animations.combat.body.hurt_light",
+      "folder": "animations/combat/body/hurt_light",
+      "frame_count": 1,
+      "frame_size": [
+        96,
+        96
+      ],
+      "bottom_range": [
+        91,
+        91
+      ],
+      "center_x_range": [
+        48.5,
+        48.5
+      ]
+    },
+    {
+      "id": "animations.combat.body.knockback",
+      "folder": "animations/combat/body/knockback",
+      "frame_count": 3,
+      "frame_size": [
+        96,
+        96
+      ],
+      "bottom_range": [
+        91,
+        91
+      ],
+      "center_x_range": [
+        47.5,
+        48.5
+      ]
+    },
+    {
+      "id": "animations.combat.relay9.reload",
+      "folder": "animations/combat/relay9/reload",
+      "frame_count": 6,
+      "frame_size": [
+        96,
+        96
+      ],
+      "bottom_range": [
+        91,
+        91
+      ],
+      "center_x_range": [
+        47.5,
+        48.5
+      ]
+    },
+    {
+      "id": "animations.combat.relay9.shoot_down_diag",
+      "folder": "animations/combat/relay9/shoot_down_diag",
+      "frame_count": 2,
+      "frame_size": [
+        96,
+        96
+      ],
+      "bottom_range": [
+        90,
+        91
+      ],
+      "center_x_range": [
+        45.5,
+        47.5
+      ]
+    },
+    {
+      "id": "animations.combat.relay9.shoot_forward_0",
+      "folder": "animations/combat/relay9/shoot_forward_0",
+      "frame_count": 2,
+      "frame_size": [
+        96,
+        96
+      ],
+      "bottom_range": [
+        91,
+        91
+      ],
+      "center_x_range": [
+        45.5,
+        47.5
+      ]
+    },
+    {
+      "id": "animations.combat.relay9.shoot_up_30",
+      "folder": "animations/combat/relay9/shoot_up_30",
+      "frame_count": 2,
+      "frame_size": [
+        96,
+        96
+      ],
+      "bottom_range": [
+        91,
+        91
+      ],
+      "center_x_range": [
+        46.0,
+        48.0
+      ]
+    },
+    {
+      "id": "animations.combat.relay9.shoot_up_50",
+      "folder": "animations/combat/relay9/shoot_up_50",
+      "frame_count": 2,
+      "frame_size": [
+        96,
+        96
+      ],
+      "bottom_range": [
+        91,
+        92
+      ],
+      "center_x_range": [
+        47.5,
+        48.5
+      ]
+    },
+    {
+      "id": "animations.combat.relay9.shoot_up_70",
+      "folder": "animations/combat/relay9/shoot_up_70",
+      "frame_count": 2,
+      "frame_size": [
+        96,
+        96
+      ],
+      "bottom_range": [
+        91,
+        92
+      ],
+      "center_x_range": [
+        47.0,
+        48.0
+      ]
+    },
+    {
+      "id": "animations.combat.relay9.shoot_up_90",
+      "folder": "animations/combat/relay9/shoot_up_90",
+      "frame_count": 2,
+      "frame_size": [
+        96,
+        96
+      ],
+      "bottom_range": [
+        91,
+        92
+      ],
+      "center_x_range": [
+        48.5,
+        48.5
+      ]
+    },
+    {
+      "id": "animations.combat.vektor12.reload",
+      "folder": "animations/combat/vektor12/reload",
+      "frame_count": 6,
+      "frame_size": [
+        96,
+        96
+      ],
+      "bottom_range": [
+        91,
+        91
+      ],
+      "center_x_range": [
+        47.5,
+        48.5
+      ]
+    },
+    {
+      "id": "animations.combat.vektor12.shoot_down_diag",
+      "folder": "animations/combat/vektor12/shoot_down_diag",
+      "frame_count": 2,
+      "frame_size": [
+        96,
+        96
+      ],
+      "bottom_range": [
+        90,
+        91
+      ],
+      "center_x_range": [
+        45.5,
+        47.5
+      ]
+    },
+    {
+      "id": "animations.combat.vektor12.shoot_forward_0",
+      "folder": "animations/combat/vektor12/shoot_forward_0",
+      "frame_count": 2,
+      "frame_size": [
+        96,
+        96
+      ],
+      "bottom_range": [
+        91,
+        91
+      ],
+      "center_x_range": [
+        45.5,
+        47.5
+      ]
+    },
+    {
+      "id": "animations.combat.vektor12.shoot_up_30",
+      "folder": "animations/combat/vektor12/shoot_up_30",
+      "frame_count": 2,
+      "frame_size": [
+        96,
+        96
+      ],
+      "bottom_range": [
+        91,
+        91
+      ],
+      "center_x_range": [
+        46.5,
+        48.5
+      ]
+    },
+    {
+      "id": "animations.combat.vektor12.shoot_up_50",
+      "folder": "animations/combat/vektor12/shoot_up_50",
+      "frame_count": 2,
+      "frame_size": [
+        96,
+        96
+      ],
+      "bottom_range": [
+        91,
+        92
+      ],
+      "center_x_range": [
+        47.5,
+        48.5
+      ]
+    },
+    {
+      "id": "animations.combat.vektor12.shoot_up_70",
+      "folder": "animations/combat/vektor12/shoot_up_70",
+      "frame_count": 2,
+      "frame_size": [
+        96,
+        96
+      ],
+      "bottom_range": [
+        91,
+        92
+      ],
+      "center_x_range": [
+        46.5,
+        47.5
+      ]
+    },
+    {
+      "id": "animations.combat.vektor12.shoot_up_90",
+      "folder": "animations/combat/vektor12/shoot_up_90",
+      "frame_count": 2,
+      "frame_size": [
+        96,
+        96
+      ],
+      "bottom_range": [
+        91,
+        92
+      ],
+      "center_x_range": [
+        48.5,
+        48.5
+      ]
+    },
+    {
+      "id": "animations.traversal.ladder_back_idle",
+      "folder": "animations/traversal/ladder_back_idle",
+      "frame_count": 1,
+      "frame_size": [
+        96,
+        96
+      ],
+      "bottom_range": [
+        91,
+        91
+      ],
+      "center_x_range": [
+        48.0,
+        48.0
+      ]
+    },
+    {
+      "id": "animations.traversal.ladder_center_enter",
+      "folder": "animations/traversal/ladder_center_enter",
+      "frame_count": 2,
+      "frame_size": [
+        96,
+        96
+      ],
+      "bottom_range": [
+        91,
+        91
+      ],
+      "center_x_range": [
+        48.0,
+        48.5
+      ]
+    },
+    {
+      "id": "animations.traversal.ladder_center_exit_bottom",
+      "folder": "animations/traversal/ladder_center_exit_bottom",
+      "frame_count": 2,
+      "frame_size": [
+        96,
+        96
+      ],
+      "bottom_range": [
+        91,
+        91
+      ],
+      "center_x_range": [
+        48.0,
+        48.5
+      ]
+    },
+    {
+      "id": "animations.traversal.ladder_climb_down",
+      "folder": "animations/traversal/ladder_climb_down",
+      "frame_count": 5,
+      "frame_size": [
+        96,
+        96
+      ],
+      "bottom_range": [
+        91,
+        91
+      ],
+      "center_x_range": [
+        48.0,
+        48.5
+      ]
+    },
+    {
+      "id": "animations.traversal.ladder_climb_down_back",
+      "folder": "animations/traversal/ladder_climb_down_back",
+      "frame_count": 4,
+      "frame_size": [
+        96,
+        96
+      ],
+      "bottom_range": [
+        91,
+        91
+      ],
+      "center_x_range": [
+        47.5,
+        48.0
+      ]
+    },
+    {
+      "id": "animations.traversal.ladder_climb_up",
+      "folder": "animations/traversal/ladder_climb_up",
+      "frame_count": 4,
+      "frame_size": [
+        96,
+        96
+      ],
+      "bottom_range": [
+        91,
+        91
+      ],
+      "center_x_range": [
+        47.5,
+        48.5
+      ]
+    },
+    {
+      "id": "animations.traversal.ladder_climb_up_back",
+      "folder": "animations/traversal/ladder_climb_up_back",
+      "frame_count": 4,
+      "frame_size": [
+        96,
+        96
+      ],
+      "bottom_range": [
+        91,
+        91
+      ],
+      "center_x_range": [
+        48.0,
+        48.5
+      ]
+    },
+    {
+      "id": "animations.traversal.ladder_enter",
+      "folder": "animations/traversal/ladder_enter",
+      "frame_count": 2,
+      "frame_size": [
+        96,
+        96
+      ],
+      "bottom_range": [
+        91,
+        91
+      ],
+      "center_x_range": [
+        47.5,
+        48.0
+      ]
+    },
+    {
+      "id": "animations.traversal.ladder_exit_top",
+      "folder": "animations/traversal/ladder_exit_top",
+      "frame_count": 3,
+      "frame_size": [
+        96,
+        96
+      ],
+      "bottom_range": [
+        91,
+        91
+      ],
+      "center_x_range": [
+        47.5,
+        48.5
+      ]
+    },
+    {
+      "id": "animations.traversal.ladder_finish_climb_back",
+      "folder": "animations/traversal/ladder_finish_climb_back",
+      "frame_count": 2,
+      "frame_size": [
+        96,
+        96
+      ],
+      "bottom_range": [
+        91,
+        91
+      ],
+      "center_x_range": [
+        48.0,
+        48.5
+      ]
+    },
+    {
+      "id": "animations.traversal.ladder_finish_climb_side",
+      "folder": "animations/traversal/ladder_finish_climb_side",
+      "frame_count": 3,
+      "frame_size": [
+        96,
+        96
+      ],
+      "bottom_range": [
+        91,
+        91
+      ],
+      "center_x_range": [
+        47.5,
+        48.5
+      ]
+    },
+    {
+      "id": "animations.traversal.ladder_start_climb_back",
+      "folder": "animations/traversal/ladder_start_climb_back",
+      "frame_count": 2,
+      "frame_size": [
+        96,
+        96
+      ],
+      "bottom_range": [
+        91,
+        91
+      ],
+      "center_x_range": [
+        48.0,
+        48.5
+      ]
+    },
+    {
+      "id": "animations.traversal.ladder_start_climb_side",
+      "folder": "animations/traversal/ladder_start_climb_side",
+      "frame_count": 2,
+      "frame_size": [
+        96,
+        96
+      ],
+      "bottom_range": [
+        91,
+        91
+      ],
+      "center_x_range": [
+        47.5,
+        48.0
+      ]
+    },
+    {
+      "id": "animations.traversal.ledge_climb_up",
+      "folder": "animations/traversal/ledge_climb_up",
+      "frame_count": 5,
+      "frame_size": [
+        96,
+        96
+      ],
+      "bottom_range": [
+        91,
+        91
+      ],
+      "center_x_range": [
+        47.5,
+        48.0
+      ]
+    },
+    {
+      "id": "animations.traversal.ledge_drop",
+      "folder": "animations/traversal/ledge_drop",
+      "frame_count": 4,
+      "frame_size": [
+        96,
+        96
+      ],
+      "bottom_range": [
+        91,
+        91
+      ],
+      "center_x_range": [
+        47.0,
+        48.0
+      ]
+    },
+    {
+      "id": "animations.traversal.ledge_grab",
+      "folder": "animations/traversal/ledge_grab",
+      "frame_count": 5,
+      "frame_size": [
+        96,
+        96
+      ],
+      "bottom_range": [
+        91,
+        91
+      ],
+      "center_x_range": [
+        47.5,
+        48.5
+      ]
+    },
+    {
+      "id": "animations.traversal.ledge_hang_idle",
+      "folder": "animations/traversal/ledge_hang_idle",
+      "frame_count": 1,
+      "frame_size": [
+        96,
+        96
+      ],
+      "bottom_range": [
+        91,
+        91
+      ],
+      "center_x_range": [
+        48.0,
+        48.0
+      ]
+    },
+    {
+      "id": "animations.weapon_transitions.draw_relay9_from_thigh",
+      "folder": "animations/weapon_transitions/draw_relay9_from_thigh",
+      "frame_count": 5,
+      "frame_size": [
+        96,
+        96
+      ],
+      "bottom_range": [
+        91,
+        91
+      ],
+      "center_x_range": [
+        47.5,
+        48.0
+      ]
+    },
+    {
+      "id": "animations.weapon_transitions.draw_vektor_from_back",
+      "folder": "animations/weapon_transitions/draw_vektor_from_back",
+      "frame_count": 5,
+      "frame_size": [
+        96,
+        96
+      ],
+      "bottom_range": [
+        91,
+        91
+      ],
+      "center_x_range": [
+        47.5,
+        48.5
+      ]
+    },
+    {
+      "id": "animations.weapon_transitions.holster_relay9_to_thigh",
+      "folder": "animations/weapon_transitions/holster_relay9_to_thigh",
+      "frame_count": 5,
+      "frame_size": [
+        96,
+        96
+      ],
+      "bottom_range": [
+        91,
+        91
+      ],
+      "center_x_range": [
+        47.5,
+        48.5
+      ]
+    },
+    {
+      "id": "animations.weapon_transitions.holster_vektor_to_back",
+      "folder": "animations/weapon_transitions/holster_vektor_to_back",
+      "frame_count": 5,
+      "frame_size": [
+        96,
+        96
+      ],
+      "bottom_range": [
+        91,
+        91
+      ],
+      "center_x_range": [
+        47.5,
+        48.5
+      ]
+    }
+  ],
+  "weapon_socket_points": "00_unified_96/weapon_socket_points.json",
+  "qa": {
+    "animation_count": 61,
+    "frame_count": 168,
+    "problem_count": 0,
+    "problems": []
+  }
+}

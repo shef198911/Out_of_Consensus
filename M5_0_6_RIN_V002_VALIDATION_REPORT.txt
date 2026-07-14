@@ -1,0 +1,18 @@
+M5.0.6 + Rin v002 - static package validation
+Generated UTC: 2026-07-14T22:47:50.034663+00:00
+
+PNG files: 251
+Character animation PNG: 168
+Character animation folders registered: 61/61
+JSON files parsed: 3
+GDScript parser/formatter: PASS
+GDScript linter: PASS
+Temporary player visual reference removed: PASS
+
+RESULT: PASS
+- All 61 character animation folders are registered.
+- All PNG files decode successfully.
+- All 168 character frames are 96x96.
+- All JSON manifests parse successfully.
+- Run, ladder, ledge, hurt, weapon transition and first-enemy Vektor markers are present.
+- This is a static/package validation. Final runtime confirmation must be done in Godot.

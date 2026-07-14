@@ -1,0 +1,234 @@
+{
+  "vektor12": {
+    "forward_0": {
+      "grip": [
+        40,
+        73
+      ],
+      "muzzle": [
+        68,
+        73
+      ],
+      "shell_eject": [
+        53,
+        77
+      ],
+      "frame_size": [
+        96,
+        96
+      ],
+      "direction_degrees": 0
+    },
+    "up_30": {
+      "grip": [
+        38,
+        28
+      ],
+      "muzzle": [
+        62,
+        14
+      ],
+      "shell_eject": [
+        51,
+        25
+      ],
+      "frame_size": [
+        96,
+        96
+      ],
+      "direction_degrees": 30
+    },
+    "up_50": {
+      "grip": [
+        44,
+        39
+      ],
+      "muzzle": [
+        62,
+        18
+      ],
+      "shell_eject": [
+        55,
+        32
+      ],
+      "frame_size": [
+        96,
+        96
+      ],
+      "direction_degrees": 50
+    },
+    "up_70": {
+      "grip": [
+        32,
+        37
+      ],
+      "muzzle": [
+        42,
+        11
+      ],
+      "shell_eject": [
+        41,
+        26
+      ],
+      "frame_size": [
+        96,
+        96
+      ],
+      "direction_degrees": 70
+    },
+    "up_90": {
+      "grip": [
+        44,
+        39
+      ],
+      "muzzle": [
+        44,
+        11
+      ],
+      "shell_eject": [
+        48,
+        26
+      ],
+      "frame_size": [
+        96,
+        96
+      ],
+      "direction_degrees": 90
+    },
+    "down_diag": {
+      "grip": [
+        45,
+        73
+      ],
+      "muzzle": [
+        68,
+        89
+      ],
+      "shell_eject": [
+        53,
+        84
+      ],
+      "frame_size": [
+        96,
+        96
+      ],
+      "direction_degrees": -35
+    }
+  },
+  "relay9": {
+    "forward_0": {
+      "grip": [
+        50,
+        76
+      ],
+      "muzzle": [
+        68,
+        76
+      ],
+      "shell_eject": [
+        58,
+        80
+      ],
+      "frame_size": [
+        96,
+        96
+      ],
+      "direction_degrees": 0
+    },
+    "up_30": {
+      "grip": [
+        41,
+        22
+      ],
+      "muzzle": [
+        57,
+        13
+      ],
+      "shell_eject": [
+        50,
+        21
+      ],
+      "frame_size": [
+        96,
+        96
+      ],
+      "direction_degrees": 30
+    },
+    "up_50": {
+      "grip": [
+        44,
+        29
+      ],
+      "muzzle": [
+        56,
+        15
+      ],
+      "shell_eject": [
+        53,
+        25
+      ],
+      "frame_size": [
+        96,
+        96
+      ],
+      "direction_degrees": 50
+    },
+    "up_70": {
+      "grip": [
+        33,
+        28
+      ],
+      "muzzle": [
+        39,
+        11
+      ],
+      "shell_eject": [
+        39,
+        22
+      ],
+      "frame_size": [
+        96,
+        96
+      ],
+      "direction_degrees": 70
+    },
+    "up_90": {
+      "grip": [
+        44,
+        29
+      ],
+      "muzzle": [
+        44,
+        11
+      ],
+      "shell_eject": [
+        48,
+        21
+      ],
+      "frame_size": [
+        96,
+        96
+      ],
+      "direction_degrees": 90
+    },
+    "down_diag": {
+      "grip": [
+        51,
+        79
+      ],
+      "muzzle": [
+        66,
+        89
+      ],
+      "shell_eject": [
+        56,
+        87
+      ],
+      "frame_size": [
+        96,
+        96
+      ],
+      "direction_degrees": -35
+    }
+  }
+}

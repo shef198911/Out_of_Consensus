@@ -5,6 +5,7 @@ const M5_ENEMY_FLOW_PATH := "res://gameplay/levels/silent_relay/m5_enemy_flow.gd
 const M5_RELOAD_INDICATOR_PATH := "res://gameplay/levels/silent_relay/m5_reload_indicator.gd"
 const M5_EXPLORATION_FLOW_PATH := "res://gameplay/levels/silent_relay/m5_exploration_flow.gd"
 const M5_LADDER_FACING_FIX_PATH := "res://gameplay/levels/silent_relay/m5_ladder_facing_fix.gd"
+const M5_REGRESSION_FLOW_PATH := "res://gameplay/levels/silent_relay/m5_regression_flow.gd"
 
 var panel: PanelContainer
 var label: Label
@@ -16,10 +17,10 @@ func _ready() -> void:
 	level = get_parent()
 
 	panel = PanelContainer.new()
-	panel.name = "M505HudPanel"
+	panel.name = "M506HudPanel"
 	panel.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	panel.position = Vector2(20.0, 72.0)
-	panel.size = Vector2(790.0, 176.0)
+	panel.size = Vector2(820.0, 226.0)
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 	var style := StyleBoxFlat.new()
@@ -37,10 +38,10 @@ func _ready() -> void:
 	add_child(panel)
 
 	label = Label.new()
-	label.name = "M505StatusLabel"
+	label.name = "M506StatusLabel"
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	label.add_theme_font_size_override("font_size", 10)
+	label.add_theme_font_size_override("font_size", 9)
 	label.add_theme_color_override("font_color", Color(0.75, 0.94, 1.0, 1.0))
 	panel.add_child(label)
 
@@ -65,13 +66,14 @@ func _install_runtime_flows() -> void:
 	var player := level.get_node_or_null("Player") as Node2D
 	var blockout := level.get_node_or_null("M502FullBlockout") as Node2D
 	if player == null or blockout == null:
-		push_error("M5.0.5 could not find Player or M502FullBlockout")
+		push_error("M5.0.6 could not find Player or M502FullBlockout")
 		return
 
 	_install_flow("M503ObjectiveFlow", M5_OBJECTIVE_FLOW_PATH, player, blockout)
 	_install_flow("M504EnemyFlow", M5_ENEMY_FLOW_PATH, player, blockout)
 	_install_flow("M505ExplorationFlow", M5_EXPLORATION_FLOW_PATH, player, blockout)
 	_install_flow("M505LadderFacingFix", M5_LADDER_FACING_FIX_PATH, player, blockout)
+	_install_flow("M506RegressionFlow", M5_REGRESSION_FLOW_PATH, player, blockout)
 	_install_reload_indicator(player)
 
 
@@ -112,7 +114,6 @@ func _install_reload_indicator(player: Node2D) -> void:
 	if not (indicator is Node2D):
 		push_error("M5 reload indicator is not a Node2D")
 		return
-
 	player.add_child(indicator)
 	if player.has_method(&"get_weapon_controller"):
 		var weapon = player.call(&"get_weapon_controller")
@@ -148,6 +149,28 @@ func _refresh_text() -> void:
 	var sector_solved := false
 	var explore_feedback := ""
 
+	var run_time := "00:00"
+	var clean_start := false
+	var run_complete := false
+	var time_ok := false
+	var shortcut_time := "--:--"
+	var shortcut_ok := false
+	var keyboard_seen := false
+	var gamepad_seen := false
+	var relay9_seen := false
+	var vektor12_seen := false
+	var latch_seen := false
+	var kite_seen := false
+	var pin_seen := false
+	var echo_count := 0
+	var death_seen := false
+	var respawn_seen := false
+	var continue_seen := false
+	var f9_seen := false
+	var offline_ok := false
+	var errors_ok := false
+	var regression_feedback := ""
+
 	if level != null:
 		count = int(level.get_meta(&"m5_sync_count", 0))
 		stage_two_open = bool(level.get_meta(&"m5_stage_two_open", false))
@@ -168,6 +191,28 @@ func _refresh_text() -> void:
 		power_solved = bool(level.get_meta(&"m5_power_solved", false))
 		sector_solved = bool(level.get_meta(&"m5_sector_solved", false))
 		explore_feedback = String(level.get_meta(&"m5_explore_feedback", ""))
+
+		run_time = String(level.get_meta(&"m5_regression_time", "00:00"))
+		clean_start = bool(level.get_meta(&"m5_regression_clean_start", false))
+		run_complete = bool(level.get_meta(&"m5_regression_run_complete", false))
+		time_ok = bool(level.get_meta(&"m5_regression_time_ok", false))
+		shortcut_time = String(level.get_meta(&"m5_regression_shortcut", "--:--"))
+		shortcut_ok = bool(level.get_meta(&"m5_regression_shortcut_ok", false))
+		keyboard_seen = bool(level.get_meta(&"m5_regression_keyboard", false))
+		gamepad_seen = bool(level.get_meta(&"m5_regression_gamepad", false))
+		relay9_seen = bool(level.get_meta(&"m5_regression_relay9", false))
+		vektor12_seen = bool(level.get_meta(&"m5_regression_vektor12", false))
+		latch_seen = bool(level.get_meta(&"m5_regression_latch", false))
+		kite_seen = bool(level.get_meta(&"m5_regression_kite", false))
+		pin_seen = bool(level.get_meta(&"m5_regression_pin", false))
+		echo_count = int(level.get_meta(&"m5_regression_echo_count", 0))
+		death_seen = bool(level.get_meta(&"m5_regression_death", false))
+		respawn_seen = bool(level.get_meta(&"m5_regression_respawn", false))
+		continue_seen = bool(level.get_meta(&"m5_regression_continue", false))
+		f9_seen = bool(level.get_meta(&"m5_regression_f9", false))
+		offline_ok = bool(level.get_meta(&"m5_regression_offline", false))
+		errors_ok = bool(level.get_meta(&"m5_regression_errors", false))
+		regression_feedback = String(level.get_meta(&"m5_regression_feedback", ""))
 
 		var player := level.get_node_or_null("Player")
 		if player != null and player.has_method(&"get_weapon_controller"):
@@ -219,6 +264,39 @@ func _refresh_text() -> void:
 			"OK" if sector_solved else "--",
 		]
 	)
+	var run_status := (
+		"PASS"
+		if time_ok
+		else ("DONE" if run_complete else ("CLEAN" if clean_start else "DIRTY START"))
+	)
+	var regression_line_1 := (
+		"M5.0.6 + RIN v002 • RUN %s [%s] TARGET 18-24 • SHORTCUT %s [%s] TARGET 01:00-01:30"
+		% [run_time, run_status, shortcut_time, "PASS" if shortcut_ok else "--"]
+	)
+	var regression_line_2 := (
+		"INPUT K/M %s PAD %s • WEAPONS R9 %s V12 %s • AI L %s K %s P %s • ECHO %d/3"
+		% [
+			_mark(keyboard_seen),
+			_mark(gamepad_seen),
+			_mark(relay9_seen),
+			_mark(vektor12_seen),
+			_mark(latch_seen),
+			_mark(kite_seen),
+			_mark(pin_seen),
+			echo_count,
+		]
+	)
+	var regression_line_3 := (
+		"DEATH %s RESPAWN %s CONTINUE %s F9 %s OFFLINE FINISH %s ERRORS %s • F6 RESET F7 ECHO F8 ERRORS"
+		% [
+			_mark(death_seen),
+			_mark(respawn_seen),
+			_mark(continue_seen),
+			_mark(f9_seen),
+			_mark(offline_ok),
+			_mark(errors_ok),
+		]
+	)
 	var control_line := "F/Y: ACTION • M/VIEW: MAP • LEFT/RIGHT: TURN ON LADDER"
 
 	if LocalizationManager.get_language() == &"ru":
@@ -248,14 +326,51 @@ func _refresh_text() -> void:
 				"OK" if sector_solved else "--",
 			]
 		)
+		run_status = (
+			"PASS"
+			if time_ok
+			else ("ГОТОВО" if run_complete else ("ЧИСТЫЙ" if clean_start else "НЕ НОВАЯ ИГРА"))
+		)
+		regression_line_1 = (
+			"M5.0.6 + RIN v002 • ПРОХОЖДЕНИЕ %s [%s] ЦЕЛЬ 18-24 • SHORTCUT %s [%s] ЦЕЛЬ 01:00-01:30"
+			% [run_time, run_status, shortcut_time, "PASS" if shortcut_ok else "--"]
+		)
+		regression_line_2 = (
+			"УПРАВЛЕНИЕ КЛ/М %s ГЕЙМПАД %s • ОРУЖИЕ R9 %s V12 %s • AI L %s K %s P %s • ECHO %d/3"
+			% [
+				_mark(keyboard_seen),
+				_mark(gamepad_seen),
+				_mark(relay9_seen),
+				_mark(vektor12_seen),
+				_mark(latch_seen),
+				_mark(kite_seen),
+				_mark(pin_seen),
+				echo_count,
+			]
+		)
+		regression_line_3 = (
+			"СМЕРТЬ %s ВОЗРОЖДЕНИЕ %s CONTINUE %s F9 %s "
+			+ (
+				"ОФЛАЙН-ФИНИШ %s ОШИБКИ %s • F6 СБРОС F7 ECHO F8 ОШИБКИ"
+				% [
+					_mark(death_seen),
+					_mark(respawn_seen),
+					_mark(continue_seen),
+					_mark(f9_seen),
+					_mark(offline_ok),
+					_mark(errors_ok),
+				]
+			)
+		)
 		control_line = "F/Y: ДЕЙСТВИЕ • M/VIEW: КАРТА • ВЛЕВО/ВПРАВО: ПОВОРОТ НА ЛЕСТНИЦЕ"
 		weapon_line = weapon_line.replace("WEAPON:", "ОРУЖИЕ:")
 		weapon_line = weapon_line.replace("RELOAD", "ПЕРЕЗАРЯДКА")
 		aim_line = aim_line.replace("AIM:", "ПРИЦЕЛ:")
 
 	label.text = (
-		"M5.0.5.6 • SYNC %d/4 • ACTIVE HOSTILES %d/4\n%s\n%s • CONTACT: %s\n%s • %s\n%s\n%s"
+		"%s\nSYNC %d/4 • ACTIVE HOSTILES %d/4\n%s\n%s • CONTACT: %s\n%s • %s\n%s\n%s\n%s\n%s"
 		% [
+			regression_line_1,
 			count,
 			active_enemies,
 			objective,
@@ -264,6 +379,8 @@ func _refresh_text() -> void:
 			weapon_line,
 			aim_line,
 			exploration_line,
+			regression_line_2,
+			regression_line_3,
 			control_line,
 		]
 	)
@@ -275,5 +392,11 @@ func _refresh_text() -> void:
 		feedback_parts.append(enemy_feedback)
 	if not explore_feedback.is_empty():
 		feedback_parts.append(explore_feedback)
+	if not regression_feedback.is_empty():
+		feedback_parts.append(regression_feedback)
 	if not feedback_parts.is_empty():
 		label.text += "\n%s" % " • ".join(feedback_parts)
+
+
+func _mark(value: bool) -> String:
+	return "OK" if value else "--"
