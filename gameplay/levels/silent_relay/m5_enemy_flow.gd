@@ -72,8 +72,9 @@ func _physics_process(delta: float) -> void:
 
 	var desired_index := _find_nearest_encounter()
 	if desired_index >= 0 and desired_index != active_encounter_index:
-		if active_encounter_index < 0 or _should_switch_to(desired_index):
-			_set_active_encounter(desired_index)
+		# Route sections are non-overlapping. Switch as soon as Rin enters the
+		# approach section so enemies are already visible before the next platform.
+		_set_active_encounter(desired_index)
 
 	_publish_hud_state()
 
@@ -289,8 +290,18 @@ func _register_enemy(encounter_index: int, enemy: Node2D) -> void:
 
 
 func _find_nearest_encounter() -> int:
-	if player == null or encounters.is_empty():
+	if player == null or encounters.is_empty() or blockout == null:
 		return -1
+
+	# The old nearest-center selection activated branch enemies too late.
+	# Use the actual route layout instead: entering a ladder or the first
+	# approach platform activates the whole contact before enemies enter view.
+	var local_position := blockout.to_local(player.global_position)
+	var route_index := _find_route_encounter(local_position)
+	if route_index >= 0:
+		return route_index
+
+	# Defensive fallback for positions outside the authored greybox.
 	var best_index := -1
 	var best_distance := INF
 	for index in encounters.size():
@@ -300,6 +311,33 @@ func _find_nearest_encounter() -> int:
 			best_distance = distance
 			best_index = index
 	return best_index
+
+
+func _find_route_encounter(local_position: Vector2) -> int:
+	# Relay Chamber starts before Rin reaches the chamber floor, so its LATCH is
+	# already present while descending the central ladder.
+	if local_position.y >= 1120.0 and absf(local_position.x) < 950.0:
+		return 7
+
+	# Left side: Antenna above, Landing Pad in the middle, Drain below.
+	# The horizontal threshold includes the approach ladders and first platforms.
+	if local_position.x <= -950.0:
+		if local_position.y <= 380.0:
+			return 2
+		if local_position.y >= 850.0:
+			return 3
+		return 0
+
+	# Right side: Power above, Shortcut in the middle, Signal below.
+	if local_position.x >= 950.0:
+		if local_position.y <= 380.0:
+			return 4
+		if local_position.y >= 850.0:
+			return 5
+		return 6
+
+	# Everything inside the two towers belongs to Central Lock.
+	return 1
 
 
 func _should_switch_to(desired_index: int) -> bool:
