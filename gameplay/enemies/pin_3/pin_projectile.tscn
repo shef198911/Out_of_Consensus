@@ -1,0 +1,16 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://gameplay/enemies/pin_3/pin_projectile.gd" id="1_projectile"]
+
+[node name="PinProjectile" type="Node2D"]
+z_index = 6
+script = ExtResource("1_projectile")
+
+[node name="Tail" type="Line2D" parent="."]
+points = PackedVector2Array(-16, 0, 0, 0)
+width = 3.0
+default_color = Color(1, 0.42, 0.18, 0.78)
+
+[node name="Core" type="Polygon2D" parent="."]
+polygon = PackedVector2Array(-6, -4, 7, 0, -6, 4)
+color = Color(1, 0.86, 0.28, 1)

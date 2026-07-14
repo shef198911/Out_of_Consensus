@@ -1,0 +1,105 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://gameplay/enemies/pin_3/pin_3.gd" id="1_pin"]
+[ext_resource type="Script" path="res://gameplay/combat/health_component.gd" id="2_health"]
+[ext_resource type="Script" path="res://gameplay/combat/hurtbox_component.gd" id="3_hurtbox"]
+
+[sub_resource type="RectangleShape2D" id="BodyShape"]
+size = Vector2(36, 54)
+
+[sub_resource type="RectangleShape2D" id="HurtboxShape"]
+size = Vector2(46, 58)
+
+[sub_resource type="StyleBoxFlat" id="HealthPanel"]
+bg_color = Color(0.025, 0.03, 0.05, 0.84)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(1, 0.52, 0.18, 0.82)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[node name="Pin3" type="CharacterBody2D"]
+collision_layer = 4
+collision_mask = 1
+floor_snap_length = 5.0
+script = ExtResource("1_pin")
+
+[node name="VisualRoot" type="Node2D" parent="."]
+unique_name_in_owner = true
+
+[node name="LeftFoot" type="Polygon2D" parent="VisualRoot"]
+polygon = PackedVector2Array(-17, 11, -3, 11, -5, 27, -20, 27)
+color = Color(0.18, 0.21, 0.30, 1)
+
+[node name="RightFoot" type="Polygon2D" parent="VisualRoot"]
+polygon = PackedVector2Array(3, 11, 17, 11, 20, 27, 5, 27)
+color = Color(0.18, 0.21, 0.30, 1)
+
+[node name="BodyVisual" type="Polygon2D" parent="VisualRoot"]
+unique_name_in_owner = true
+polygon = PackedVector2Array(-20, -24, 17, -24, 25, -12, 20, 14, 11, 20, -12, 20, -23, 10, -25, -12)
+color = Color(0.24, 0.28, 0.40, 1)
+
+[node name="Barrel" type="Polygon2D" parent="VisualRoot"]
+polygon = PackedVector2Array(12, -10, 38, -7, 38, 1, 12, 4)
+color = Color(0.35, 0.38, 0.50, 1)
+
+[node name="CoreVisual" type="Polygon2D" parent="VisualRoot"]
+unique_name_in_owner = true
+polygon = PackedVector2Array(-12, -17, 12, -17, 17, -10, 11, -3, -11, -3, -17, -10)
+color = Color(0.37, 0.92, 0.87, 1)
+
+[node name="QueueMarks" type="Line2D" parent="VisualRoot"]
+points = PackedVector2Array(-10, 5, 10, 5, -10, 10, 10, 10)
+width = 2.0
+default_color = Color(0.60, 0.42, 1, 1)
+
+[node name="Muzzle" type="Marker2D" parent="VisualRoot"]
+unique_name_in_owner = true
+position = Vector2(39, -3)
+
+[node name="AimLine" type="Line2D" parent="."]
+unique_name_in_owner = true
+visible = false
+points = PackedVector2Array(0, 0, 160, 0)
+width = 2.0
+default_color = Color(1, 0.24, 0.52, 0.82)
+z_index = 5
+
+[node name="BodyCollision" type="CollisionShape2D" parent="."]
+unique_name_in_owner = true
+shape = SubResource("BodyShape")
+
+[node name="HealthComponent" type="Node" parent="."]
+unique_name_in_owner = true
+script = ExtResource("2_health")
+maximum_health = 45.0
+invulnerability_duration = 0.0
+
+[node name="Hurtbox" type="Area2D" parent="."]
+unique_name_in_owner = true
+collision_layer = 16
+collision_mask = 0
+monitoring = true
+monitorable = true
+script = ExtResource("3_hurtbox")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox"]
+shape = SubResource("HurtboxShape")
+
+[node name="HealthLabel" type="Label" parent="."]
+unique_name_in_owner = true
+offset_left = -60.0
+offset_top = -72.0
+offset_right = 60.0
+offset_bottom = -36.0
+theme_override_styles/normal = SubResource("HealthPanel")
+theme_override_colors/font_color = Color(1, 0.91, 0.78, 1)
+theme_override_font_sizes/font_size = 9
+text = "PIN-3\nHP 45 / 45"
+horizontal_alignment = 1
+vertical_alignment = 1

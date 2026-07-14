@@ -7,6 +7,10 @@ const FALL_RESET_MARGIN := 180.0
 const LADDER_ENTRY_INTENT_DEADZONE := 0.62
 const LADDER_ENTRY_HORIZONTAL_LIMIT := 0.42
 const RELAY_CORE_CLEAR_X := 500.0
+const LEGACY_LAYER_META := &"m5044_legacy_collision_layer"
+const LEGACY_MASK_META := &"m5044_legacy_collision_mask"
+const LEGACY_MONITORING_META := &"m5044_legacy_monitoring"
+const LEGACY_MONITORABLE_META := &"m5044_legacy_monitorable"
 
 var level: Node
 var player: PlayerController
@@ -17,6 +21,7 @@ var spawn_position: Vector2
 var configured: bool = false
 var legacy_level_process_was_enabled: bool = false
 var route_ladders: Array[Node] = []
+var legacy_collision_objects: Array[CollisionObject2D] = []
 
 
 func configure(
@@ -61,6 +66,7 @@ func _exit_tree() -> void:
 		return
 
 	_restore_route_ladder_groups()
+	_restore_legacy_collisions()
 	level.set_process(legacy_level_process_was_enabled)
 	level.remove_meta(&"m5_blockout_active")
 
@@ -224,6 +230,8 @@ func _hide_legacy_content() -> void:
 		if child.name in allowed_names:
 			continue
 
+		_disable_legacy_collisions_in(child)
+
 		if child is Camera2D:
 			var old_camera := child as Camera2D
 			old_camera.enabled = false
@@ -238,11 +246,12 @@ func _hide_legacy_content() -> void:
 	if old_top_panel != null:
 		old_top_panel.visible = false
 
-	# These containers belong to the combat runtime, not to the hidden legacy
-	# geometry. Player shots are spawned into Projectiles, so hiding or disabling
-	# this Node2D makes firing consume ammo without any visible/moving projectile.
+	# Projectile containers belong to the active M5 runtime. They must remain
+	# visible and processing even while every legacy scene branch is disabled.
 	for container_name in [&"Projectiles", &"EnemyProjectiles"]:
-		var projectile_container := level.get_node_or_null(String(container_name)) as CanvasItem
+		var projectile_container := level.get_node_or_null(
+			String(container_name)
+		) as CanvasItem
 		if projectile_container == null:
 			continue
 		projectile_container.visible = true
@@ -253,6 +262,77 @@ func _hide_legacy_content() -> void:
 		if camera == null or camera == route_camera:
 			continue
 		camera.enabled = false
+
+
+func _disable_legacy_collisions_in(root: Node) -> void:
+	if root == null or not is_instance_valid(root):
+		return
+
+	if root is CollisionObject2D:
+		_disable_legacy_collision_object(root as CollisionObject2D)
+
+	for candidate in root.find_children("*", "CollisionObject2D", true, false):
+		if candidate is CollisionObject2D:
+			_disable_legacy_collision_object(candidate as CollisionObject2D)
+
+	if level != null:
+		level.set_meta(
+			&"m5_legacy_colliders_disabled",
+			legacy_collision_objects.size()
+		)
+
+
+func _disable_legacy_collision_object(collision_object: CollisionObject2D) -> void:
+	if collision_object == null or not is_instance_valid(collision_object):
+		return
+
+	if not collision_object.has_meta(LEGACY_LAYER_META):
+		collision_object.set_meta(
+			LEGACY_LAYER_META,
+			collision_object.collision_layer
+		)
+		collision_object.set_meta(
+			LEGACY_MASK_META,
+			collision_object.collision_mask
+		)
+		legacy_collision_objects.append(collision_object)
+
+	collision_object.collision_layer = 0
+	collision_object.collision_mask = 0
+
+	if collision_object is Area2D:
+		var area := collision_object as Area2D
+		if not area.has_meta(LEGACY_MONITORING_META):
+			area.set_meta(LEGACY_MONITORING_META, area.monitoring)
+			area.set_meta(LEGACY_MONITORABLE_META, area.monitorable)
+		area.set_deferred("monitoring", false)
+		area.set_deferred("monitorable", false)
+
+
+func _restore_legacy_collisions() -> void:
+	for collision_object in legacy_collision_objects:
+		if collision_object == null or not is_instance_valid(collision_object):
+			continue
+
+		collision_object.collision_layer = int(
+			collision_object.get_meta(LEGACY_LAYER_META, 0)
+		)
+		collision_object.collision_mask = int(
+			collision_object.get_meta(LEGACY_MASK_META, 0)
+		)
+
+		if collision_object is Area2D:
+			var area := collision_object as Area2D
+			area.set_deferred(
+				"monitoring",
+				bool(area.get_meta(LEGACY_MONITORING_META, false))
+			)
+			area.set_deferred(
+				"monitorable",
+				bool(area.get_meta(LEGACY_MONITORABLE_META, false))
+			)
+
+	legacy_collision_objects.clear()
 
 
 func _install_route_camera() -> void:

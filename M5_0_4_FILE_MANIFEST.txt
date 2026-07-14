@@ -1,0 +1,8 @@
+M5_0_4_INSTALL_RU.md
+docs/M5_0_SILENT_RELAY_BLOCKOUT.md
+gameplay/enemies/pin_3/pin_3.gd
+gameplay/enemies/pin_3/pin_3.tscn
+gameplay/enemies/pin_3/pin_projectile.gd
+gameplay/enemies/pin_3/pin_projectile.tscn
+gameplay/levels/silent_relay/m5_blockout_hud.gd
+gameplay/levels/silent_relay/m5_enemy_flow.gd
