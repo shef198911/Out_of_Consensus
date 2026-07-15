@@ -1,0 +1,58 @@
+{
+  "name": "LATCH detection visual states with integrated back cannon",
+  "version": "v005",
+  "default_state": "not_detected",
+  "states": {
+    "not_detected": {
+      "eye_color": "green",
+      "hex": "#2AFF74",
+      "cannon": "hidden inside back armor",
+      "animations": [
+        "not_detected_idle",
+        "not_detected_patrol",
+        "idle",
+        "patrol"
+      ],
+      "meaning": "No target detected. Integrated cannon hidden."
+    },
+    "heard_suspicious": {
+      "eye_color": "yellow",
+      "hex": "#FFD237",
+      "cannon": "hatch opens, cannon deploys",
+      "animations": [
+        "heard_cannon_deploy",
+        "heard_idle_cannon_ready",
+        "heard_idle",
+        "heard_patrol"
+      ],
+      "meaning": "Heard or suspicious. Cannon emerges but does not fire yet."
+    },
+    "lost_target": {
+      "eye_color": "green",
+      "hex": "#2AFF74",
+      "cannon": "retracts into back hatch",
+      "animations": [
+        "not_detected_cannon_retract"
+      ],
+      "meaning": "Target not found. Cannon folds back into armor."
+    },
+    "detected_attack": {
+      "eye_color": "red",
+      "hex": "#FF2D20",
+      "cannon": "laser lock then fire",
+      "animations": [
+        "alert_cannon_aim",
+        "cannon_laser_lock",
+        "cannon_fire",
+        "cannon_attack_full",
+        "ranged_attack_full"
+      ],
+      "meaning": "Target confirmed. Integrated cannon paints laser then shoots."
+    }
+  },
+  "ranged_attack_rule": {
+    "laser_origin": "integrated_back_cannon.laser_origin in LATCH_WEAPON_POINTS.json",
+    "projectile_origin": "integrated_back_cannon.projectile_spawn in LATCH_WEAPON_POINTS.json",
+    "note": "Eye is not weapon; cannon is baked into body frames."
+  }
+}

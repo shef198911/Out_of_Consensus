@@ -51,6 +51,9 @@ const BODY_HIT_COLOR := Color(0.96, 0.89, 0.70, 1.0)
 const BODY_DISABLED_COLOR := Color(0.12, 0.13, 0.17, 1.0)
 const DEATH_BLINK_DURATION := 1.00
 const DEATH_BLINK_INTERVAL := 0.10
+const LATCH_ASSET_ROOT := "res://gameplay/enemies/latch_01/assets_v005"
+const LATCH_VISUAL_OFFSET := Vector2(0.0, -8.0)
+const LATCH_PROJECTILE_SPAWN := Vector2(46.0, -13.0)
 
 @export var maximum_health: float = 60.0
 @export var impact_threshold: float = 34.0
@@ -95,6 +98,10 @@ var damage_flash_timer: float = 0.0
 var death_sequence_active: bool = false
 var death_sequence_timer: float = 0.0
 var death_blink_timer: float = 0.0
+var latch_sprite: AnimatedSprite2D
+var latch_hidden_visuals: Array[CanvasItem] = []
+var latch_detection_mode: StringName = &""
+var latch_transition_active := false
 
 @onready var body_visual: Polygon2D = %BodyVisual
 @onready var visor: Polygon2D = %Visor
@@ -119,6 +126,7 @@ func _ready() -> void:
 	health_component.damage_received.connect(_on_damage_received)
 	health_component.health_changed.connect(_on_health_changed)
 	health_component.died.connect(_on_died)
+	_install_latch_sprite()
 	set_combat_active(false)
 	_refresh_visuals()
 	_refresh_health_label()
@@ -139,6 +147,9 @@ func _physics_process(delta: float) -> void:
 
 	var can_see_target := _can_see_target()
 	var can_detect_by_proximity := _can_detect_target_by_proximity()
+	if can_detect_by_proximity and not can_see_target:
+		_face_target()
+		can_see_target = _can_see_target()
 	var has_target_contact := can_see_target or can_detect_by_proximity
 
 	if has_target_contact:
@@ -589,6 +600,10 @@ func _fire_projectile_at(world_position: Vector2) -> void:
 	if projectile_container == null or not is_instance_valid(projectile_container):
 		return
 
+	_face_position(world_position)
+	_sync_attack_facing(world_position)
+	_refresh_visuals()
+
 	var projectile := PROJECTILE_SCENE.instantiate() as LatchProjectile
 	if projectile == null:
 		return
@@ -675,6 +690,8 @@ func _face_position(world_position: Vector2) -> void:
 	var horizontal_delta := world_position.x - global_position.x
 	if not is_zero_approx(horizontal_delta):
 		facing_direction = signf(horizontal_delta)
+		if is_node_ready():
+			visual_root.scale.x = facing_direction
 
 
 func receive_combat_noise(
@@ -827,9 +844,202 @@ func _update_death_sequence(delta: float) -> void:
 		death_blink_timer = DEATH_BLINK_INTERVAL
 
 
+func _install_latch_sprite() -> void:
+	latch_hidden_visuals.clear()
+	for node_name in [&"LeftLeg", &"RightLeg", &"BodyVisual", &"Visor", &"Core"]:
+		var visual := visual_root.get_node_or_null(NodePath(node_name)) as CanvasItem
+		if visual != null:
+			visual.visible = false
+			latch_hidden_visuals.append(visual)
+
+	latch_sprite = AnimatedSprite2D.new()
+	latch_sprite.name = "LatchV005AnimatedSprite"
+	latch_sprite.sprite_frames = _build_latch_sprite_frames()
+	latch_sprite.centered = true
+	latch_sprite.offset = LATCH_VISUAL_OFFSET
+	latch_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	latch_sprite.z_index = 4
+	visual_root.add_child(latch_sprite)
+	latch_sprite.animation_finished.connect(_on_latch_animation_finished)
+
+	muzzle.position = LATCH_PROJECTILE_SPAWN
+	_play_latch_animation(&"idle", true)
+
+
+func _build_latch_sprite_frames() -> SpriteFrames:
+	var result := SpriteFrames.new()
+	if result.has_animation(&"default"):
+		result.remove_animation(&"default")
+
+	var animation_root := "%s/animations" % LATCH_ASSET_ROOT
+	var directory := DirAccess.open(animation_root)
+	if directory == null:
+		return result
+
+	directory.list_dir_begin()
+	var folder_name := directory.get_next()
+	while not folder_name.is_empty():
+		if directory.current_is_dir() and not folder_name.begins_with("."):
+			_add_latch_animation(result, StringName(folder_name), "%s/%s" % [animation_root, folder_name])
+		folder_name = directory.get_next()
+	directory.list_dir_end()
+	return result
+
+
+func _add_latch_animation(frames: SpriteFrames, animation_name: StringName, folder_path: String) -> void:
+	var folder := DirAccess.open(folder_path)
+	if folder == null:
+		return
+
+	var files: PackedStringArray = []
+	folder.list_dir_begin()
+	var file_name := folder.get_next()
+	while not file_name.is_empty():
+		if not folder.current_is_dir() and file_name.ends_with(".png"):
+			files.append(file_name)
+		file_name = folder.get_next()
+	folder.list_dir_end()
+	files.sort()
+
+	if files.is_empty():
+		return
+
+	frames.add_animation(animation_name)
+	frames.set_animation_loop(animation_name, _is_latch_loop(animation_name))
+	frames.set_animation_speed(animation_name, _get_latch_fps(animation_name))
+	for frame_name in files:
+		var resource_path := "%s/%s" % [folder_path, frame_name]
+		var texture: Texture2D
+		var image := Image.new()
+		if image.load(ProjectSettings.globalize_path(resource_path)) == OK:
+			texture = ImageTexture.create_from_image(image)
+		if texture != null:
+			frames.add_frame(animation_name, texture)
+
+
+func _is_latch_loop(animation_name: StringName) -> bool:
+	var text := String(animation_name)
+	return (
+		text.ends_with("_idle")
+		or text == "idle"
+		or text == "patrol"
+		or text == "heard_idle"
+		or text == "heard_idle_cannon_ready"
+		or text == "heard_patrol"
+		or text == "not_detected_idle"
+		or text == "not_detected_patrol"
+		or text == "disabled_idle"
+	)
+
+
+func _get_latch_fps(animation_name: StringName) -> float:
+	var text := String(animation_name)
+	if text.contains("patrol"):
+		return 8.0
+	if text.contains("fire") or text.contains("attack_full"):
+		return 12.0
+	if text.contains("cannon") or text.contains("alert"):
+		return 10.0
+	if text.contains("hurt") or text.contains("death"):
+		return 9.0
+	return 6.0
+
+
+func _refresh_latch_sprite() -> void:
+	if latch_sprite == null or latch_sprite.sprite_frames == null:
+		return
+
+	for visual in latch_hidden_visuals:
+		if visual != null and is_instance_valid(visual):
+			visual.visible = false
+
+	var next_mode := _get_latch_detection_mode()
+	if next_mode != latch_detection_mode:
+		latch_detection_mode = next_mode
+		match next_mode:
+			&"suspicious":
+				if _play_latch_transition(&"heard_cannon_deploy"):
+					return
+			&"hidden":
+				if _play_latch_transition(&"not_detected_cannon_retract"):
+					return
+			&"attack":
+				if _play_latch_transition(&"alert_cannon_aim"):
+					return
+
+	if latch_transition_active:
+		return
+
+	_play_latch_animation(_get_latch_loop_animation())
+
+
+func _get_latch_detection_mode() -> StringName:
+	match state:
+		State.DEAD:
+			return &"dead"
+		State.WINDUP, State.BURST, State.COMBAT, State.ALERT:
+			return &"attack"
+		State.SUSPICIOUS, State.SEARCH:
+			return &"suspicious"
+		State.STAGGER:
+			return &"attack" if alerted else &"hidden"
+		_:
+			return &"hidden"
+
+
+func _get_latch_loop_animation() -> StringName:
+	match state:
+		State.DEAD:
+			return &"disabled_idle"
+		State.STAGGER:
+			return &"hurt_heavy" if alerted else &"hurt_light"
+		State.WINDUP:
+			return &"cannon_laser_lock"
+		State.BURST:
+			return &"cannon_fire"
+		State.COMBAT:
+			return &"alert_cannon_aim"
+		State.ALERT:
+			return &"alert_detected"
+		State.SUSPICIOUS, State.SEARCH:
+			return &"heard_patrol" if absf(velocity.x) > 4.0 else &"heard_idle_cannon_ready"
+		State.PATROL, State.RETURN:
+			return &"not_detected_patrol" if absf(velocity.x) > 4.0 else &"not_detected_idle"
+		_:
+			return &"idle"
+
+
+func _play_latch_transition(animation_name: StringName) -> bool:
+	if not _play_latch_animation(animation_name, true):
+		return false
+	latch_transition_active = true
+	return true
+
+
+func _play_latch_animation(animation_name: StringName, restart: bool = false) -> bool:
+	if latch_sprite == null or latch_sprite.sprite_frames == null:
+		return false
+	if not latch_sprite.sprite_frames.has_animation(animation_name):
+		return false
+	if latch_sprite.animation != animation_name:
+		latch_sprite.play(animation_name)
+	elif restart:
+		latch_sprite.stop()
+		latch_sprite.play(animation_name)
+	return true
+
+
+func _on_latch_animation_finished() -> void:
+	latch_transition_active = false
+	_refresh_latch_sprite()
+
+
 func _refresh_visuals() -> void:
 	if not is_node_ready():
 		return
+
+	if state in [State.ALERT, State.COMBAT, State.WINDUP, State.BURST] and _has_valid_target():
+		_sync_attack_facing(target.global_position)
 
 	visual_root.scale.x = facing_direction
 
@@ -846,6 +1056,17 @@ func _refresh_visuals() -> void:
 			visor.color = VISOR_ALERT_COLOR if alerted else VISOR_IDLE_COLOR
 		_:
 			visor.color = VISOR_IDLE_COLOR
+
+	_refresh_latch_sprite()
+
+
+func _sync_attack_facing(world_position: Vector2) -> void:
+	var horizontal_delta := world_position.x - global_position.x
+	if is_zero_approx(horizontal_delta):
+		return
+	facing_direction = signf(horizontal_delta)
+	visual_root.scale.x = facing_direction
+	muzzle.position = LATCH_PROJECTILE_SPAWN
 
 
 func _refresh_health_label() -> void:

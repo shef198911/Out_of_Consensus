@@ -2,11 +2,15 @@ extends "res://gameplay/player/player_controller_ladder.gd"
 
 const LEDGE_WORLD_MASK := (1 << 0) | (1 << 11)
 const LEDGE_REGRAB_LOCK := 0.22
-const LEDGE_VERTICAL_DETECTION_RANGE := 34.0
-const LEDGE_HORIZONTAL_DETECTION_RANGE := 42.0
+const LEDGE_VERTICAL_DETECTION_RANGE := 46.0
+const LEDGE_HORIZONTAL_DETECTION_RANGE := 52.0
 const LEDGE_MAX_UPWARD_SPEED := -235.0
+const LEDGE_MIN_FALL_SPEED := -12.0
+const LEDGE_HAND_Y_ABOVE_TOLERANCE := 12.0
 const LEDGE_APPROACH_MIN_SPEED := 12.0
 const LEDGE_DIRECTION_INPUT_THRESHOLD := 0.42
+const LEDGE_STAND_FLOOR_PROBE_Y := 22.0
+const LEDGE_STAND_FLOOR_PROBE_DISTANCE := 12.0
 
 @export var ledge_pull_up_duration: float = 0.24
 @export var ledge_directional_jump_speed: float = 150.0
@@ -44,6 +48,7 @@ func _physics_process(delta: float) -> void:
 		or hitstun_timer > 0.0
 		or is_on_floor()
 		or velocity.y < LEDGE_MAX_UPWARD_SPEED
+		or velocity.y < LEDGE_MIN_FALL_SPEED
 	):
 		return
 
@@ -287,13 +292,18 @@ func _find_ledge_candidate() -> LedgeAnchor:
 
 		var hang_position := ledge.get_hang_position()
 		var horizontal_distance := absf(global_position.x - hang_position.x)
-		var vertical_distance := absf(hand_position.y - edge_position.y)
+		var hand_edge_delta := hand_position.y - edge_position.y
+		var vertical_distance := absf(hand_edge_delta)
 
 		if horizontal_distance > LEDGE_HORIZONTAL_DETECTION_RANGE:
+			continue
+		if hand_edge_delta < -LEDGE_HAND_Y_ABOVE_TOLERANCE:
 			continue
 		if vertical_distance > LEDGE_VERTICAL_DETECTION_RANGE:
 			continue
 		if not _is_approaching_ledge(ledge):
+			continue
+		if not _is_real_open_ledge_edge(ledge):
 			continue
 		if not _is_hang_position_clear(ledge):
 			continue
@@ -326,17 +336,54 @@ func _is_approaching_ledge(ledge: LedgeAnchor) -> bool:
 	return facing_direction == approach_direction
 
 
+func _is_real_open_ledge_edge(ledge: LedgeAnchor) -> bool:
+	var edge_position := ledge.get_edge_position()
+	var outside_direction := ledge.get_hang_side()
+	var inside_direction := -outside_direction
+	var inside_probe := edge_position + Vector2(inside_direction * 10.0, -8.0)
+	var outside_probe := edge_position + Vector2(outside_direction * 10.0, -8.0)
+
+	return (
+		_has_floor_below_probe(inside_probe, 28.0)
+		and not _has_floor_below_probe(outside_probe, 28.0)
+	)
+
+
+func _has_floor_below_probe(start_position: Vector2, distance: float) -> bool:
+	var query := PhysicsRayQueryParameters2D.create(
+		start_position,
+		start_position + Vector2(0.0, distance),
+		LEDGE_WORLD_MASK
+	)
+	query.exclude = [get_rid()]
+	query.collide_with_areas = false
+	query.collide_with_bodies = true
+	return not get_world_2d().direct_space_state.intersect_ray(query).is_empty()
+
+
 func _is_hang_position_clear(ledge: LedgeAnchor) -> bool:
-	return _is_player_shape_clear_at(ledge.get_hang_position())
+	# While hanging, the player's capsule is expected to overlap the platform lip.
+	# Exclude only the platform that owns this ledge; other walls still block the grab.
+	return _is_player_shape_clear_at(ledge.get_hang_position(), ledge.get_support_body())
 
 
 func _is_pull_up_position_clear(ledge: LedgeAnchor) -> bool:
 	if not ledge.allow_pull_up:
 		return false
-	return _is_player_shape_clear_at(ledge.get_stand_position())
+
+	var support_body := ledge.get_support_body()
+	var stand_position := ledge.get_stand_position()
+	if not _is_player_shape_clear_at(stand_position, support_body):
+		return false
+
+	var floor_probe := stand_position + Vector2(0.0, LEDGE_STAND_FLOOR_PROBE_Y)
+	return _has_floor_below_probe(floor_probe, LEDGE_STAND_FLOOR_PROBE_DISTANCE)
 
 
-func _is_player_shape_clear_at(world_position: Vector2) -> bool:
+func _is_player_shape_clear_at(
+	world_position: Vector2,
+	ignored_body: CollisionObject2D = null
+) -> bool:
 	if standing_shape == null:
 		return false
 
@@ -344,11 +391,18 @@ func _is_player_shape_clear_at(world_position: Vector2) -> bool:
 	query.shape = standing_shape
 	query.transform = Transform2D(0.0, world_position)
 	query.collision_mask = LEDGE_WORLD_MASK
-	query.exclude = [get_rid()]
+	query.exclude = _get_shape_query_excludes(ignored_body)
 	query.collide_with_bodies = true
 	query.collide_with_areas = false
 
 	return get_world_2d().direct_space_state.intersect_shape(query, 8).is_empty()
+
+
+func _get_shape_query_excludes(ignored_body: CollisionObject2D = null) -> Array[RID]:
+	var excludes: Array[RID] = [get_rid()]
+	if ignored_body != null and is_instance_valid(ignored_body):
+		excludes.append(ignored_body.get_rid())
+	return excludes
 
 
 func _should_consume_ledge_input(event: InputEvent) -> bool:

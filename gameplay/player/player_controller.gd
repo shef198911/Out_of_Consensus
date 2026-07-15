@@ -335,16 +335,29 @@ func _set_crouching(enabled: bool, force_stand: bool = false) -> void:
 		collision_shape.position = (
 			standing_collision_position + Vector2(0.0, config.crouch_collision_offset_y)
 		)
-		hurtbox_collision.shape = crouch_shape
-		hurtbox_collision.position = (
-			standing_hurtbox_position + Vector2(0.0, config.crouch_collision_offset_y)
-		)
-		visual_root.position = (
-			standing_visual_position + Vector2(0.0, config.crouch_visual_offset_y)
-		)
-		visual_root.scale = Vector2(
-			facing_direction * absf(standing_visual_scale.x), config.crouch_visual_scale_y
-		)
+		if visual_root.get_node_or_null("RinCharacterVisual") == null:
+			hurtbox_collision.shape = crouch_shape
+			hurtbox_collision.position = (
+				standing_hurtbox_position + Vector2(0.0, config.crouch_collision_offset_y)
+			)
+		else:
+			# Rin's authored crouch sprite still occupies the upper torso/head area;
+			# keep the damage hurtbox aligned to the visible body while only the
+			# movement collision crouches.
+			hurtbox_collision.shape = standing_hurtbox_shape
+			hurtbox_collision.position = standing_hurtbox_position
+		if visual_root.get_node_or_null("RinCharacterVisual") == null:
+			visual_root.position = (
+				standing_visual_position + Vector2(0.0, config.crouch_visual_offset_y)
+			)
+			visual_root.scale = Vector2(
+				facing_direction * absf(standing_visual_scale.x), config.crouch_visual_scale_y
+			)
+		else:
+			visual_root.position = standing_visual_position
+			visual_root.scale = Vector2(
+				facing_direction * absf(standing_visual_scale.x), standing_visual_scale.y
+			)
 		weapon_controller.position = (
 			standing_weapon_position + Vector2(0.0, config.crouch_weapon_offset_y)
 		)
@@ -497,8 +510,6 @@ func _update_facing() -> void:
 		facing_direction = locomotion_direction
 		if weapon_controller != null:
 			weapon_controller.align_rest_aim_to_direction(locomotion_direction)
-	elif weapon_controller != null and absf(weapon_controller.aim_direction.x) >= 0.08:
-		facing_direction = signf(weapon_controller.aim_direction.x)
 
 	visual_root.scale.x = facing_direction * absf(visual_root.scale.x)
 

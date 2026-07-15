@@ -8,10 +8,11 @@ enum WeaponPose {
 }
 
 const ASSET_ROOT := "res://gameplay/player/rin_v002/assets"
-const VISUAL_SCALE := 0.75
-const VISUAL_OFFSET := Vector2(0.0, -9.0)
-const HOLSTER_DELAY := 0.95
-const MOVING_THRESHOLD := 34.0
+const VISUAL_SCALE := 1.0
+const VISUAL_OFFSET := Vector2(0.0, -19.0)
+const CROUCH_VISUAL_SCALE := Vector2(1.0, 1.0)
+const CROUCH_VISUAL_OFFSET := VISUAL_OFFSET
+const HOLSTER_DELAY := 10.0
 const LADDER_INPUT_DEADZONE := 0.34
 
 const WEAPON_RELAY := &"relay_9"
@@ -32,6 +33,7 @@ var action_chain: StringName = &""
 var action_locked := false
 var holster_timer := 0.0
 var combat_context_active := false
+var pending_fire_after_draw := false
 var last_ladder_active := false
 var last_ledge_active := false
 var last_ledge_pulling := false
@@ -54,9 +56,8 @@ func _ready() -> void:
 	body_sprite.name = "RinV002AnimatedSprite"
 	body_sprite.sprite_frames = _build_sprite_frames()
 	body_sprite.position = VISUAL_OFFSET
-	# Source art faces left. The negative local X scale makes positive player
-	# facing display Rin to the right while preserving VisualRoot mirroring.
-	body_sprite.scale = Vector2(-VISUAL_SCALE, VISUAL_SCALE)
+	# Rin v003 source frames face right. VisualRoot owns horizontal mirroring.
+	body_sprite.scale = Vector2(VISUAL_SCALE, VISUAL_SCALE)
 	body_sprite.centered = true
 	body_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	body_sprite.z_index = 6
@@ -87,7 +88,6 @@ func _process(delta: float) -> void:
 
 	_keep_placeholder_visuals_hidden()
 	_update_combat_context(delta)
-	_sync_body_facing_to_aim()
 	_update_traversal_edges()
 	_update_movement_edges()
 	_update_visual_state()
@@ -170,45 +170,42 @@ func _update_combat_context(delta: float) -> void:
 		_set_combat_enabled(false)
 		return
 
-	# The base respawn code enables combat again. Keep the real weapon locked
-	# whenever Rin is visually holstered or playing a transition.
-	if weapon_pose in [WeaponPose.HOLSTERED, WeaponPose.DRAWING, WeaponPose.HOLSTERING]:
+	var traversal_active := bool(player.get("ladder_active")) or bool(player.get("ledge_active"))
+	if traversal_active:
+		holster_timer = 0.0
 		_set_combat_enabled(false)
+		return
 
 	# Never let automatic draw/holster logic replace a hurt, landing, traversal,
 	# reload or shot animation before that action has finished.
 	if action_locked:
-		holster_timer = 0.0
+		if action_kind in [&"shoot", &"reload"] and weapon_pose == WeaponPose.DRAWN:
+			_set_combat_enabled(true)
+		if Input.is_action_pressed(&"fire"):
+			holster_timer = 0.0
 		return
 
-	if combat_context_active:
+	var wants_weapon := Input.is_action_pressed(&"fire") or Input.is_action_just_pressed(&"reload")
+	if wants_weapon:
+		_face_body_to_aim()
+	if weapon_pose == WeaponPose.HOLSTERED:
 		holster_timer = 0.0
-		if (
-			weapon_pose == WeaponPose.HOLSTERED
-			and not bool(player.get("ladder_active"))
-			and not bool(player.get("ledge_active"))
-		):
+		_set_combat_enabled(false)
+		if wants_weapon:
+			pending_fire_after_draw = Input.is_action_pressed(&"fire")
 			_begin_draw(_get_active_weapon_id())
 		return
 
-	# Outside a contact, firing or reloading explicitly asks Rin to draw first.
-	if (
-		weapon_pose == WeaponPose.HOLSTERED
-		and (Input.is_action_pressed(&"fire") or Input.is_action_just_pressed(&"reload"))
-	):
-		_begin_draw(_get_active_weapon_id())
+	if weapon_pose in [WeaponPose.DRAWING, WeaponPose.HOLSTERING]:
+		_set_combat_enabled(false)
 		return
 
-	if weapon_pose != WeaponPose.DRAWN or reload_active:
+	if reload_active or wants_weapon:
 		holster_timer = 0.0
-		return
-
-	# Do not snap the weapon away on the final kill. Rin holsters only after she
-	# actually starts leaving the cleared contact.
-	if absf(player.velocity.x) >= MOVING_THRESHOLD and not bool(player.get("ladder_active")):
-		holster_timer += delta
 	else:
-		holster_timer = 0.0
+		holster_timer += delta
+
+	_set_combat_enabled(true)
 	if holster_timer >= HOLSTER_DELAY:
 		holster_timer = 0.0
 		_begin_holster(false)
@@ -222,6 +219,8 @@ func _begin_draw(requested_weapon_id: StringName) -> void:
 	weapon_pose = WeaponPose.DRAWING
 	_set_combat_enabled(false)
 	var animation := &"draw_vektor12" if displayed_weapon_id == WEAPON_VEKTOR else &"draw_relay9"
+	if _is_crouched_visual_state():
+		animation = &"crouch_draw_vektor12" if displayed_weapon_id == WEAPON_VEKTOR else &"crouch_draw_relay9"
 	_start_action(animation, &"weapon_draw")
 
 
@@ -233,9 +232,12 @@ func _begin_holster(for_switch: bool) -> void:
 	var animation := (
 		&"holster_vektor12" if displayed_weapon_id == WEAPON_VEKTOR else &"holster_relay9"
 	)
+	if _is_crouched_visual_state():
+		animation = (
+			&"crouch_holster_vektor12" if displayed_weapon_id == WEAPON_VEKTOR else &"crouch_holster_relay9"
+		)
 	action_chain = &"switch_draw" if for_switch else &""
 	_start_action(animation, &"weapon_holster")
-
 
 func _on_weapon_changed(_active_slot: int, weapon_id: StringName) -> void:
 	if weapon_id.is_empty():
@@ -254,10 +256,20 @@ func _on_weapon_changed(_active_slot: int, weapon_id: StringName) -> void:
 func _on_shot_fired() -> void:
 	if player.is_dead or weapon_pose != WeaponPose.DRAWN:
 		return
-	if bool(player.get("ledge_active")):
+	if bool(player.get("ledge_active")) or bool(player.get("ladder_active")):
 		return
+	_face_body_to_aim()
+	_update_runtime_muzzle()
+	_set_combat_enabled(true)
+	holster_timer = 0.0
 	var suffix := _get_aim_suffix()
 	var prefix := "vektor12" if displayed_weapon_id == WEAPON_VEKTOR else "relay9"
+	if player.movement_state in [
+		PlayerController.MovementState.CROUCH_IDLE,
+		PlayerController.MovementState.CROUCH_MOVE,
+	]:
+		_start_action(StringName("crouch_shoot_%s_%s" % [prefix, suffix]), &"shoot")
+		return
 	_start_action(StringName("shoot_%s_%s" % [prefix, suffix]), &"shoot")
 
 
@@ -265,9 +277,11 @@ func _on_reload_state_changed(is_reloading: bool) -> void:
 	reload_active = is_reloading
 	if not is_reloading or weapon_pose != WeaponPose.DRAWN or player.is_dead:
 		return
-	var animation := (
-		&"reload_vektor12" if displayed_weapon_id == WEAPON_VEKTOR else &"reload_relay9"
-	)
+	var animation := &"reload_vektor12" if displayed_weapon_id == WEAPON_VEKTOR else &"reload_relay9"
+	if _is_crouched_visual_state():
+		animation = (
+			&"crouch_reload_vektor12" if displayed_weapon_id == WEAPON_VEKTOR else &"crouch_reload_relay9"
+		)
 	_start_action(animation, &"reload")
 	var definition := weapon.get_active_definition() if weapon != null else null
 	if definition != null:
@@ -347,19 +361,17 @@ func _update_traversal_edges() -> void:
 		if action_kind in [&"weapon_draw", &"weapon_holster", &"reload", &"shoot"]:
 			_resolve_interrupted_weapon_action()
 		last_vertical_axis = _read_vertical_axis()
-		var entry := (
-			&"ladder_enter_side" if weapon_pose == WeaponPose.DRAWN else &"ladder_center_enter"
-		)
-		action_chain = &"ladder_start"
-		_start_action(entry, &"ladder_enter")
+		action_chain = &""
+		action_locked = false
 	elif not ladder_active and last_ladder_active:
+		action_locked = false
+		action_chain = &""
+		body_sprite.speed_scale = 1.0
+		last_movement_state = -1
 		if last_vertical_axis < -LADDER_INPUT_DEADZONE:
-			var finish := (
-				&"ladder_finish_side" if weapon_pose == WeaponPose.DRAWN else &"ladder_finish_back"
-			)
 			action_chain = &"ladder_exit_top"
-			_start_action(finish, &"ladder_finish")
-		elif last_vertical_axis > LADDER_INPUT_DEADZONE and weapon_pose != WeaponPose.DRAWN:
+			_start_action(&"ladder_finish_back", &"ladder_finish")
+		elif last_vertical_axis > LADDER_INPUT_DEADZONE:
 			_start_action(&"ladder_center_exit_bottom", &"ladder_exit")
 
 	if ledge_active and not last_ledge_active:
@@ -432,6 +444,13 @@ func _update_visual_state() -> void:
 	if action_locked:
 		return
 
+	if (
+		weapon_pose == WeaponPose.DRAWN
+		and not bool(player.get("ledge_active"))
+		and not bool(player.get("ladder_active"))
+	):
+		_sync_body_facing_to_aim()
+
 	if bool(player.get("ledge_active")):
 		if bool(player.get("ledge_pulling_up")):
 			_play(&"ledge_climb_up")
@@ -442,21 +461,28 @@ func _update_visual_state() -> void:
 	if bool(player.get("ladder_active")):
 		var vertical := _read_vertical_axis()
 		last_vertical_axis = vertical
-		var back_view := weapon_pose != WeaponPose.DRAWN
 		if absf(vertical) < LADDER_INPUT_DEADZONE:
-			_play(&"ladder_back_idle" if back_view else &"ladder_side_idle")
+			_play(&"ladder_back_idle")
 		elif vertical < 0.0:
-			_play(&"ladder_climb_up_back" if back_view else &"ladder_climb_up_side")
+			_play(&"ladder_climb_up_back")
 		else:
-			_play(&"ladder_climb_down_back" if back_view else &"ladder_climb_down_side")
+			_play(&"ladder_climb_down_back")
 		body_sprite.speed_scale = clampf(absf(vertical), 0.65, 1.0)
 		return
 
 	match player.movement_state:
 		PlayerController.MovementState.RUN:
 			_play(&"base_run")
-		PlayerController.MovementState.CROUCH_IDLE, PlayerController.MovementState.CROUCH_MOVE:
-			_play(&"base_crouch_idle")
+		PlayerController.MovementState.CROUCH_MOVE:
+			if weapon_pose == WeaponPose.DRAWN:
+				_play_crouch_aim()
+			else:
+				_play(&"base_crouch_walk")
+		PlayerController.MovementState.CROUCH_IDLE:
+			if weapon_pose == WeaponPose.DRAWN:
+				_play_crouch_aim()
+			else:
+				_play(&"base_crouch_idle")
 		PlayerController.MovementState.JUMP_RISE:
 			_play(&"base_jump_rise")
 		PlayerController.MovementState.FALL:
@@ -471,14 +497,31 @@ func _update_visual_state() -> void:
 				_play(&"base_idle")
 
 
+func _play_crouch_aim() -> void:
+	var prefix := "vektor12" if displayed_weapon_id == WEAPON_VEKTOR else "relay9"
+	if player.movement_state == PlayerController.MovementState.CROUCH_MOVE:
+		var walk_animation := StringName("crouch_walk_%s_forward_0" % prefix)
+		if body_sprite.sprite_frames.has_animation(walk_animation):
+			_play(walk_animation)
+			return
+	_play(StringName("crouch_aim_%s_%s" % [prefix, _get_aim_suffix()]))
+
+
 func _update_weapon_overlay() -> void:
 	if weapon_sprite == null:
 		return
+	# The current Rin v003/v004 body frames already contain weapon art for aim,
+	# shoot, reload and transitions. A separate overlay currently creates the
+	# floating/duplicated gun seen in-game, so keep it disabled until the fully
+	# redrawn socket-based pack is installed.
+	weapon_sprite.visible = false
+	return
 	var traversal := bool(player.get("ladder_active")) or bool(player.get("ledge_active"))
 	var movement_base := (
 		player.movement_state
 		in [
 			PlayerController.MovementState.RUN,
+			PlayerController.MovementState.IDLE,
 			PlayerController.MovementState.CROUCH_IDLE,
 			PlayerController.MovementState.CROUCH_MOVE,
 			PlayerController.MovementState.JUMP_RISE,
@@ -487,13 +530,14 @@ func _update_weapon_overlay() -> void:
 		]
 	)
 	var baked_action := (
-		action_kind in [&"weapon_draw", &"weapon_holster", &"shoot", &"reload", &"death", &"hurt"]
+		action_kind in [&"weapon_draw", &"weapon_holster", &"death", &"hurt"]
 	)
 	weapon_sprite.visible = (
 		weapon_pose == WeaponPose.DRAWN
 		and not player.is_dead
 		and not baked_action
-		and (movement_base or traversal)
+		and movement_base
+		and not traversal
 	)
 	if weapon_sprite.visible:
 		_apply_weapon_sprite_asset()
@@ -523,12 +567,14 @@ func _update_runtime_muzzle() -> void:
 	if muzzle == null:
 		return
 	var muzzle_offset := Vector2.ZERO
+	var crouched := player.movement_state in [
+		PlayerController.MovementState.CROUCH_IDLE,
+		PlayerController.MovementState.CROUCH_MOVE,
+	]
 	if displayed_weapon_id == WEAPON_VEKTOR:
-		# Converted world-left points: grip (62,42), muzzle (121,26).
-		muzzle_offset = Vector2(59.0, -16.0) * 0.34
+		muzzle_offset = Vector2(44.0, 0.0) if crouched else Vector2(31.0, -29.0)
 	else:
-		# Converted world-left points: grip (47,44), muzzle (79,24).
-		muzzle_offset = Vector2(32.0, -20.0) * 0.42
+		muzzle_offset = Vector2(32.0, 0.0) if crouched else Vector2(22.0, -31.0)
 
 	# The AimPivot rotates 180 degrees for left aim and the weapon sprite flips
 	# vertically to stay upright. Mirror the marker's local Y the same way.
@@ -544,6 +590,18 @@ func _get_aim_direction() -> Vector2:
 	if value is Vector2 and not (value as Vector2).is_zero_approx():
 		return value as Vector2
 	return Vector2(float(player.facing_direction), 0.0)
+
+
+func _face_body_to_aim() -> void:
+	var direction := _get_aim_direction()
+	if absf(direction.x) <= 0.05:
+		return
+	var facing := signf(direction.x)
+	player.facing_direction = facing
+	player.camera_look_direction = facing
+	var visual_root := get_parent() as Node2D
+	if visual_root != null:
+		visual_root.scale.x = facing * absf(visual_root.scale.x)
 
 
 func _get_aim_suffix() -> String:
@@ -590,7 +648,10 @@ func _get_active_weapon_id() -> StringName:
 
 func _set_combat_enabled(enabled: bool) -> void:
 	if weapon != null:
-		weapon.set("combat_enabled", enabled)
+		if weapon.is_node_ready() and weapon.has_method(&"set_combat_enabled"):
+			weapon.call(&"set_combat_enabled", enabled)
+		else:
+			weapon.set("combat_enabled", enabled)
 
 
 func _start_action(animation: StringName, kind: StringName) -> void:
@@ -613,33 +674,35 @@ func _on_animation_finished() -> void:
 			weapon_pose = WeaponPose.DRAWN
 			_apply_weapon_sprite_asset()
 			_set_combat_enabled(true)
+			if pending_fire_after_draw and weapon != null:
+				pending_fire_after_draw = false
+				weapon.call_deferred(&"try_fire")
+				return
 			if not queued_weapon_id.is_empty() and queued_weapon_id != displayed_weapon_id:
 				_begin_holster(true)
 				return
 		&"weapon_holster":
 			weapon_pose = WeaponPose.HOLSTERED
+			pending_fire_after_draw = false
 			_set_combat_enabled(false)
 			if (
 				not queued_weapon_id.is_empty()
-				and (action_chain == &"switch_draw" or combat_context_active)
+				and action_chain == &"switch_draw"
 			):
 				displayed_weapon_id = queued_weapon_id
 				queued_weapon_id = &""
 				action_chain = &""
 				_begin_draw(displayed_weapon_id)
 				return
+		&"shoot":
+			holster_timer = 0.0
 		&"death":
 			_play(&"death_idle", true)
 			return
 		&"ladder_enter":
 			if action_chain == &"ladder_start" and bool(player.get("ladder_active")):
 				action_chain = &""
-				var start := (
-					&"ladder_start_side"
-					if weapon_pose == WeaponPose.DRAWN
-					else &"ladder_start_back"
-				)
-				_start_action(start, &"ladder_start")
+				_start_action(&"ladder_start_back", &"ladder_start")
 				return
 		&"ladder_finish":
 			if action_chain == &"ladder_exit_top":
@@ -664,10 +727,37 @@ func _play(animation: StringName, restart: bool = false) -> void:
 		return
 	if body_sprite.animation != animation:
 		body_sprite.speed_scale = 1.0
+		_apply_animation_transform(animation)
 		body_sprite.play(animation)
 	elif restart:
+		_apply_animation_transform(animation)
 		body_sprite.stop()
 		body_sprite.play(animation)
+
+
+func _is_crouched_visual_state() -> bool:
+	return player != null and player.movement_state in [
+		PlayerController.MovementState.CROUCH_IDLE,
+		PlayerController.MovementState.CROUCH_MOVE,
+	]
+
+
+func _apply_animation_transform(animation: StringName) -> void:
+	var animation_text := String(animation)
+	if (
+		animation_text.begins_with("base_crouch")
+		or animation_text.begins_with("crouch_shoot")
+		or animation_text.begins_with("crouch_aim")
+		or animation_text.begins_with("crouch_walk")
+		or animation_text.begins_with("crouch_draw")
+		or animation_text.begins_with("crouch_holster")
+		or animation_text.begins_with("crouch_reload")
+	):
+		body_sprite.position = CROUCH_VISUAL_OFFSET
+		body_sprite.scale = CROUCH_VISUAL_SCALE
+	else:
+		body_sprite.position = VISUAL_OFFSET
+		body_sprite.scale = Vector2(VISUAL_SCALE, VISUAL_SCALE)
 
 
 func _build_sprite_frames() -> SpriteFrames:
@@ -675,56 +765,57 @@ func _build_sprite_frames() -> SpriteFrames:
 	if frames.has_animation(&"default"):
 		frames.remove_animation(&"default")
 
-	_add(frames, &"base_idle", "animations/base/idle", 6, 6.0, true)
-	_add(frames, &"base_run", "animations/base/run", 8, 9.0, true)
+	_add(frames, &"base_idle", "animations/base/idle", 1, 1.0, true)
+	_add(frames, &"base_run", "animations/base/run", 8, 12.0, true)
 	_add(frames, &"base_jump_start", "animations/base/jump_start", 3, 10.0, false)
-	_add(frames, &"base_jump_rise", "animations/base/jump_rise", 3, 8.0, true)
-	_add(frames, &"base_fall_loop", "animations/base/fall_loop", 4, 8.0, true)
+	_add(frames, &"base_jump_rise", "animations/base/jump_rise", 2, 8.0, true)
+	_add(frames, &"base_fall_loop", "animations/base/fall_loop", 2, 8.0, true)
 	_add(frames, &"base_land", "animations/base/land", 3, 10.0, false)
 	_add(frames, &"base_crouch_enter", "animations/base/crouch_enter", 3, 10.0, false)
-	_add(frames, &"base_crouch_idle", "animations/base/crouch_idle", 6, 6.0, true)
+	_add(frames, &"base_crouch_idle", "animations/base/crouch_idle", 1, 1.0, true)
+	_add(frames, &"base_crouch_walk", "animations/base/crouch_walk", 6, 10.0, true)
 	_add(frames, &"base_crouch_exit", "animations/base/crouch_exit", 3, 10.0, false)
 
 	_add(frames, &"hurt_light", "animations/combat/body/hurt_light", 1, 7.0, false)
 	_add(frames, &"hurt_heavy", "animations/combat/body/hurt_heavy", 1, 7.0, false)
-	_add(frames, &"knockback", "animations/combat/body/knockback", 3, 9.0, false)
+	_add(frames, &"knockback", "animations/combat/body/knockback", 2, 9.0, false)
 	_add(frames, &"death", "animations/combat/body/death", 4, 7.0, false)
 	_add(frames, &"death_idle", "animations/combat/body/death_idle", 1, 1.0, true)
 
 	_add(frames, &"ladder_back_idle", "animations/traversal/ladder_back_idle", 1, 1.0, true)
-	_add(frames, &"ladder_side_idle", "animations/traversal/ladder_climb_up", 1, 1.0, true)
-	_add(frames, &"ladder_center_enter", "animations/traversal/ladder_center_enter", 2, 8.0, false)
-	_add(frames, &"ladder_enter_side", "animations/traversal/ladder_enter", 2, 8.0, false)
+	_add(frames, &"ladder_side_idle", "animations/traversal/ladder_back_idle", 1, 1.0, true)
+	_add(frames, &"ladder_center_enter", "animations/traversal/ladder_center_enter", 3, 8.0, false)
+	_add(frames, &"ladder_enter_side", "animations/traversal/ladder_center_enter", 3, 8.0, false)
 	_add(
 		frames, &"ladder_start_back", "animations/traversal/ladder_start_climb_back", 2, 8.0, false
 	)
 	_add(
-		frames, &"ladder_start_side", "animations/traversal/ladder_start_climb_side", 2, 8.0, false
+		frames, &"ladder_start_side", "animations/traversal/ladder_start_climb_back", 2, 8.0, false
 	)
-	_add(frames, &"ladder_climb_up_back", "animations/traversal/ladder_climb_up_back", 4, 6.0, true)
+	_add(frames, &"ladder_climb_up_back", "animations/traversal/ladder_climb_up_back", 8, 8.0, true)
 	_add(
 		frames,
 		&"ladder_climb_down_back",
 		"animations/traversal/ladder_climb_down_back",
-		4,
-		6.0,
+		8,
+		8.0,
 		true
 	)
-	_add(frames, &"ladder_climb_up_side", "animations/traversal/ladder_climb_up", 4, 6.0, true)
-	_add(frames, &"ladder_climb_down_side", "animations/traversal/ladder_climb_down", 5, 6.0, true)
+	_add(frames, &"ladder_climb_up_side", "animations/traversal/ladder_climb_up_back", 8, 8.0, true)
+	_add(frames, &"ladder_climb_down_side", "animations/traversal/ladder_climb_down_back", 8, 8.0, true)
 	_add(
 		frames,
 		&"ladder_finish_back",
 		"animations/traversal/ladder_finish_climb_back",
-		2,
+		4,
 		8.0,
 		false
 	)
 	_add(
 		frames,
 		&"ladder_finish_side",
-		"animations/traversal/ladder_finish_climb_side",
-		3,
+		"animations/traversal/ladder_finish_climb_back",
+		4,
 		8.0,
 		false
 	)
@@ -733,7 +824,7 @@ func _build_sprite_frames() -> SpriteFrames:
 		frames,
 		&"ladder_center_exit_bottom",
 		"animations/traversal/ladder_center_exit_bottom",
-		2,
+		3,
 		8.0,
 		false
 	)
@@ -763,7 +854,7 @@ func _build_sprite_frames() -> SpriteFrames:
 		frames,
 		&"draw_vektor12",
 		"animations/weapon_transitions/draw_vektor_from_back",
-		5,
+		4,
 		10.0,
 		false
 	)
@@ -771,11 +862,43 @@ func _build_sprite_frames() -> SpriteFrames:
 		frames,
 		&"holster_vektor12",
 		"animations/weapon_transitions/holster_vektor_to_back",
-		5,
+		4,
 		10.0,
 		false
 	)
 
+	_add(
+		frames,
+		&"crouch_draw_relay9",
+		"animations/weapon_transitions/crouch_draw_relay9",
+		5,
+		10.0,
+		false
+	)
+	_add(
+		frames,
+		&"crouch_holster_relay9",
+		"animations/weapon_transitions/crouch_holster_relay9",
+		5,
+		10.0,
+		false
+	)
+	_add(
+		frames,
+		&"crouch_draw_vektor12",
+		"animations/weapon_transitions/crouch_draw_vektor12",
+		4,
+		10.0,
+		false
+	)
+	_add(
+		frames,
+		&"crouch_holster_vektor12",
+		"animations/weapon_transitions/crouch_holster_vektor12",
+		4,
+		10.0,
+		false
+	)
 	for weapon_name in ["relay9", "vektor12"]:
 		for suffix in ["forward_0", "up_30", "up_50", "up_70", "up_90", "down_diag"]:
 			_add(
@@ -794,11 +917,45 @@ func _build_sprite_frames() -> SpriteFrames:
 				16.0,
 				false
 			)
+			_add(
+				frames,
+				StringName("crouch_aim_%s_%s" % [weapon_name, suffix]),
+				"animations/combat/%s/crouch_shoot_%s" % [weapon_name, suffix],
+				1,
+				1.0,
+				true
+			)
+			_add(
+				frames,
+				StringName("crouch_shoot_%s_%s" % [weapon_name, suffix]),
+				"animations/combat/%s/crouch_shoot_%s" % [weapon_name, suffix],
+				3 if weapon_name == "vektor12" else 2,
+				16.0,
+				false
+			)
+			if suffix == "forward_0":
+				_add(
+					frames,
+					StringName("crouch_walk_%s_%s" % [weapon_name, suffix]),
+					"animations/combat/%s/crouch_walk_%s" % [weapon_name, suffix],
+					4 if weapon_name == "vektor12" else 3,
+					8.0,
+					true
+				)
+		var reload_count := 5 if weapon_name == "relay9" else 4
 		_add(
 			frames,
 			StringName("reload_%s" % weapon_name),
 			"animations/combat/%s/reload" % weapon_name,
-			6,
+			reload_count,
+			6.0,
+			false
+		)
+		_add(
+			frames,
+			StringName("crouch_reload_%s" % weapon_name),
+			"animations/combat/%s/crouch_reload" % weapon_name,
+			3 if weapon_name == "relay9" else 4,
 			6.0,
 			false
 		)

@@ -4,8 +4,8 @@ extends "res://gameplay/player/player_controller_adventure.gd"
 # tuned here without changing the shared controller used by older test scenes.
 const RIN_RUN_SPEED := 198.0
 const RIN_LADDER_SPEED := 96.0
-const RIN_LEDGE_PULL_DURATION := 0.625
-const RIN_LEDGE_GRAB_LOCK := 0.48
+const RIN_LEDGE_PULL_DURATION := 0.46
+const RIN_LEDGE_GRAB_LOCK := 0.08
 
 var rin_ledge_grab_lock := 0.0
 var rin_pending_pull_up := false

@@ -1,0 +1,78 @@
+{
+  "weapon_model": "integrated_back_cannon_baked_into_body_frames",
+  "facing": "right",
+  "frame_size": [
+    96,
+    96
+  ],
+  "eye_role": "detection_state_indicator_only",
+  "separate_weapon_sprite_recommended": false,
+  "states": {
+    "not_detected": {
+      "eye": "green",
+      "cannon": "hidden/baked in closed hatch",
+      "animations": [
+        "not_detected_idle",
+        "not_detected_patrol",
+        "idle",
+        "patrol"
+      ]
+    },
+    "heard_suspicious": {
+      "eye": "yellow",
+      "cannon": "integrated hatch opens and cannon deploys",
+      "animations": [
+        "heard_cannon_deploy",
+        "heard_idle_cannon_ready",
+        "heard_idle",
+        "heard_patrol"
+      ]
+    },
+    "lost_target": {
+      "eye": "green",
+      "cannon": "integrated cannon retracts into back hatch",
+      "animations": [
+        "not_detected_cannon_retract"
+      ]
+    },
+    "detected_attack": {
+      "eye": "red",
+      "cannon": "integrated cannon laser-locks and fires",
+      "animations": [
+        "alert_cannon_aim",
+        "cannon_laser_lock",
+        "cannon_fire",
+        "cannon_attack_full",
+        "ranged_attack_full"
+      ]
+    }
+  },
+  "integrated_back_cannon": {
+    "mount": [
+      58,
+      43
+    ],
+    "pivot": [
+      62,
+      43
+    ],
+    "muzzle": [
+      90,
+      43
+    ],
+    "projectile_spawn": [
+      94,
+      43
+    ],
+    "laser_origin": [
+      90,
+      43
+    ],
+    "shell_eject": null,
+    "note": "Energy cannon is baked into deployed body frames; use this only for muzzle/projectile/effect origins."
+  },
+  "legacy_v004_overlay": "weapons/legacy_v004_procedural_overlay kept only for reference; do not integrate.",
+  "telegraph_effect": "effects/back_cannon_laser_sight",
+  "muzzle_flash_effect": "effects/back_cannon_muzzle_flash",
+  "projectile_effect": "effects/back_cannon_projectile"
+}

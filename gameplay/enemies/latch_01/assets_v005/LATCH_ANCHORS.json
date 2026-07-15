@@ -1,0 +1,1256 @@
+{
+  "attack_full": [
+    {
+      "frame_size": [
+        96,
+        96
+      ],
+      "floor_y": 88,
+      "body_hitbox": [
+        10,
+        56,
+        76,
+        30
+      ],
+      "front_sensor": [
+        82,
+        67,
+        14,
+        18
+      ],
+      "attack_hitbox": [
+        70,
+        67,
+        28,
+        20
+      ],
+      "attack_origin": [
+        84,
+        71
+      ],
+      "damage_core": [
+        48,
+        69
+      ],
+      "eye": [
+        27,
+        62
+      ]
+    },
+    {
+      "frame_size": [
+        96,
+        96
+      ],
+      "floor_y": 88,
+      "body_hitbox": [
+        10,
+        57,
+        76,
+        29
+      ],
+      "front_sensor": [
+        82,
+        68,
+        14,
+        18
+      ],
+      "attack_hitbox": [
+        70,
+        68,
+        28,
+        20
+      ],
+      "attack_origin": [
+        84,
+        71
+      ],
+      "damage_core": [
+        48,
+        70
+      ],
+      "eye": [
+        27,
+        63
+      ]
+    },
+    {
+      "frame_size": [
+        96,
+        96
+      ],
+      "floor_y": 88,
+      "body_hitbox": [
+        10,
+        48,
+        76,
+        38
+      ],
+      "front_sensor": [
+        82,
+        63,
+        14,
+        18
+      ],
+      "attack_hitbox": [
+        70,
+        63,
+        28,
+        20
+      ],
+      "attack_origin": [
+        84,
+        67
+      ],
+      "damage_core": [
+        48,
+        65
+      ],
+      "eye": [
+        27,
+        57
+      ]
+    },
+    {
+      "frame_size": [
+        96,
+        96
+      ],
+      "floor_y": 88,
+      "body_hitbox": [
+        10,
+        51,
+        76,
+        35
+      ],
+      "front_sensor": [
+        82,
+        64,
+        14,
+        18
+      ],
+      "attack_hitbox": [
+        70,
+        64,
+        28,
+        20
+      ],
+      "attack_origin": [
+        84,
+        69
+      ],
+      "damage_core": [
+        48,
+        66
+      ],
+      "eye": [
+        27,
+        59
+      ]
+    }
+  ],
+  "attack_lunge": [
+    {
+      "frame_size": [
+        96,
+        96
+      ],
+      "floor_y": 88,
+      "body_hitbox": [
+        10,
+        57,
+        76,
+        29
+      ],
+      "front_sensor": [
+        82,
+        68,
+        14,
+        18
+      ],
+      "attack_hitbox": [
+        70,
+        68,
+        28,
+        20
+      ],
+      "attack_origin": [
+        84,
+        71
+      ],
+      "damage_core": [
+        48,
+        70
+      ],
+      "eye": [
+        27,
+        63
+      ]
+    },
+    {
+      "frame_size": [
+        96,
+        96
+      ],
+      "floor_y": 88,
+      "body_hitbox": [
+        12,
+        57,
+        76,
+        29
+      ],
+      "front_sensor": [
+        84,
+        68,
+        14,
+        18
+      ],
+      "attack_hitbox": [
+        72,
+        68,
+        28,
+        20
+      ],
+      "attack_origin": [
+        86,
+        71
+      ],
+      "damage_core": [
+        50,
+        70
+      ],
+      "eye": [
+        29,
+        63
+      ]
+    }
+  ],
+  "attack_recover": [
+    {
+      "frame_size": [
+        96,
+        96
+      ],
+      "floor_y": 88,
+      "body_hitbox": [
+        10,
+        48,
+        76,
+        38
+      ],
+      "front_sensor": [
+        82,
+        63,
+        14,
+        18
+      ],
+      "attack_hitbox": [
+        70,
+        63,
+        28,
+        20
+      ],
+      "attack_origin": [
+        84,
+        67
+      ],
+      "damage_core": [
+        48,
+        65
+      ],
+      "eye": [
+        27,
+        57
+      ]
+    },
+    {
+      "frame_size": [
+        96,
+        96
+      ],
+      "floor_y": 88,
+      "body_hitbox": [
+        10,
+        51,
+        76,
+        35
+      ],
+      "front_sensor": [
+        82,
+        64,
+        14,
+        18
+      ],
+      "attack_hitbox": [
+        70,
+        64,
+        28,
+        20
+      ],
+      "attack_origin": [
+        84,
+        69
+      ],
+      "damage_core": [
+        48,
+        66
+      ],
+      "eye": [
+        27,
+        59
+      ]
+    }
+  ],
+  "attack_windup": [
+    {
+      "frame_size": [
+        96,
+        96
+      ],
+      "floor_y": 88,
+      "body_hitbox": [
+        10,
+        56,
+        76,
+        30
+      ],
+      "front_sensor": [
+        82,
+        67,
+        14,
+        18
+      ],
+      "attack_hitbox": [
+        70,
+        67,
+        28,
+        20
+      ],
+      "attack_origin": [
+        84,
+        71
+      ],
+      "damage_core": [
+        48,
+        69
+      ],
+      "eye": [
+        27,
+        62
+      ]
+    },
+    {
+      "frame_size": [
+        96,
+        96
+      ],
+      "floor_y": 88,
+      "body_hitbox": [
+        9,
+        56,
+        76,
+        30
+      ],
+      "front_sensor": [
+        81,
+        67,
+        14,
+        18
+      ],
+      "attack_hitbox": [
+        69,
+        67,
+        28,
+        20
+      ],
+      "attack_origin": [
+        83,
+        71
+      ],
+      "damage_core": [
+        47,
+        69
+      ],
+      "eye": [
+        26,
+        62
+      ]
+    }
+  ],
+  "death": [
+    {
+      "frame_size": [
+        96,
+        96
+      ],
+      "floor_y": 88,
+      "body_hitbox": [
+        10,
+        51,
+        76,
+        35
+      ],
+      "front_sensor": [
+        82,
+        64,
+        14,
+        18
+      ],
+      "attack_hitbox": [
+        70,
+        64,
+        16,
+        20
+      ],
+      "attack_origin": [
+        84,
+        69
+      ],
+      "damage_core": [
+        48,
+        66
+      ],
+      "eye": [
+        27,
+        59
+      ]
+    },
+    {
+      "frame_size": [
+        96,
+        96
+      ],
+      "floor_y": 88,
+      "body_hitbox": [
+        10,
+        56,
+        76,
+        30
+      ],
+      "front_sensor": [
+        82,
+        67,
+        14,
+        18
+      ],
+      "attack_hitbox": [
+        70,
+        67,
+        16,
+        20
+      ],
+      "attack_origin": [
+        84,
+        71
+      ],
+      "damage_core": [
+        48,
+        69
+      ],
+      "eye": [
+        27,
+        62
+      ]
+    },
+    {
+      "frame_size": [
+        96,
+        96
+      ],
+      "floor_y": 88,
+      "body_hitbox": [
+        10,
+        63,
+        76,
+        23
+      ],
+      "front_sensor": [
+        82,
+        71,
+        14,
+        18
+      ],
+      "attack_hitbox": [
+        70,
+        71,
+        16,
+        20
+      ],
+      "attack_origin": [
+        84,
+        74
+      ],
+      "damage_core": [
+        48,
+        72
+      ],
+      "eye": [
+        27,
+        67
+      ]
+    }
+  ],
+  "disabled_idle": [
+    {
+      "frame_size": [
+        96,
+        96
+      ],
+      "floor_y": 88,
+      "body_hitbox": [
+        10,
+        63,
+        76,
+        23
+      ],
+      "front_sensor": [
+        82,
+        71,
+        14,
+        18
+      ],
+      "attack_hitbox": [
+        70,
+        71,
+        16,
+        20
+      ],
+      "attack_origin": [
+        84,
+        74
+      ],
+      "damage_core": [
+        48,
+        72
+      ],
+      "eye": [
+        27,
+        67
+      ]
+    }
+  ],
+  "hurt_heavy": [
+    {
+      "frame_size": [
+        96,
+        96
+      ],
+      "floor_y": 88,
+      "body_hitbox": [
+        10,
+        50,
+        76,
+        36
+      ],
+      "front_sensor": [
+        82,
+        64,
+        14,
+        18
+      ],
+      "attack_hitbox": [
+        70,
+        64,
+        16,
+        20
+      ],
+      "attack_origin": [
+        84,
+        68
+      ],
+      "damage_core": [
+        48,
+        66
+      ],
+      "eye": [
+        27,
+        58
+      ]
+    },
+    {
+      "frame_size": [
+        96,
+        96
+      ],
+      "floor_y": 88,
+      "body_hitbox": [
+        8,
+        51,
+        76,
+        35
+      ],
+      "front_sensor": [
+        80,
+        64,
+        14,
+        18
+      ],
+      "attack_hitbox": [
+        68,
+        64,
+        16,
+        20
+      ],
+      "attack_origin": [
+        82,
+        69
+      ],
+      "damage_core": [
+        46,
+        66
+      ],
+      "eye": [
+        25,
+        59
+      ]
+    },
+    {
+      "frame_size": [
+        96,
+        96
+      ],
+      "floor_y": 88,
+      "body_hitbox": [
+        10,
+        56,
+        76,
+        30
+      ],
+      "front_sensor": [
+        82,
+        67,
+        14,
+        18
+      ],
+      "attack_hitbox": [
+        70,
+        67,
+        16,
+        20
+      ],
+      "attack_origin": [
+        84,
+        71
+      ],
+      "damage_core": [
+        48,
+        69
+      ],
+      "eye": [
+        27,
+        62
+      ]
+    },
+    {
+      "frame_size": [
+        96,
+        96
+      ],
+      "floor_y": 88,
+      "body_hitbox": [
+        10,
+        51,
+        76,
+        35
+      ],
+      "front_sensor": [
+        82,
+        64,
+        14,
+        18
+      ],
+      "attack_hitbox": [
+        70,
+        64,
+        16,
+        20
+      ],
+      "attack_origin": [
+        84,
+        69
+      ],
+      "damage_core": [
+        48,
+        66
+      ],
+      "eye": [
+        27,
+        59
+      ]
+    }
+  ],
+  "hurt_light": [
+    {
+      "frame_size": [
+        96,
+        96
+      ],
+      "floor_y": 88,
+      "body_hitbox": [
+        10,
+        50,
+        76,
+        36
+      ],
+      "front_sensor": [
+        82,
+        64,
+        14,
+        18
+      ],
+      "attack_hitbox": [
+        70,
+        64,
+        16,
+        20
+      ],
+      "attack_origin": [
+        84,
+        68
+      ],
+      "damage_core": [
+        48,
+        66
+      ],
+      "eye": [
+        27,
+        58
+      ]
+    },
+    {
+      "frame_size": [
+        96,
+        96
+      ],
+      "floor_y": 88,
+      "body_hitbox": [
+        10,
+        51,
+        76,
+        35
+      ],
+      "front_sensor": [
+        82,
+        64,
+        14,
+        18
+      ],
+      "attack_hitbox": [
+        70,
+        64,
+        16,
+        20
+      ],
+      "attack_origin": [
+        84,
+        69
+      ],
+      "damage_core": [
+        48,
+        66
+      ],
+      "eye": [
+        27,
+        59
+      ]
+    },
+    {
+      "frame_size": [
+        96,
+        96
+      ],
+      "floor_y": 88,
+      "body_hitbox": [
+        10,
+        51,
+        76,
+        35
+      ],
+      "front_sensor": [
+        82,
+        64,
+        14,
+        18
+      ],
+      "attack_hitbox": [
+        70,
+        64,
+        16,
+        20
+      ],
+      "attack_origin": [
+        84,
+        69
+      ],
+      "damage_core": [
+        48,
+        66
+      ],
+      "eye": [
+        27,
+        59
+      ]
+    }
+  ],
+  "idle": [
+    {
+      "frame_size": [
+        96,
+        96
+      ],
+      "floor_y": 88,
+      "body_hitbox": [
+        10,
+        51,
+        76,
+        35
+      ],
+      "front_sensor": [
+        82,
+        64,
+        14,
+        18
+      ],
+      "attack_hitbox": [
+        70,
+        64,
+        16,
+        20
+      ],
+      "attack_origin": [
+        84,
+        69
+      ],
+      "damage_core": [
+        48,
+        66
+      ],
+      "eye": [
+        27,
+        59
+      ]
+    },
+    {
+      "frame_size": [
+        96,
+        96
+      ],
+      "floor_y": 88,
+      "body_hitbox": [
+        10,
+        55,
+        76,
+        31
+      ],
+      "front_sensor": [
+        82,
+        67,
+        14,
+        18
+      ],
+      "attack_hitbox": [
+        70,
+        67,
+        16,
+        20
+      ],
+      "attack_origin": [
+        84,
+        70
+      ],
+      "damage_core": [
+        48,
+        68
+      ],
+      "eye": [
+        27,
+        61
+      ]
+    },
+    {
+      "frame_size": [
+        96,
+        96
+      ],
+      "floor_y": 88,
+      "body_hitbox": [
+        10,
+        51,
+        76,
+        35
+      ],
+      "front_sensor": [
+        82,
+        64,
+        14,
+        18
+      ],
+      "attack_hitbox": [
+        70,
+        64,
+        16,
+        20
+      ],
+      "attack_origin": [
+        84,
+        69
+      ],
+      "damage_core": [
+        48,
+        66
+      ],
+      "eye": [
+        27,
+        59
+      ]
+    },
+    {
+      "frame_size": [
+        96,
+        96
+      ],
+      "floor_y": 88,
+      "body_hitbox": [
+        10,
+        55,
+        76,
+        31
+      ],
+      "front_sensor": [
+        82,
+        67,
+        14,
+        18
+      ],
+      "attack_hitbox": [
+        70,
+        67,
+        16,
+        20
+      ],
+      "attack_origin": [
+        84,
+        70
+      ],
+      "damage_core": [
+        48,
+        68
+      ],
+      "eye": [
+        27,
+        61
+      ]
+    }
+  ],
+  "patrol": [
+    {
+      "frame_size": [
+        96,
+        96
+      ],
+      "floor_y": 88,
+      "body_hitbox": [
+        10,
+        50,
+        76,
+        36
+      ],
+      "front_sensor": [
+        82,
+        64,
+        14,
+        18
+      ],
+      "attack_hitbox": [
+        70,
+        64,
+        16,
+        20
+      ],
+      "attack_origin": [
+        84,
+        68
+      ],
+      "damage_core": [
+        48,
+        66
+      ],
+      "eye": [
+        27,
+        58
+      ]
+    },
+    {
+      "frame_size": [
+        96,
+        96
+      ],
+      "floor_y": 88,
+      "body_hitbox": [
+        10,
+        49,
+        76,
+        37
+      ],
+      "front_sensor": [
+        82,
+        63,
+        14,
+        18
+      ],
+      "attack_hitbox": [
+        70,
+        63,
+        16,
+        20
+      ],
+      "attack_origin": [
+        84,
+        68
+      ],
+      "damage_core": [
+        48,
+        66
+      ],
+      "eye": [
+        27,
+        57
+      ]
+    },
+    {
+      "frame_size": [
+        96,
+        96
+      ],
+      "floor_y": 88,
+      "body_hitbox": [
+        10,
+        51,
+        76,
+        35
+      ],
+      "front_sensor": [
+        82,
+        64,
+        14,
+        18
+      ],
+      "attack_hitbox": [
+        70,
+        64,
+        16,
+        20
+      ],
+      "attack_origin": [
+        84,
+        69
+      ],
+      "damage_core": [
+        48,
+        66
+      ],
+      "eye": [
+        27,
+        59
+      ]
+    },
+    {
+      "frame_size": [
+        96,
+        96
+      ],
+      "floor_y": 88,
+      "body_hitbox": [
+        10,
+        52,
+        76,
+        34
+      ],
+      "front_sensor": [
+        82,
+        65,
+        14,
+        18
+      ],
+      "attack_hitbox": [
+        70,
+        65,
+        16,
+        20
+      ],
+      "attack_origin": [
+        84,
+        69
+      ],
+      "damage_core": [
+        48,
+        67
+      ],
+      "eye": [
+        27,
+        59
+      ]
+    },
+    {
+      "frame_size": [
+        96,
+        96
+      ],
+      "floor_y": 88,
+      "body_hitbox": [
+        10,
+        51,
+        76,
+        35
+      ],
+      "front_sensor": [
+        82,
+        64,
+        14,
+        18
+      ],
+      "attack_hitbox": [
+        70,
+        64,
+        16,
+        20
+      ],
+      "attack_origin": [
+        84,
+        69
+      ],
+      "damage_core": [
+        48,
+        66
+      ],
+      "eye": [
+        27,
+        59
+      ]
+    },
+    {
+      "frame_size": [
+        96,
+        96
+      ],
+      "floor_y": 88,
+      "body_hitbox": [
+        10,
+        49,
+        76,
+        37
+      ],
+      "front_sensor": [
+        82,
+        63,
+        14,
+        18
+      ],
+      "attack_hitbox": [
+        70,
+        63,
+        16,
+        20
+      ],
+      "attack_origin": [
+        84,
+        68
+      ],
+      "damage_core": [
+        48,
+        66
+      ],
+      "eye": [
+        27,
+        57
+      ]
+    }
+  ],
+  "turn_hint": [
+    {
+      "frame_size": [
+        96,
+        96
+      ],
+      "floor_y": 88,
+      "body_hitbox": [
+        10,
+        51,
+        76,
+        35
+      ],
+      "front_sensor": [
+        82,
+        64,
+        14,
+        18
+      ],
+      "attack_hitbox": [
+        70,
+        64,
+        16,
+        20
+      ],
+      "attack_origin": [
+        84,
+        69
+      ],
+      "damage_core": [
+        48,
+        66
+      ],
+      "eye": [
+        27,
+        59
+      ]
+    }
+  ],
+  "_weapon_semantics": {
+    "ranged_attack_model": "eye_designates_front_rail_emitter_fires",
+    "facing": "right",
+    "frame_size": [
+      96,
+      96
+    ],
+    "eye_aim_origin": [
+      28,
+      61
+    ],
+    "front_rail_emitter": {
+      "visual": "weapons/front_rail_emitter_right.png",
+      "mount": [
+        60,
+        61
+      ],
+      "pivot": [
+        74,
+        70
+      ],
+      "muzzle": [
+        91,
+        69
+      ],
+      "projectile_spawn": [
+        94,
+        69
+      ],
+      "shell_eject": null,
+      "note": "LATCH is energy/rail weapon; no shell casing."
+    },
+    "telegraph_effect": "effects/red_eye_laser_sight",
+    "muzzle_flash_effect": "effects/front_rail_muzzle_flash",
+    "projectile_effect": "effects/front_rail_projectile",
+    "melee_attack": {
+      "attack_origin": [
+        84,
+        71
+      ],
+      "hitbox": [
+        70,
+        67,
+        28,
+        20
+      ]
+    }
+  }
+}

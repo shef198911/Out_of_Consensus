@@ -6,6 +6,8 @@ const LADDER_ENTRY_VERTICAL_PADDING := 96.0
 const LADDER_END_ENTRY_ZONE := 46.0
 const LADDER_REENTRY_LOCK := 0.34
 const LADDER_SIDE_EXIT_THRESHOLD := 0.52
+const LADDER_ENTRY_HORIZONTAL_DOMINANCE := 1.18
+const LADDER_SIDE_EXIT_LOCK := 0.16
 const LADDER_END_EXIT_WINDOW := 24.0
 const LADDER_WORLD_MASK := (1 << 0) | (1 << 11)
 const LADDER_PLAYER_HALF_HEIGHT := 24.0
@@ -25,6 +27,7 @@ var active_ladder: LadderArea
 var ladder_reentry_timer: float = 0.0
 var ladder_saved_z_index: int = 0
 var ladder_requires_vertical_neutral: bool = false
+var ladder_side_exit_lock_timer: float = 0.0
 
 
 func _input(event: InputEvent) -> void:
@@ -37,8 +40,10 @@ func _input(event: InputEvent) -> void:
 
 func _physics_process(delta: float) -> void:
 	ladder_reentry_timer = maxf(ladder_reentry_timer - delta, 0.0)
+	ladder_side_exit_lock_timer = maxf(ladder_side_exit_lock_timer - delta, 0.0)
 
 	var vertical_axis := _read_ladder_vertical_axis()
+	var horizontal_axis := Input.get_axis(&"move_left", &"move_right")
 	if (
 		ladder_requires_vertical_neutral
 		and absf(vertical_axis) < LADDER_ENTRY_DEADZONE
@@ -54,7 +59,7 @@ func _physics_process(delta: float) -> void:
 		and hitstun_timer <= 0.0
 		and ladder_reentry_timer <= 0.0
 		and not ladder_requires_vertical_neutral
-		and absf(vertical_axis) >= LADDER_ENTRY_DEADZONE
+		and _has_ladder_entry_intent(vertical_axis, horizontal_axis)
 	):
 		var candidate := _find_nearby_ladder()
 		if candidate != null and _can_enter_ladder(candidate, vertical_axis):
@@ -82,6 +87,7 @@ func _enter_ladder(ladder: LadderArea) -> void:
 	ladder_active = true
 	ladder_reentry_timer = 0.0
 	ladder_requires_vertical_neutral = false
+	ladder_side_exit_lock_timer = LADDER_SIDE_EXIT_LOCK
 
 	if is_crouching:
 		_set_crouching(false, true)
@@ -128,7 +134,10 @@ func _update_ladder_motion(delta: float) -> void:
 	var near_top := global_position.y <= top_y + LADDER_END_EXIT_WINDOW
 	var near_bottom := global_position.y >= bottom_y - LADDER_END_EXIT_WINDOW
 
-	if absf(horizontal_axis) >= LADDER_SIDE_EXIT_THRESHOLD:
+	if (
+		ladder_side_exit_lock_timer <= 0.0
+		and absf(horizontal_axis) >= LADDER_SIDE_EXIT_THRESHOLD
+	):
 		var side_direction := signf(horizontal_axis)
 		var side_exit := _find_side_platform_exit(side_direction)
 		if not side_exit.is_empty():
@@ -193,6 +202,7 @@ func _exit_ladder_to_side(
 	camera_look_direction = direction
 	visual_root.scale.x = direction * absf(visual_root.scale.x)
 	last_floor_position = exit_position
+	_update_movement_state(is_on_floor())
 
 
 func _find_side_platform_exit(direction: float) -> Dictionary:
@@ -394,8 +404,14 @@ func _find_nearby_ladder() -> LadderArea:
 	return best_ladder
 
 
-func _can_enter_ladder(ladder: LadderArea, vertical_axis: float) -> bool:
+func _has_ladder_entry_intent(vertical_axis: float, horizontal_axis: float) -> bool:
 	if absf(vertical_axis) < LADDER_ENTRY_DEADZONE:
+		return false
+	return absf(vertical_axis) >= absf(horizontal_axis) * LADDER_ENTRY_HORIZONTAL_DOMINANCE
+
+
+func _can_enter_ladder(ladder: LadderArea, vertical_axis: float) -> bool:
+	if not _has_ladder_entry_intent(vertical_axis, Input.get_axis(&"move_left", &"move_right")):
 		return false
 
 	var top_y := ladder.get_top_exit_y()

@@ -1,0 +1,368 @@
+{
+  "name": "LATCH game-ready pack",
+  "version": "v005",
+  "created_local": "2026-07-15T01:58:43",
+  "changes_from_v004": [
+    "Replaced procedural overlay cannon with AI-rendered integrated back cannon baked into body frames",
+    "Cannon now matches LATCH material, perspective, lighting, and hatch design",
+    "Kept detection logic green/yellow/red",
+    "Updated weapon points to integrated_back_cannon and marked separate weapon sprite not recommended"
+  ],
+  "detection_states": "LATCH_DETECTION_STATES.json",
+  "weapon_points": "LATCH_WEAPON_POINTS.json",
+  "combat_semantics": {
+    "green_eye": "not detected, integrated cannon hidden",
+    "yellow_eye": "heard/suspicious, hatch opens and cannon deploys",
+    "red_eye": "detected/attack, integrated cannon laser-locks and fires",
+    "eye": "state indicator only",
+    "ranged_weapon": "integrated back cannon baked into frames"
+  },
+  "animations": [
+    {
+      "id": "animations.alert_cannon_aim",
+      "folder": "animations/alert_cannon_aim",
+      "frame_count": 3,
+      "frame_size": [
+        96,
+        96
+      ],
+      "loop": false
+    },
+    {
+      "id": "animations.alert_detected",
+      "folder": "animations/alert_detected",
+      "frame_count": 4,
+      "frame_size": [
+        96,
+        96
+      ],
+      "loop": false
+    },
+    {
+      "id": "animations.attack_full",
+      "folder": "animations/attack_full",
+      "frame_count": 4,
+      "frame_size": [
+        96,
+        96
+      ],
+      "loop": false
+    },
+    {
+      "id": "animations.attack_lunge",
+      "folder": "animations/attack_lunge",
+      "frame_count": 2,
+      "frame_size": [
+        96,
+        96
+      ],
+      "loop": false
+    },
+    {
+      "id": "animations.attack_recover",
+      "folder": "animations/attack_recover",
+      "frame_count": 2,
+      "frame_size": [
+        96,
+        96
+      ],
+      "loop": false
+    },
+    {
+      "id": "animations.attack_windup",
+      "folder": "animations/attack_windup",
+      "frame_count": 2,
+      "frame_size": [
+        96,
+        96
+      ],
+      "loop": false
+    },
+    {
+      "id": "animations.cannon_attack_full",
+      "folder": "animations/cannon_attack_full",
+      "frame_count": 10,
+      "frame_size": [
+        96,
+        96
+      ],
+      "loop": false
+    },
+    {
+      "id": "animations.cannon_cooldown",
+      "folder": "animations/cannon_cooldown",
+      "frame_count": 2,
+      "frame_size": [
+        96,
+        96
+      ],
+      "loop": false
+    },
+    {
+      "id": "animations.cannon_fire",
+      "folder": "animations/cannon_fire",
+      "frame_count": 4,
+      "frame_size": [
+        96,
+        96
+      ],
+      "loop": false
+    },
+    {
+      "id": "animations.cannon_laser_lock",
+      "folder": "animations/cannon_laser_lock",
+      "frame_count": 3,
+      "frame_size": [
+        96,
+        96
+      ],
+      "loop": false
+    },
+    {
+      "id": "animations.death",
+      "folder": "animations/death",
+      "frame_count": 3,
+      "frame_size": [
+        96,
+        96
+      ],
+      "loop": false
+    },
+    {
+      "id": "animations.disabled_idle",
+      "folder": "animations/disabled_idle",
+      "frame_count": 1,
+      "frame_size": [
+        96,
+        96
+      ],
+      "loop": true
+    },
+    {
+      "id": "animations.heard_cannon_deploy",
+      "folder": "animations/heard_cannon_deploy",
+      "frame_count": 4,
+      "frame_size": [
+        96,
+        96
+      ],
+      "loop": false
+    },
+    {
+      "id": "animations.heard_idle",
+      "folder": "animations/heard_idle",
+      "frame_count": 4,
+      "frame_size": [
+        96,
+        96
+      ],
+      "loop": true
+    },
+    {
+      "id": "animations.heard_idle_cannon_ready",
+      "folder": "animations/heard_idle_cannon_ready",
+      "frame_count": 4,
+      "frame_size": [
+        96,
+        96
+      ],
+      "loop": true
+    },
+    {
+      "id": "animations.heard_patrol",
+      "folder": "animations/heard_patrol",
+      "frame_count": 4,
+      "frame_size": [
+        96,
+        96
+      ],
+      "loop": true
+    },
+    {
+      "id": "animations.heard_turn_hint",
+      "folder": "animations/heard_turn_hint",
+      "frame_count": 1,
+      "frame_size": [
+        96,
+        96
+      ],
+      "loop": false
+    },
+    {
+      "id": "animations.hurt_heavy",
+      "folder": "animations/hurt_heavy",
+      "frame_count": 4,
+      "frame_size": [
+        96,
+        96
+      ],
+      "loop": false
+    },
+    {
+      "id": "animations.hurt_light",
+      "folder": "animations/hurt_light",
+      "frame_count": 3,
+      "frame_size": [
+        96,
+        96
+      ],
+      "loop": false
+    },
+    {
+      "id": "animations.idle",
+      "folder": "animations/idle",
+      "frame_count": 4,
+      "frame_size": [
+        96,
+        96
+      ],
+      "loop": true
+    },
+    {
+      "id": "animations.melee_attack_full",
+      "folder": "animations/melee_attack_full",
+      "frame_count": 4,
+      "frame_size": [
+        96,
+        96
+      ],
+      "loop": false
+    },
+    {
+      "id": "animations.melee_attack_lunge",
+      "folder": "animations/melee_attack_lunge",
+      "frame_count": 2,
+      "frame_size": [
+        96,
+        96
+      ],
+      "loop": false
+    },
+    {
+      "id": "animations.melee_attack_recover",
+      "folder": "animations/melee_attack_recover",
+      "frame_count": 2,
+      "frame_size": [
+        96,
+        96
+      ],
+      "loop": false
+    },
+    {
+      "id": "animations.melee_attack_windup",
+      "folder": "animations/melee_attack_windup",
+      "frame_count": 2,
+      "frame_size": [
+        96,
+        96
+      ],
+      "loop": false
+    },
+    {
+      "id": "animations.not_detected_cannon_retract",
+      "folder": "animations/not_detected_cannon_retract",
+      "frame_count": 4,
+      "frame_size": [
+        96,
+        96
+      ],
+      "loop": false
+    },
+    {
+      "id": "animations.not_detected_idle",
+      "folder": "animations/not_detected_idle",
+      "frame_count": 4,
+      "frame_size": [
+        96,
+        96
+      ],
+      "loop": true
+    },
+    {
+      "id": "animations.not_detected_patrol",
+      "folder": "animations/not_detected_patrol",
+      "frame_count": 4,
+      "frame_size": [
+        96,
+        96
+      ],
+      "loop": true
+    },
+    {
+      "id": "animations.patrol",
+      "folder": "animations/patrol",
+      "frame_count": 4,
+      "frame_size": [
+        96,
+        96
+      ],
+      "loop": true
+    },
+    {
+      "id": "animations.ranged_aim",
+      "folder": "animations/ranged_aim",
+      "frame_count": 3,
+      "frame_size": [
+        96,
+        96
+      ],
+      "loop": false
+    },
+    {
+      "id": "animations.ranged_attack_full",
+      "folder": "animations/ranged_attack_full",
+      "frame_count": 9,
+      "frame_size": [
+        96,
+        96
+      ],
+      "loop": false
+    },
+    {
+      "id": "animations.ranged_charge",
+      "folder": "animations/ranged_charge",
+      "frame_count": 3,
+      "frame_size": [
+        96,
+        96
+      ],
+      "loop": false
+    },
+    {
+      "id": "animations.ranged_cooldown",
+      "folder": "animations/ranged_cooldown",
+      "frame_count": 2,
+      "frame_size": [
+        96,
+        96
+      ],
+      "loop": false
+    },
+    {
+      "id": "animations.ranged_fire",
+      "folder": "animations/ranged_fire",
+      "frame_count": 3,
+      "frame_size": [
+        96,
+        96
+      ],
+      "loop": false
+    },
+    {
+      "id": "animations.turn_hint",
+      "folder": "animations/turn_hint",
+      "frame_count": 1,
+      "frame_size": [
+        96,
+        96
+      ],
+      "loop": false
+    }
+  ],
+  "qa": {
+    "problem_count": 0,
+    "problems": [],
+    "animation_count": 34,
+    "frame_count": 115
+  }
+}

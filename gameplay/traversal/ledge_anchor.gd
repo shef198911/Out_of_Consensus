@@ -8,7 +8,7 @@ extends Node2D
 
 @export var enabled: bool = true
 @export var allow_pull_up: bool = true
-@export_range(12.0, 36.0, 1.0) var horizontal_hang_offset: float = 18.0
+@export_range(8.0, 36.0, 1.0) var horizontal_hang_offset: float = 11.0
 @export_range(18.0, 38.0, 1.0) var vertical_hang_offset: float = 25.0
 @export_range(20.0, 40.0, 1.0) var stand_inside_offset: float = 27.0
 @export_range(22.0, 34.0, 1.0) var stand_vertical_offset: float = 26.0
