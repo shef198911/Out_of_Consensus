@@ -1,6 +1,14 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://gameplay/levels/silent_relay/m5_full_blockout.gd" id="1_blockout"]
+[ext_resource type="Script" path="res://gameplay/levels/silent_relay/m507_route_expansion.gd" id="2_expansion"]
+[ext_resource type="Script" path="res://gameplay/levels/silent_relay/m5_relay_core_final.gd" id="3_core"]
 
 [node name="M502FullBlockout" type="Node2D"]
 script = ExtResource("1_blockout")
+
+[node name="M507RouteExpansionController" type="Node" parent="."]
+script = ExtResource("2_expansion")
+
+[node name="M507RelayCoreController" type="Node" parent="."]
+script = ExtResource("3_core")

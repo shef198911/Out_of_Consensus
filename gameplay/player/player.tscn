@@ -43,23 +43,6 @@ crouch_shape = SubResource("PlayerCrouchShape")
 [node name="VisualRoot" type="Node2D" parent="."]
 unique_name_in_owner = true
 
-[node name="Body" type="Polygon2D" parent="VisualRoot"]
-polygon = PackedVector2Array(-10, -22, 8, -22, 11, -13, 10, 19, 5, 23, -7, 23, -11, 17, -11, -14)
-color = Color(0.627, 0.518, 1, 1)
-
-[node name="Core" type="Polygon2D" parent="VisualRoot"]
-polygon = PackedVector2Array(-5, -11, 7, -11, 7, 4, -5, 4)
-color = Color(0.137, 0.902, 0.859, 1)
-
-[node name="FaceMarker" type="Polygon2D" parent="VisualRoot"]
-polygon = PackedVector2Array(7, -18, 14, -14, 7, -10)
-color = Color(0.941, 0.949, 1, 1)
-
-[node name="FootMarker" type="Line2D" parent="VisualRoot"]
-points = PackedVector2Array(-9, 23, 9, 23)
-width = 2.0
-default_color = Color(0.09, 0.11, 0.18, 1)
-
 [node name="RinCharacterVisual" type="Node2D" parent="VisualRoot"]
 script = ExtResource("11_rin_visual")
 

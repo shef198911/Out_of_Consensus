@@ -6,6 +6,8 @@ const M5_RELOAD_INDICATOR_PATH := "res://gameplay/levels/silent_relay/m5_reload_
 const M5_EXPLORATION_FLOW_PATH := "res://gameplay/levels/silent_relay/m5_exploration_flow.gd"
 const M5_LADDER_FACING_FIX_PATH := "res://gameplay/levels/silent_relay/m5_ladder_facing_fix.gd"
 const M5_REGRESSION_FLOW_PATH := "res://gameplay/levels/silent_relay/m5_regression_flow.gd"
+const M5_RELAY_SHARD_FIX_PATH := "res://gameplay/levels/silent_relay/m5_relay_chamber_shard_fix.gd"
+const M5_RELAY_CORE_FINAL_PATH := "res://gameplay/levels/silent_relay/m5_relay_core_final.gd"
 
 var panel: PanelContainer
 var label: Label
@@ -74,6 +76,8 @@ func _install_runtime_flows() -> void:
 	_install_flow("M505ExplorationFlow", M5_EXPLORATION_FLOW_PATH, player, blockout)
 	_install_flow("M505LadderFacingFix", M5_LADDER_FACING_FIX_PATH, player, blockout)
 	_install_flow("M506RegressionFlow", M5_REGRESSION_FLOW_PATH, player, blockout)
+	_install_flow("M506RelayShardFix", M5_RELAY_SHARD_FIX_PATH, player, blockout)
+	_install_flow("M506RelayCoreFinal", M5_RELAY_CORE_FINAL_PATH, player, blockout)
 	_install_reload_indicator(player)
 
 

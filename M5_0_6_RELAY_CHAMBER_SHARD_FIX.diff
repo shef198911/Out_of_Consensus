@@ -1,0 +1,10 @@
+--- a/gameplay/levels/silent_relay/m5_exploration_flow.gd
++++ b/gameplay/levels/silent_relay/m5_exploration_flow.gd
+@@
+-	Vector2(-500.0, 1526.0),
+-	Vector2(500.0, 1526.0),
++	Vector2(-980.0, 1526.0),
++	Vector2(980.0, 1526.0),
+@@
+-	{"id": &"L4", "position": Vector2(380.0, 1526.0), "unlock": &"SECTOR"},
++	{"id": &"L4", "position": Vector2(1120.0, 1526.0), "unlock": &"SECTOR"},
